@@ -133,7 +133,7 @@ export function DxCarousel({
         }}
         tabIndex={0}
         style={{ gap }}
-        className={`flex overscroll-contain rounded-[var(--dx-radius-md,8px)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--dx-accent,#ff5722)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-md,8px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex overscroll-contain rounded-[var(--dx-radius-md,8px)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--dx-accent,#ff5722)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           horizontal
             ? "snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
             : "h-64 snap-y snap-mandatory flex-col overflow-y-auto overflow-x-hidden"
