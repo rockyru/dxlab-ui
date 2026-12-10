@@ -234,7 +234,7 @@ export function normalizeColor(value: unknown): string | null {
   const c = parseColor(value);
   if (!c || !/^rgba?\(/i.test(value.trim())) return null;
   const [r, g, b, a] = c;
-  if ([r, g, b].some((n) => n > 255)) return null;
+  if (![r, g, b, a].every(Number.isFinite) || [r, g, b].some((n) => n > 255)) return null;
   const alpha = Math.round(a * 1000) / 1000;
   return alpha >= 1
     ? `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`
@@ -264,6 +264,12 @@ export function deriveAccentTheme(brand: string, surfaces = THEME_SURFACES): Acc
   const [r, g, b] = parseColor(base)!;
   const darkSoft = `rgba(${r}, ${g}, ${b}, 0.18)`;
   const darkAccent = shiftLightness(base, 1, (h) => ratio(h, darkPaper) >= 3);
+  // On dark surfaces the fill must also stand out from the paper (3:1, for
+  // checked boxes and selected days) while keeping its white label.
+  const darkFill =
+    ratio(fill, darkPaper) >= 3
+      ? fill
+      : shiftLightness(fill, 1, (h) => ratio(h, darkPaper) >= 3 && ratio("#ffffff", h) >= 4.5);
   const darkInk = shiftLightness(
     base,
     1,
@@ -286,7 +292,7 @@ export function deriveAccentTheme(brand: string, surfaces = THEME_SURFACES): Acc
       "dx-accent-ink": darkInk,
       "dx-accent-secondary": secondary,
       "dx-accent-soft": darkSoft,
-      "dx-accent-fill": fill,
+      "dx-accent-fill": darkFill,
       "dx-on-accent": "#ffffff",
     },
   };
@@ -313,6 +319,17 @@ export function applyOverrides(theme: AccentTheme, overrides: ThemeOverrides = {
     light: { ...theme.light, ...clean.light },
     dark: { ...theme.dark, ...clean.dark },
   };
+}
+
+/** The tokens of `theme` that differ from `base`, as overrides. */
+export function diffOverrides(theme: AccentTheme, base: AccentTheme): ThemeOverrides {
+  const out: ThemeOverrides = {};
+  for (const mode of ["light", "dark"] as const) {
+    for (const key of ACCENT_TOKEN_KEYS) {
+      if (theme[mode][key] !== base[mode][key]) (out[mode] ??= {})[key] = theme[mode][key];
+    }
+  }
+  return out;
 }
 
 export function hasOverrides(overrides: ThemeOverrides): boolean {

@@ -10,7 +10,7 @@ import { isAccentPresetKey, normalizeHex, sanitizeOverrides } from "~/data/theme
 const KEY = "dx-ui-accent-theme";
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const { accentPreset, customAccent, customOverrides, accentTheme } = useUiHost();
+  const { accentPreset, customAccent, customOverrides, customBase, accentTheme } = useUiHost();
 
   nuxtApp.hook("app:mounted", () => {
     try {
@@ -19,6 +19,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         const brand = normalizeHex(saved.customAccent);
         if (brand) customAccent.value = brand;
         customOverrides.value = sanitizeOverrides(saved.customOverrides);
+        customBase.value = isAccentPresetKey(saved.customBase) ? saved.customBase : null;
         if (saved.preset === "custom" || isAccentPresetKey(saved.preset)) accentPreset.value = saved.preset;
       }
     } catch {
@@ -27,7 +28,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     nextTick(() => document.getElementById("dx-theme-boot")?.remove());
 
     watch(
-      [accentPreset, customAccent, customOverrides],
+      [accentPreset, customAccent, customOverrides, customBase],
       () => {
         try {
           localStorage.setItem(
@@ -36,6 +37,7 @@ export default defineNuxtPlugin((nuxtApp) => {
               preset: accentPreset.value,
               customAccent: customAccent.value,
               customOverrides: customOverrides.value,
+              customBase: customBase.value,
               vars: accentPreset.value === "signal" ? undefined : accentTheme.value,
             }),
           );

@@ -28,15 +28,24 @@ export const UI_RADIUS_PRESETS: Record<
   soft: { label: "Rounded", sm: "8px", md: "12px", lg: "16px" },
 };
 
-/** The accent theme in effect: a preset, or the custom brand colour plus its overrides. */
+/**
+ * The custom theme before overrides: the preset it was edited from, or the
+ * theme derived from the brand colour.
+ */
+export function customBaseTheme(customAccent: string, customBase: AccentPresetKey | null): AccentTheme {
+  if (customBase) return ACCENT_PRESETS[customBase].theme;
+  return deriveAccentTheme(normalizeHex(customAccent) ?? DEFAULT_CUSTOM_ACCENT);
+}
+
+/** The accent theme in effect: a preset, or the custom base plus its overrides. */
 export function resolveAccentTheme(
   preset: UiAccentPreset,
   customAccent: string,
   customOverrides: ThemeOverrides,
+  customBase: AccentPresetKey | null = null,
 ): AccentTheme {
   if (preset !== "custom") return ACCENT_PRESETS[preset].theme;
-  const brand = normalizeHex(customAccent) ?? DEFAULT_CUSTOM_ACCENT;
-  return applyOverrides(deriveAccentTheme(brand), customOverrides);
+  return applyOverrides(customBaseTheme(customAccent, customBase), customOverrides);
 }
 
 export const DEFAULT_CUSTOM_ACCENT = "#7c3aed";
@@ -57,6 +66,8 @@ export function useUiHost() {
   const customAccent = useState<string>("dx-ui-custom-accent", () => DEFAULT_CUSTOM_ACCENT);
   /** Per-token edits on top of the derived custom theme. */
   const customOverrides = useState<ThemeOverrides>("dx-ui-custom-overrides", () => ({}));
+  /** The preset a custom theme was edited from (its tokens reset to that preset), or null. */
+  const customBase = useState<AccentPresetKey | null>("dx-ui-custom-base", () => null);
   const preferredFramework = useState<"react" | "vue">(
     "dx-ui-framework",
     () => "react",
@@ -85,7 +96,7 @@ export function useUiHost() {
   });
 
   const accentTheme = computed(() =>
-    resolveAccentTheme(accentPreset.value, customAccent.value, customOverrides.value),
+    resolveAccentTheme(accentPreset.value, customAccent.value, customOverrides.value, customBase.value),
   );
 
   const calibrationVars = computed<Record<string, string>>(() =>
@@ -130,6 +141,7 @@ export function useUiHost() {
     accentPreset,
     customAccent,
     customOverrides,
+    customBase,
     accentTheme,
     preferredFramework,
     tocItems,

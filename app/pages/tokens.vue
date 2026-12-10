@@ -11,6 +11,7 @@ import {
   ACCENT_TOKEN_KEYS,
   ACCENT_TOKEN_ROLES,
   deriveAccentTheme,
+  diffOverrides,
   hasOverrides,
   normalizeColor,
   normalizeHex,
@@ -19,12 +20,14 @@ import {
   type ThemeMode,
 } from "~/data/themes";
 import {
+  parseColor,
   scoreTokenSet,
   toOpaqueHex,
   unscoredContrastPairs,
   type ContrastMode,
 } from "~/data/contrast";
 import { buildBreadcrumbSchema } from "~/utils/seoSchema";
+import { customBaseTheme } from "~/composables/useUiHost";
 
 usePageMeta(
   "dx-tokens Theme & Design Tokens — DXLAB UI",
@@ -48,6 +51,7 @@ const {
   accentPreset,
   customAccent,
   customOverrides,
+  customBase,
   accentTheme,
   preferredFramework,
   registryOrigin,
@@ -102,12 +106,15 @@ function setBrand(value: string) {
   const hex = normalizeHex(value);
   if (!hex) return;
   customAccent.value = hex;
+  customBase.value = null;
   customOverrides.value = {};
   accentPreset.value = "custom";
 }
 
-/** The derived custom theme before overrides, to mark edited tokens. */
+/** The theme derived from the brand colour alone (what the install URL starts from). */
 const derivedTheme = computed(() => deriveAccentTheme(normalizeHex(customAccent.value) ?? "#7c3aed"));
+/** The custom theme before overrides: its source preset, or the derived theme. */
+const baseTheme = computed(() => customBaseTheme(customAccent.value, customBase.value));
 
 const tokenDrafts = reactive<Record<string, string>>({});
 const draftKey = (mode: ThemeMode, key: AccentTokenKey) => `${mode}:${key}`;
@@ -121,16 +128,21 @@ watch(
 );
 
 /**
- * Edits one token. On a preset, the preset becomes the custom theme first
- * (every token pinned), so the edit changes only that token.
+ * Edits one token. On a preset, the preset becomes the custom theme's base
+ * first, so the edit changes only that token and Reset returns to the preset.
+ * A value that is not a plain colour is refused and the field shows the
+ * current value again.
  */
 function editToken(mode: ThemeMode, key: AccentTokenKey, value: string) {
   const color = normalizeColor(value);
-  if (!color) return;
+  if (!color) {
+    tokenDrafts[draftKey(mode, key)] = accentTheme.value[mode][key];
+    return;
+  }
   if (accentPreset.value !== "custom") {
-    const preset = ACCENT_PRESETS[accentPreset.value].theme;
-    customAccent.value = preset.light["dx-accent"];
-    customOverrides.value = { light: { ...preset.light }, dark: { ...preset.dark } };
+    customBase.value = accentPreset.value;
+    customAccent.value = ACCENT_PRESETS[accentPreset.value].theme.light["dx-accent"];
+    customOverrides.value = {};
     accentPreset.value = "custom";
   }
   const next = {
@@ -144,7 +156,7 @@ function editToken(mode: ThemeMode, key: AccentTokenKey, value: string) {
 function isEdited(mode: ThemeMode, key: AccentTokenKey) {
   if (accentPreset.value !== "custom") return false;
   const v = customOverrides.value[mode]?.[key];
-  return v !== undefined && v !== derivedTheme.value[mode][key];
+  return v !== undefined && v !== baseTheme.value[mode][key];
 }
 
 function resetToken(mode: ThemeMode, key: AccentTokenKey) {
@@ -154,17 +166,36 @@ function resetToken(mode: ThemeMode, key: AccentTokenKey) {
   customOverrides.value = { ...customOverrides.value, [mode]: without };
 }
 
-/** Colour-picker value for a token (rgba tokens show their opaque colour). */
+/** Colour-picker value for a token: its colour without any transparency. */
 function pickerValue(value: string) {
-  return normalizeHex(value) ?? "#000000";
+  const hex = normalizeHex(value);
+  if (hex) return hex;
+  const c = parseColor(value);
+  return c ? `#${c.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, "0")).join("")}` : "#000000";
 }
 
-const themeName = computed(() =>
-  accentPreset.value === "custom" ? `Custom ${customAccent.value}` : ACCENT_PRESETS[accentPreset.value].label,
-);
+/** A picked colour for a token, keeping the token's own transparency. */
+function pickToken(mode: ThemeMode, key: AccentTokenKey, hex: string) {
+  const alpha = parseColor(accentTheme.value[mode][key])?.[3] ?? 1;
+  const rgb = parseColor(hex);
+  if (alpha < 1 && rgb) editToken(mode, key, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
+  else editToken(mode, key, hex);
+}
+
+const themeName = computed(() => {
+  if (accentPreset.value !== "custom") return ACCENT_PRESETS[accentPreset.value].label;
+  return customBase.value ? `${ACCENT_PRESETS[customBase.value].label} (edited)` : `Custom ${customAccent.value}`;
+});
+// The custom item derives from ?accent, so every token that differs from
+// that derivation (edits, or a whole edited preset) goes in the URL.
 const themeInstallUrl = computed(() =>
   accentPreset.value === "custom"
-    ? customThemeItemUrl(customAccent.value, customOverrides.value, preferredFramework.value, registryOrigin.value)
+    ? customThemeItemUrl(
+        customAccent.value,
+        diffOverrides(accentTheme.value, derivedTheme.value),
+        preferredFramework.value,
+        registryOrigin.value,
+      )
     : registryItemUrl(themeItemName(accentPreset.value), preferredFramework.value, registryOrigin.value),
 );
 const themeInstallCmd = computed(
@@ -315,7 +346,7 @@ const tokenGroups = [
               class="dx-theme-token-picker"
               :value="pickerValue(accentTheme[mode][key])"
               :aria-label="`--${key} (${mode}) colour`"
-              @input="editToken(mode, key, ($event.target as HTMLInputElement).value)"
+              @input="pickToken(mode, key, ($event.target as HTMLInputElement).value)"
             >
             <input
               v-model="tokenDrafts[draftKey(mode, key)]"
@@ -356,6 +387,14 @@ const tokenGroups = [
       <DxCodeBlock language="bash" filename="terminal" :code="themeInstallCmd" />
       <p>Or paste the overrides into your global stylesheet, after the dx-tokens variables:</p>
       <DxCodeBlock language="css" filename="dx-theme.css" :code="themeCss" />
+      <p class="dx-theme-note">
+        Upgrading from an earlier dx-tokens: <code>--dx-on-accent</code> is
+        now white and is drawn on the new <code>--dx-accent-fill</code>.
+        Update <code>dx-tokens</code> and the installed components together.
+        Components from before this change paint <code>--dx-accent</code>
+        under the white label, and your own CSS that pairs those two should
+        move to <code>--dx-accent-fill</code>.
+      </p>
     </section>
 
       <section class="dx-doc-section" aria-labelledby="palette">

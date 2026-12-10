@@ -178,16 +178,19 @@ const open = defineModel<boolean>("open", { default: false });
   box-shadow: 0 0 0 3px var(--dx-accent-soft, #ffe2d2);
 }
 .dx-alert-dialog__btn--action {
-  --_base: var(--dx-accent, #ff5722);
   border-color: transparent;
-  background: color-mix(in oklab, var(--_base), black 30%);
-  color: var(--dx-inverse-ink, #ffffff);
-}
-.dx-alert-dialog[data-tone="danger"] .dx-alert-dialog__btn--action {
-  --_base: var(--dx-danger-solid, #ef4444);
+  background: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  color: var(--dx-on-accent, #ffffff);
 }
 .dx-alert-dialog__btn--action:hover {
-  background: color-mix(in oklab, var(--_base), black 40%);
+  background: color-mix(in oklab, var(--dx-accent-fill, var(--dx-accent, #c43c0e)), black 12%);
+}
+.dx-alert-dialog[data-tone="danger"] .dx-alert-dialog__btn--action {
+  background: color-mix(in oklab, var(--dx-danger-solid, #ef4444), black 30%);
+  color: var(--dx-inverse-ink, #ffffff);
+}
+.dx-alert-dialog[data-tone="danger"] .dx-alert-dialog__btn--action:hover {
+  background: color-mix(in oklab, var(--dx-danger-solid, #ef4444), black 40%);
 }
 .dx-alert-dialog__btn--action:focus-visible {
   box-shadow: 0 0 0 3px var(--dx-accent-soft, #ffe2d2);
