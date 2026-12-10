@@ -45,7 +45,7 @@ export function DxPagination({
   return (
     <nav aria-label={ariaLabel} className={`inline-flex items-center gap-[5px] ${className}`}>
       <button type="button" className={btn} disabled={page <= 1} aria-label="Previous page" onClick={() => go(page - 1)}>
-        Prev
+        Previous
       </button>
       {buildSlots(page, totalPages, siblings).map((s) =>
         s.kind === "page" ? (

@@ -10,6 +10,7 @@ const props = defineProps<{
   columns: DxTableColumn[];
   rows: Record<string, string | number>[];
   emptyText?: string;
+  ariaLabel?: string;
 }>();
 
 const sortKey = ref("");
@@ -41,7 +42,7 @@ const sortedRows = computed(() => {
 </script>
 
 <template>
-  <div class="dx-table-wrap">
+  <div class="dx-table-wrap" tabindex="0" role="region" :aria-label="props.ariaLabel || 'Data table'">
     <table class="dx-table">
       <thead>
         <tr>

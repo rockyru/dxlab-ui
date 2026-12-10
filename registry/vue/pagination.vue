@@ -41,7 +41,7 @@ function go(n: number) {
 <template>
   <nav class="dx-pagination" :aria-label="props.ariaLabel">
     <button type="button" class="dx-pagination__btn" :disabled="page <= 1" aria-label="Previous page" @click="go(page - 1)">
-      Prev
+      Previous
     </button>
     <template v-for="s in slots" :key="s.kind === 'page' ? s.n : s.key">
       <button

@@ -20,6 +20,11 @@ import DxInputReka from "~~/registry/vue/input.vue";
 import DxTextareaReka from "~~/registry/vue/textarea.vue";
 import DxTokenInputReka from "~~/registry/vue/token-input.vue";
 import DxFileUploadReka from "~~/registry/vue/file-upload.vue";
+import DxLabelReka from "~~/registry/vue/label.vue";
+import DxFieldReka from "~~/registry/vue/field.vue";
+import DxRadioGroupReka from "~~/registry/vue/radio-group.vue";
+import DxInputGroupReka from "~~/registry/vue/input-group.vue";
+import DxComboboxReka from "~~/registry/vue/combobox.vue";
 import DxIconButtonReka from "~~/registry/vue/icon-button.vue";
 import DxButtonGroupReka from "~~/registry/vue/button-group.vue";
 import DxBreadcrumbReka from "~~/registry/vue/breadcrumb.vue";
@@ -128,6 +133,22 @@ const demoThemeChoice = ref<"light" | "dark" | "system">("system");
 const demoAccordion = ref<string | undefined>("1");
 const demoModal = ref(false);
 const demoDrawer = ref(false);
+const demoProjectName = ref("edge-gateway");
+const demoProjectError = computed(() =>
+  /^[a-z0-9-]+$/.test(demoProjectName.value) ? "" : "Use lowercase letters, numbers and dashes.",
+);
+const demoRuntime = ref("workers");
+const demoSearch = ref("");
+const demoCombo = ref("sin");
+const demoComboOptions = [
+  { value: "mnl", label: "Manila", hint: "MNL" },
+  { value: "sin", label: "Singapore", hint: "SIN" },
+  { value: "nrt", label: "Tokyo", hint: "NRT" },
+  { value: "syd", label: "Sydney", hint: "SYD" },
+  { value: "fra", label: "Frankfurt", hint: "FRA" },
+  { value: "iad", label: "Ashburn", hint: "IAD" },
+  { value: "gru", label: "São Paulo", hint: "GRU" },
+];
 const toastVisible = ref(true);
 const activeTreeFile = ref("app/components/dx/");
 const demoPrompt = ref("Add /r/metric-card.json Shadcn endpoint and run tests");
@@ -350,6 +371,65 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
     <!-- 16. File Upload (registry component) -->
     <div v-else-if="slug === 'file-upload'" style="width: 100%; max-width: 280px">
       <DxFileUploadReka v-model="demoFiles" accept=".sql,.json,.md" :max-size-mb="10" multiple aria-label="Upload schema files" />
+    </div>
+
+    <!-- Label (registry component) -->
+    <div v-else-if="slug === 'label'" style="display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 260px">
+      <DxLabelReka for="demo-label-input" required>Project name</DxLabelReka>
+      <input id="demo-label-input" v-model="demoProjectName" class="dx-field__control" required>
+    </div>
+
+    <!-- Field (registry component) -->
+    <div v-else-if="slug === 'field'" style="width: 100%; max-width: 280px">
+      <DxFieldReka
+        v-slot="f"
+        label="Project name"
+        description="Lowercase letters, numbers and dashes."
+        :error="demoProjectError"
+        required
+      >
+        <input
+          :id="f.id"
+          v-model="demoProjectName"
+          class="dx-field__control"
+          :aria-describedby="f.describedBy"
+          :aria-invalid="f.invalid || undefined"
+          :required="f.required"
+        >
+      </DxFieldReka>
+    </div>
+
+    <!-- Radio Group (registry component) -->
+    <div v-else-if="slug === 'radio-group'" style="width: 100%; max-width: 280px">
+      <DxRadioGroupReka
+        v-model="demoRuntime"
+        label="Runtime"
+        :options="[
+          { value: 'workers', label: 'Workers', description: 'Isolates at the edge' },
+          { value: 'pages', label: 'Pages', description: 'Static assets + functions' },
+          { value: 'containers', label: 'Containers', description: 'Long-running processes', disabled: true },
+        ]"
+      />
+    </div>
+
+    <!-- Input Group (registry component) -->
+    <div v-else-if="slug === 'input-group'" style="width: 100%; max-width: 290px">
+      <DxInputGroupReka v-model="demoSearch" aria-label="Search deployments" placeholder="Search deployments">
+        <template #start>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="m10.5 10.5 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </template>
+        <template #end>
+          <button type="button" :disabled="!demoSearch" @click="demoSearch = ''">Clear</button>
+        </template>
+      </DxInputGroupReka>
+    </div>
+
+    <!-- Combobox (registry component) -->
+    <div v-else-if="slug === 'combobox'" style="width: 100%; max-width: 260px">
+      <DxComboboxReka v-model="demoCombo" label="Edge region" :options="demoComboOptions" />
     </div>
 
     <!-- 17. Tabs -->
