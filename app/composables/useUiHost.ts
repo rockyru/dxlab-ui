@@ -86,6 +86,8 @@ export function accentTokenOverrides(
     "dx-accent-ink": isDark ? acc.darkInk : acc.ink,
     "dx-accent-secondary": acc.secondary,
     "dx-accent-soft": isDark ? acc.darkSoft : acc.soft,
+    // Ink in dark mode fills the accent near-white, so its label must be dark.
+    "dx-on-accent": mono ? "#211C19" : "#FFFFFF",
   };
 }
 

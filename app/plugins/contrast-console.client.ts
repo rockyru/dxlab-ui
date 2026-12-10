@@ -1,4 +1,8 @@
-import { formatContrastScore, scoreTokenSet } from "~/data/contrast";
+import {
+  formatContrastScore,
+  scoreTokenSet,
+  unscoredContrastPairs,
+} from "~/data/contrast";
 
 /**
  * Dev-only contrast console. In `npm run dev` it logs a table of every token
@@ -31,11 +35,16 @@ export default defineNuxtPlugin(() => {
     calibratedTokens,
     (tokens) => {
       const failing = scoreTokenSet(tokens).filter((s) => !s.pass);
+      const unscored = unscoredContrastPairs(tokens);
       const tag = `[dx-contrast] ${accentPreset.value} preset`;
-      if (!failing.length) {
+      for (const p of unscored) {
+        console.warn(`${tag}: could not score --${p.fg} on --${p.bg} (${p.mode}); token missing or not hex/rgb().`);
+      }
+      if (!failing.length && !unscored.length) {
         console.info(`${tag}: every token pair meets its WCAG ratio.`);
         return;
       }
+      if (!failing.length) return;
       console.groupCollapsed(
         `${tag}: ${failing.length} pair(s) below WCAG. Run dxContrast() for the full report.`,
       );

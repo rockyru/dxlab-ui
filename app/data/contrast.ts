@@ -3,7 +3,7 @@
 // prompt, the dx-tokens registry item and the dev console all share one source.
 
 export type ContrastUse = "text" | "large" | "ui";
-export type ContrastLevel = "AAA" | "AA" | "AA Large" | "Fail";
+export type ContrastLevel = "AAA" | "AA" | "Fail";
 export type ContrastMode = "light" | "dark";
 
 export interface ContrastPair {
@@ -114,10 +114,16 @@ export function contrastRatio(fg: string, bg: string, backdrop = "#ffffff"): num
   return raw === null ? null : Math.round(raw * 100) / 100;
 }
 
-export function contrastLevel(ratio: number): ContrastLevel {
+/**
+ * The WCAG level a ratio reaches for its use: body text needs 4.5:1 for AA and
+ * 7:1 for AAA, large text 3:1 and 4.5:1, and UI boundaries (1.4.11) 3:1 for AA,
+ * with no AAA level.
+ */
+export function contrastLevel(ratio: number, use: ContrastUse = "text"): ContrastLevel {
+  if (use === "ui") return ratio >= 3 ? "AA" : "Fail";
+  if (use === "large") return ratio >= 4.5 ? "AAA" : ratio >= 3 ? "AA" : "Fail";
   if (ratio >= 7) return "AAA";
   if (ratio >= 4.5) return "AA";
-  if (ratio >= 3) return "AA Large";
   return "Fail";
 }
 
@@ -148,7 +154,7 @@ export function scoreContrast(
       fgValue,
       bgValue,
       ratio: Math.round(raw * 100) / 100,
-      level: contrastLevel(raw),
+      level: contrastLevel(raw, pair.use),
       required,
       pass: raw >= required,
     });
@@ -168,7 +174,20 @@ export function scoreTokenSet(tokens: {
 }
 
 /** One line per score, e.g. "dx-ink on dx-paper (light): 16.1:1 AAA". */
+/** Pairs of `pairs` that scoreTokenSet could not score (a token missing or in a colour syntax it cannot read). */
+export function unscoredContrastPairs(
+  tokens: { light: Record<string, string>; dark: Record<string, string> },
+  pairs: ContrastPair[] = DX_CONTRAST_PAIRS,
+): { mode: ContrastMode; fg: string; bg: string }[] {
+  const scored = new Set(scoreTokenSet(tokens).map((s) => `${s.mode}:${s.fg}:${s.bg}`));
+  return (["light", "dark"] as const).flatMap((mode) =>
+    pairs
+      .filter((p) => !scored.has(`${mode}:${p.fg}:${p.bg}`))
+      .map((p) => ({ mode, fg: p.fg, bg: p.bg })),
+  );
+}
+
 export function formatContrastScore(s: ContrastScore): string {
-  const verdict = s.pass ? s.level : `${s.level}, needs ${s.required}:1 for ${s.use === "text" ? "body text" : s.use === "large" ? "large text" : "UI"}`;
+  const verdict = s.pass ? s.level : `Fail, needs ${s.required}:1 for ${s.use === "text" ? "body text" : s.use === "large" ? "large text" : "UI"}`;
   return `${s.fg} on ${s.bg} (${s.mode}): ${s.ratio}:1 ${verdict}`;
 }

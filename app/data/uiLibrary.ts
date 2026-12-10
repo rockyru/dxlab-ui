@@ -348,7 +348,7 @@ export function buildContrastPromptSection(scores = dxContrastScores()): string 
   ];
   if (failing.length) {
     lines.push(
-      `Known gaps in the shipped tokens (below their required ratio), do not add new uses of: ${[...new Set(failing.map((s) => `${s.fg} on ${s.bg}`))].join(", ")}.`,
+      `Known gaps in the shipped tokens (below their required ratio), do not add new uses of: ${failing.map((s) => `${s.fg} on ${s.bg} (${s.mode})`).join(", ")}.`,
     );
   }
   return lines.join("\n");

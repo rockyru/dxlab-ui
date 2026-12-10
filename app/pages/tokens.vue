@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { dxDesignTokens } from "~/data/uiLibrary";
-import { scoreTokenSet, toOpaqueHex, type ContrastMode } from "~/data/contrast";
+import {
+  scoreTokenSet,
+  toOpaqueHex,
+  unscoredContrastPairs,
+  type ContrastMode,
+} from "~/data/contrast";
 import { buildBreadcrumbSchema } from "~/utils/seoSchema";
 
 usePageMeta(
@@ -57,6 +62,9 @@ const tailwindV4Export = `@import "tailwindcss";
 }`;
 
 const contrastScores = computed(() => scoreTokenSet(calibratedTokens.value));
+const contrastUnscored = computed(() =>
+  unscoredContrastPairs(calibratedTokens.value),
+);
 const contrastFailures = computed(
   () => contrastScores.value.filter((s) => !s.pass).length,
 );
@@ -188,7 +196,14 @@ const tokenGroups = [
           {{ contrastFailures }} pair{{ contrastFailures === 1 ? "" : "s" }}
           fall below the ratio their use requires.
         </template>
-        <template v-else>Every pair meets the ratio its use requires.</template>
+        <template v-else-if="!contrastUnscored.length">
+          Every pair meets the ratio its use requires.
+        </template>
+        <template v-if="contrastUnscored.length">
+          {{ contrastUnscored.length }} pair{{ contrastUnscored.length === 1 ? "" : "s" }}
+          could not be scored:
+          {{ contrastUnscored.map((p) => `--${p.fg} on --${p.bg} (${p.mode})`).join(", ") }}.
+        </template>
         The same scores ship in the <code>dx-tokens</code> registry item under
         <code>meta.contrast</code>.
       </p>

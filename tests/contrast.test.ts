@@ -8,6 +8,7 @@ import {
   scoreContrast,
   scoreTokenSet,
   toOpaqueHex,
+  unscoredContrastPairs,
 } from "../app/data/contrast.ts";
 import {
   buildAiComponentPrompt,
@@ -37,8 +38,12 @@ test("parseColor reads hex and rgb(a), and translucent backgrounds composite ove
 test("contrastLevel thresholds", () => {
   assert.equal(contrastLevel(7), "AAA");
   assert.equal(contrastLevel(4.5), "AA");
-  assert.equal(contrastLevel(3), "AA Large");
-  assert.equal(contrastLevel(2.99), "Fail");
+  assert.equal(contrastLevel(3), "Fail");
+  assert.equal(contrastLevel(3, "large"), "AA");
+  assert.equal(contrastLevel(4.5, "large"), "AAA");
+  assert.equal(contrastLevel(3, "ui"), "AA");
+  assert.equal(contrastLevel(9, "ui"), "AA");
+  assert.equal(contrastLevel(2.99, "ui"), "Fail");
 });
 
 test("every contrast pair resolves against the shipped tokens in both modes", () => {
@@ -81,5 +86,18 @@ test("pass/fail uses the unrounded ratio, so 4.4977 does not pass as 4.5", () =>
   );
   assert.equal(s!.ratio, 4.5);
   assert.equal(s!.pass, false);
-  assert.equal(s!.level, "AA Large");
+  assert.equal(s!.level, "Fail");
+});
+
+test("pairs in a colour syntax the scorer cannot read are reported, not silently dropped", () => {
+  const light = { ...registryTokens.light, "dx-accent-soft": "hsl(18 100% 91%)" };
+  const missing = unscoredContrastPairs({ light, dark: registryTokens.dark });
+  assert.deepEqual(missing, [{ mode: "light", fg: "dx-accent-ink", bg: "dx-accent-soft" }]);
+  assert.deepEqual(unscoredContrastPairs(registryTokens), []);
+});
+
+test("the AI prompt names the mode of each known gap", () => {
+  const gaps = buildContrastPromptSection().split("\n").pop()!;
+  assert.ok(gaps.includes("dx-on-accent on dx-accent (light)"));
+  assert.ok(gaps.includes("dx-on-accent on dx-accent (dark)"));
 });
