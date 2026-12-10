@@ -83,4 +83,6 @@ export interface ShadcnRegistryPayload {
     dark?: Record<string, string>;
   };
   files?: ShadcnRegistryFile[];
+  /** Free-form metadata (shadcn's registry-item `meta`), e.g. contrast scores on dx-tokens. */
+  meta?: Record<string, unknown>;
 }

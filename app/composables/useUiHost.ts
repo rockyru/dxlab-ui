@@ -1,3 +1,4 @@
+import { registryTokens } from "~/data/ui/registrySources.generated";
 export type UiThemeMode = "light" | "warm" | "dark";
 export type UiRadiusPreset = "sharp" | "machined" | "soft";
 export type UiAccentPreset = "signal" | "cobalt" | "phosphor" | "mono";
@@ -72,6 +73,24 @@ export const UI_RADIUS_PRESETS: Record<
   soft: { label: "Rounded", sm: "8px", md: "12px", lg: "16px" },
 };
 
+/** Accent tokens (names without the leading --) an accent preset sets in one mode. */
+export function accentTokenOverrides(
+  preset: UiAccentPreset,
+  isDark: boolean,
+): Record<string, string> {
+  const acc = UI_ACCENT_PRESETS[preset];
+  const mono = preset === "mono" && isDark;
+  return {
+    "dx-accent": mono ? "#F5F1ED" : acc.accent,
+    "dx-accent-hover": mono ? "#FFFFFF" : acc.hover,
+    "dx-accent-ink": isDark ? acc.darkInk : acc.ink,
+    "dx-accent-secondary": acc.secondary,
+    "dx-accent-soft": isDark ? acc.darkSoft : acc.soft,
+    // Ink in dark mode fills the accent near-white, so its label must be dark.
+    "dx-on-accent": mono ? "#211C19" : "#FFFFFF",
+  };
+}
+
 export function useUiHost() {
   const reqUrl = useRequestURL();
   // The registry is served by this site, so its origin is the current host.
@@ -111,20 +130,19 @@ export function useUiHost() {
     };
   });
 
-  const calibrationVars = computed<Record<string, string>>(() => {
-    const acc = UI_ACCENT_PRESETS[accentPreset.value];
-    const isDark = theme.value === "dark";
-    const monoAccent =
-      accentPreset.value === "mono" && isDark ? "#F5F1ED" : acc.accent;
-    return {
-      "--dx-accent": monoAccent,
-      "--dx-accent-hover":
-        accentPreset.value === "mono" && isDark ? "#FFFFFF" : acc.hover,
-      "--dx-accent-ink": isDark ? acc.darkInk : acc.ink,
-      "--dx-accent-secondary": acc.secondary,
-      "--dx-accent-soft": isDark ? acc.darkSoft : acc.soft,
-    };
-  });
+  const calibrationVars = computed<Record<string, string>>(() =>
+    Object.fromEntries(
+      Object.entries(
+        accentTokenOverrides(accentPreset.value, theme.value === "dark"),
+      ).map(([k, v]) => [`--${k}`, v]),
+    ),
+  );
+
+  /** The shipped dx-tokens with the chosen accent preset applied, per mode. */
+  const calibratedTokens = computed(() => ({
+    light: { ...registryTokens.light, ...accentTokenOverrides(accentPreset.value, false) },
+    dark: { ...registryTokens.dark, ...accentTokenOverrides(accentPreset.value, true) },
+  }));
 
   function exportCalibratedCss(): string {
     const rad = UI_RADIUS_PRESETS[radiusPreset.value];
@@ -173,6 +191,7 @@ export function useUiHost() {
     activeTocId,
     pageContextMeta,
     calibrationVars,
+    calibratedTokens,
     radiusVars,
     exportCalibratedCss,
     cmdOpen,

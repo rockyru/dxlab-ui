@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { dxDesignTokens } from "~/data/uiLibrary";
+import {
+  scoreTokenSet,
+  toOpaqueHex,
+  unscoredContrastPairs,
+  type ContrastMode,
+} from "~/data/contrast";
 import { buildBreadcrumbSchema } from "~/utils/seoSchema";
 
 usePageMeta(
@@ -18,11 +24,12 @@ usePageMeta(
   },
 );
 
-const { exportCalibratedCss } = useUiHost();
+const { exportCalibratedCss, calibratedTokens } = useUiHost();
 const copiedToken = ref("");
 
 useUiToc([
   { id: "palette", text: "Color & surface tokens" },
+  { id: "contrast", text: "Contrast scores" },
   { id: "css-variables", text: "CSS variables" },
   { id: "tailwind-v4", text: "Tailwind CSS v4" },
 ]);
@@ -53,6 +60,39 @@ const tailwindV4Export = `@import "tailwindcss";
   --color-dx-muted: #665B54;
   --font-sans: "Plus Jakarta Sans Variable", -apple-system, sans-serif;
 }`;
+
+const contrastScores = computed(() => scoreTokenSet(calibratedTokens.value));
+const contrastUnscored = computed(() =>
+  unscoredContrastPairs(calibratedTokens.value),
+);
+const contrastFailures = computed(
+  () => contrastScores.value.filter((s) => !s.pass).length,
+);
+const contrastColumns = [
+  { key: "pair", label: "Pair" },
+  { key: "sample", label: "Sample" },
+  { key: "ratio", label: "Ratio", align: "right" as const, sortable: true },
+  { key: "level", label: "WCAG" },
+];
+function contrastRows(mode: ContrastMode) {
+  const paper = calibratedTokens.value[mode]["dx-paper"] ?? "#ffffff";
+  return contrastScores.value
+    .filter((s) => s.mode === mode)
+    .map((s) => {
+      const bg = toOpaqueHex(s.bgValue, paper) ?? s.bgValue;
+      return {
+        pair: s.label,
+        tokens: `--${s.fg} on --${s.bg}`,
+        fg: toOpaqueHex(s.fgValue, bg) ?? s.fgValue,
+        bg,
+        sample: "Aa",
+        ratio: s.ratio,
+        level: s.level,
+        required: s.required,
+        pass: s.pass ? "yes" : "no",
+      };
+    });
+}
 
 const tokenGroups = [
   "Brand & Signal",
@@ -146,6 +186,60 @@ const tokenGroups = [
       </div>
     </section>
 
+    <section class="dx-doc-section" aria-labelledby="contrast">
+      <h2 id="contrast">Contrast scores</h2>
+      <p>
+        WCAG 2.2 ratios for the token pairs the components draw with, measured
+        from the shipped <code>dx-tokens</code> in light and dark. Body text
+        needs 4.5:1 (1.4.3); input borders and focus rings need 3:1 (1.4.11).
+        <template v-if="contrastFailures">
+          {{ contrastFailures }} pair{{ contrastFailures === 1 ? "" : "s" }}
+          fall below the ratio their use requires.
+        </template>
+        <template v-else-if="!contrastUnscored.length">
+          Every pair meets the ratio its use requires.
+        </template>
+        <template v-if="contrastUnscored.length">
+          {{ contrastUnscored.length }} pair{{ contrastUnscored.length === 1 ? "" : "s" }}
+          could not be scored:
+          {{ contrastUnscored.map((p) => `--${p.fg} on --${p.bg} (${p.mode})`).join(", ") }}.
+        </template>
+        The same scores ship in the <code>dx-tokens</code> registry item under
+        <code>meta.contrast</code>.
+      </p>
+      <div v-for="mode in (['light', 'dark'] as const)" :key="mode" class="dx-contrast-mode">
+        <h3 :id="`contrast-${mode}`">{{ mode === "light" ? "Light" : "Dark" }}</h3>
+        <DxDataTable
+          :columns="contrastColumns"
+          :rows="contrastRows(mode)"
+          :aria-label="`${mode === 'light' ? 'Light' : 'Dark'} mode contrast scores`"
+        >
+          <template #cell-pair="{ row }">
+            <span style="display: block; color: var(--dx-ink)">{{ row.pair }}</span>
+            <code style="font-size: 11px; color: var(--dx-muted)">{{ row.tokens }}</code>
+          </template>
+          <template #cell-sample="{ row }">
+            <span
+              class="dx-contrast-sample"
+              :style="{ color: String(row.fg), background: String(row.bg) }"
+              aria-hidden="true"
+            />
+          </template>
+          <template #cell-ratio="{ row }">
+            <code>{{ Number(row.ratio).toFixed(2) }}:1</code>
+          </template>
+          <template #cell-level="{ row }">
+            <span
+              class="dx-badge"
+              :class="row.pass === 'yes' ? 'dx-badge-success' : 'dx-badge-danger'"
+            >
+              {{ row.level }}<template v-if="row.pass === 'no'"> · needs {{ row.required }}:1</template>
+            </span>
+          </template>
+        </DxDataTable>
+      </div>
+    </section>
+
     <section class="dx-doc-section" aria-labelledby="css-variables">
       <h2 id="css-variables">CSS variables</h2>
       <p>
@@ -187,3 +281,28 @@ const tokenGroups = [
     </DxPageLayout>
   </article>
 </template>
+
+<style scoped>
+.dx-contrast-mode + .dx-contrast-mode {
+  margin-top: 18px;
+}
+.dx-contrast-mode h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.dx-contrast-sample {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 26px;
+  border-radius: var(--dx-radius-sm);
+  border: 1px solid rgba(33, 28, 25, 0.15);
+  font-weight: 620;
+  font-size: 13px;
+}
+/* A swatch, not text: it shows failing pairs on purpose, so the glyph is
+   drawn with ::before and stays out of the page's own text-contrast audit. */
+.dx-contrast-sample::before {
+  content: "Aa";
+}
+</style>

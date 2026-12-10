@@ -2,6 +2,7 @@ import { blockAndTemplateComponents } from "./ui/blocks.ts";
 import { chartComponents } from "./ui/charts.ts";
 import { primitiveComponents } from "./ui/primitives.ts";
 import { registrySources, registryTokens } from "./ui/registrySources.generated.ts";
+import { formatContrastScore, scoreTokenSet, type ContrastScore } from "./contrast.ts";
 import type {
   DxTokenItem,
   ShadcnRegistryPayload,
@@ -252,7 +253,22 @@ export function buildDxTokensRegistryItem(): ShadcnRegistryPayload {
       light: { ...registryTokens.light },
       dark: { ...registryTokens.dark },
     },
+    meta: {
+      contrast: {
+        standard: "WCAG 2.2 (1.4.3 text, 1.4.11 non-text)",
+        scores: dxContrastScores().map(
+          ({ fg, bg, mode, use, ratio, level, required, pass }) => ({
+            fg, bg, mode, use, ratio, level, required, pass,
+          }),
+        ),
+      },
+    },
   };
+}
+
+/** WCAG contrast scores for the shipped dx-tokens, light and dark. */
+export function dxContrastScores(): ContrastScore[] {
+  return scoreTokenSet(registryTokens);
 }
 
 export function buildShadcnRegistryItem(
@@ -311,7 +327,29 @@ export function buildAiComponentPrompt(
     `Implement the DXLAB UI "${comp.title}" (${comp.category}) component in ${framework === "vue" ? "Vue 3 / Nuxt 4" : "React / Next.js + Tailwind CSS"}.`,
     `Registry install command: \`${cli}\``,
     `Design tokens: Charcoal Ink (#211C19), Signal Orange (#FF5722), Warm Wash (#FFF9F5), Hairline (#EDE4DD).`,
+    buildContrastPromptSection(),
     `Accessibility requirements:\n${comp.a11yNotes.map((n) => `- ${n}`).join("\n")}`,
     `Reference source:\n\`\`\`${framework === "vue" ? "vue" : "tsx"}\n${framework === "vue" ? comp.vueSource : comp.reactSource}\n\`\`\``,
   ].join("\n\n");
+}
+
+/**
+ * The contrast block of the AI prompt: the measured light-mode ratios, then
+ * the rules that keep new UI at WCAG AA. Failing pairs are called out so the
+ * model does not copy them into new text.
+ */
+export function buildContrastPromptSection(scores = dxContrastScores()): string {
+  const light = scores.filter((s) => s.mode === "light");
+  const failing = scores.filter((s) => !s.pass);
+  const lines = [
+    "Contrast scores (WCAG 2.2, measured from the dx-tokens):",
+    ...light.map((s) => `- ${formatContrastScore(s)}`),
+    "Contrast rules: body text needs 4.5:1, large text (24px, or 18.66px bold) and UI boundaries need 3:1. Use --dx-accent-ink, not --dx-accent, for accent-coloured text.",
+  ];
+  if (failing.length) {
+    lines.push(
+      `Known gaps in the shipped tokens (below their required ratio), do not add new uses of: ${failing.map((s) => `${s.fg} on ${s.bg} (${s.mode})`).join(", ")}.`,
+    );
+  }
+  return lines.join("\n");
 }
