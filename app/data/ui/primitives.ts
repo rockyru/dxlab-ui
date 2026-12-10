@@ -471,7 +471,7 @@ defineEmits<{ "update:modelValue": [value: "light" | "warm" | "dark"] }>();
 }`,
   },
 
-  // ================= FORMS & PICKERS (8) =================
+  // ================= FORMS & PICKERS (13) =================
   {
     slug: "input",
     tag: "DxInput",
@@ -936,6 +936,144 @@ defineProps<{ accept?: string; maxSizeMb?: number }>();
 }`,
   },
 
+  // Sources for the entries below come from registry/ (see withRegistrySource).
+  {
+    slug: "label",
+    tag: "DxLabel",
+    fileName: "registry/vue/label.vue",
+    title: "Label",
+    seoTitle: "DxLabel — Accessible Form Label",
+    category: "Forms & Pickers",
+    summary: "Form label with required and optional markers that focuses its control on click.",
+    description:
+      "Accessible Vue 3 and React label built on Reka UI / Radix Label, with a Signal required marker, an optional hint and a disabled state.",
+    variantsCount: 3,
+    a11yNotes: [
+      "Renders a native <label>: clicking it focuses or toggles the control named by for / htmlFor.",
+      "The required asterisk is aria-hidden; also set required on the control so screen readers announce it.",
+    ],
+    props: [
+      { name: "for / htmlFor", type: "string", defaultValue: "undefined", description: "Id of the control this label names." },
+      { name: "required", type: "boolean", defaultValue: "false", description: "Shows a visual required marker." },
+      { name: "optional", type: "boolean", defaultValue: "false", description: "Shows an (optional) hint." },
+      { name: "disabled", type: "boolean", defaultValue: "false", description: "Dims the label to match a disabled control." },
+    ],
+    defaultUsage: `<DxLabel for="project" required>Project name</DxLabel>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "field",
+    tag: "DxField",
+    fileName: "registry/vue/field.vue",
+    title: "Field",
+    seoTitle: "DxField — Label, Help Text & Error Wrapper",
+    category: "Forms & Pickers",
+    summary: "Wraps any control with a label, help text and an error message, and wires up the ids.",
+    description:
+      "Form field helper that pairs a DxLabel with any input, select or textarea, passing id, aria-describedby and aria-invalid to the control through a scoped slot (Vue) or render prop (React).",
+    variantsCount: 3,
+    a11yNotes: [
+      "Links the label to the control with for/id, and help text and errors with aria-describedby.",
+      "Sets aria-invalid on the control and announces the error with role='alert'.",
+    ],
+    props: [
+      { name: "label", type: "string", defaultValue: "required", description: "Visible label text." },
+      { name: "description", type: "string", defaultValue: "''", description: "Help text under the control." },
+      { name: "error", type: "string", defaultValue: "''", description: "Error message; marks the control invalid." },
+      { name: "required / optional", type: "boolean", defaultValue: "false", description: "Label markers; required is also passed to the control." },
+      { name: "id / controlId", type: "string", defaultValue: "auto", description: "Id for the control (generated when omitted)." },
+      { name: "slot / children", type: "{ id, describedBy, invalid, required, disabled }", defaultValue: "required", description: "Scoped slot (Vue) or render prop (React) that receives the control's props." },
+    ],
+    defaultUsage: `<DxField v-slot="f" label="Project name" description="Lowercase, no spaces." required>
+  <input :id="f.id" v-model="name" class="dx-field__control" :aria-describedby="f.describedBy" :aria-invalid="f.invalid || undefined" :required="f.required" />
+</DxField>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "radio-group",
+    tag: "DxRadioGroup",
+    fileName: "registry/vue/radio-group.vue",
+    title: "Radio Group",
+    seoTitle: "DxRadioGroup — Accessible Radio Buttons",
+    category: "Forms & Pickers",
+    summary: "Classic single-choice radio buttons with labels, descriptions and arrow-key navigation.",
+    description:
+      "Compact radio group built on Reka UI / Radix RadioGroup with a group label, per-option help text, horizontal or vertical layout and form submission. For large cards use Radio Cards.",
+    variantsCount: 2,
+    a11yNotes: [
+      "role='radiogroup' named by its label; arrow keys move and select, Tab enters and leaves the group.",
+      "Each option text is a <label> for its radio, and its description is linked with aria-describedby.",
+    ],
+    props: [
+      { name: "modelValue / value", type: "string", defaultValue: "undefined", description: "Selected value (v-model in Vue, value + onValueChange in React)." },
+      { name: "options", type: "(string | { value; label; description?; disabled? })[]", defaultValue: "required", description: "The choices." },
+      { name: "label", type: "string", defaultValue: "''", description: "Visible group label." },
+      { name: "orientation", type: "'vertical' | 'horizontal'", defaultValue: "'vertical'", description: "Layout and arrow-key direction." },
+      { name: "name", type: "string", defaultValue: "undefined", description: "Form field name." },
+    ],
+    defaultUsage: `<DxRadioGroup v-model="runtime" label="Runtime" :options="['Workers', 'Pages', 'Containers']" />`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "input-group",
+    tag: "DxInputGroup",
+    fileName: "registry/vue/input-group.vue",
+    title: "Input Group",
+    seoTitle: "DxInputGroup — Input with Icon & Button Addons",
+    category: "Forms & Pickers",
+    summary: "Text input with leading and trailing addons: icons, units, or inline action buttons.",
+    description:
+      "Input shell that holds any leading or trailing content (search icons, units, copy or submit buttons) inside one focus ring, with label, help text and error states.",
+    variantsCount: 3,
+    a11yNotes: [
+      "The input keeps its own label (label or ariaLabel); addons are outside its accessible name.",
+      "Buttons inside addons stay in the Tab order and need their own accessible names.",
+    ],
+    props: [
+      { name: "modelValue / value", type: "string", defaultValue: "''", description: "Input text (v-model in Vue, value + onValueChange in React)." },
+      { name: "#start / start", type: "slot | ReactNode", defaultValue: "undefined", description: "Leading addon." },
+      { name: "#end / end", type: "slot | ReactNode", defaultValue: "undefined", description: "Trailing addon." },
+      { name: "label", type: "string", defaultValue: "''", description: "Visible label." },
+      { name: "description / error", type: "string", defaultValue: "''", description: "Help text and error message." },
+    ],
+    defaultUsage: `<DxInputGroup v-model="query" aria-label="Search deployments" placeholder="Search…">
+  <template #start><SearchIcon /></template>
+  <template #end><button type="button">Go</button></template>
+</DxInputGroup>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "combobox",
+    tag: "DxCombobox",
+    fileName: "registry/vue/combobox.vue",
+    title: "Combobox",
+    seoTitle: "DxCombobox — Searchable Select with Autocomplete",
+    category: "Forms & Pickers",
+    summary: "Searchable select: type to filter a list, then pick with the keyboard or mouse.",
+    description:
+      "Autocomplete combobox for long option lists, built on Reka UI Combobox in Vue and on Radix Popover with the WAI-ARIA combobox pattern in React. Shows hints and an empty state.",
+    variantsCount: 2,
+    a11yNotes: [
+      "The input has role='combobox' with aria-expanded and aria-activedescendant; options are role='option' in a listbox.",
+      "Typing filters, ArrowUp/ArrowDown move, Enter picks, Escape closes; focus stays in the input.",
+    ],
+    props: [
+      { name: "modelValue / value", type: "string", defaultValue: "undefined", description: "Selected value (v-model in Vue, value + onValueChange in React)." },
+      { name: "options", type: "(string | { value; label; hint?; disabled? })[]", defaultValue: "required", description: "The choices." },
+      { name: "label", type: "string", defaultValue: "''", description: "Visible label." },
+      { name: "placeholder", type: "string", defaultValue: "'Search…'", description: "Input placeholder." },
+      { name: "emptyText", type: "string", defaultValue: "'No matches'", description: "Shown when nothing matches." },
+      { name: "name", type: "string", defaultValue: "undefined", description: "Form field name." },
+    ],
+    defaultUsage: `<DxCombobox v-model="region" label="Region" :options="regions" />`,
+    vueSource: "",
+    reactSource: "",
+  },
+
   // ================= NAVIGATION & OVERLAYS (7) =================
   {
     slug: "tabs",
@@ -1052,9 +1190,9 @@ defineProps<{ items: { label: string; href?: string }[] }>();
     title: "Pagination",
     seoTitle: "DxPagination — Tabular Page & Cursor Controls",
     category: "Navigation & Overlays",
-    summary: "Page stepper with Prev/Next, tabular page numbers, and ellipses for long ranges.",
+    summary: "Page stepper with Previous/Next, tabular page numbers, and ellipses for long ranges.",
     description:
-      "Pagination bar for tables and logs. It always shows the first and last page plus a window around the current one, collapses the rest into ellipses, and disables Prev/Next at the ends.",
+      "Pagination bar for tables and logs. It always shows the first and last page plus a window around the current one, collapses the rest into ellipses, and disables Previous/Next at the ends.",
     variantsCount: 2,
     a11yNotes: ["Rendered in <nav aria-label='Pagination'>; the current page button has aria-current='page', and every button has a name such as 'Page 3', 'Previous page' or 'Next page'."],
     props: [
