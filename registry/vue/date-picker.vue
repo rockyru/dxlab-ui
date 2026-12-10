@@ -355,8 +355,8 @@ function pickPreset(p: DxDatePreset) {
   font-weight: 700;
 }
 .dx-date-picker__day[data-selected] {
-  background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #211c19);
+  background: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  color: var(--dx-on-accent, #ffffff);
   font-weight: 600;
 }
 .dx-date-picker__day[data-outside-view] {

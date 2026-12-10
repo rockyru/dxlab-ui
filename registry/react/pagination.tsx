@@ -57,7 +57,7 @@ export function DxPagination({
             onClick={() => go(s.n)}
             className={`${btn} tabular-nums ${
               s.n === page
-                ? "!border-[var(--dx-accent,#ff5722)] !bg-[var(--dx-accent,#ff5722)] !text-[var(--dx-on-accent,#211c19)]"
+                ? "!border-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] !bg-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] !text-[var(--dx-on-accent,#fff)]"
                 : ""
             }`}
           >

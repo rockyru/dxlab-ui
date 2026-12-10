@@ -34,7 +34,7 @@ export const DX_CONTRAST_PAIRS: ContrastPair[] = [
   { fg: "dx-muted", bg: "dx-wash", use: "text", label: "Muted text on wash" },
   { fg: "dx-accent-ink", bg: "dx-paper", use: "text", label: "Accent text on paper" },
   { fg: "dx-accent-ink", bg: "dx-accent-soft", use: "text", label: "Accent text on soft accent" },
-  { fg: "dx-on-accent", bg: "dx-accent", use: "text", label: "Primary button label (12.5–14.5px)" },
+  { fg: "dx-on-accent", bg: "dx-accent-fill", use: "text", label: "Primary button label (12.5–14.5px)" },
   { fg: "dx-accent", bg: "dx-paper", use: "ui", label: "Focus ring & accent UI on paper" },
   { fg: "dx-border-input", bg: "dx-paper", use: "ui", label: "Input & control border on paper" },
   { fg: "dx-border-input", bg: "dx-wash", use: "ui", label: "Input & control border on wash" },

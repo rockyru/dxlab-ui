@@ -537,8 +537,8 @@ const summary = computed(() => {
 .dx-date-range__day[data-selection-end],
 .dx-date-range__day[data-highlighted-start],
 .dx-date-range__day[data-highlighted-end] {
-  background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #211c19);
+  background: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  color: var(--dx-on-accent, #ffffff);
   font-weight: 600;
 }
 /* Class doubled so the rounded ends also beat the generated squircle block below. */
@@ -600,14 +600,14 @@ const summary = computed(() => {
   box-shadow: 0 0 0 3px var(--dx-accent-soft, #ffe2d2);
 }
 .dx-date-range__btn--primary {
-  border-color: var(--dx-accent, #ff5722);
-  background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #211c19);
+  border-color: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  background: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  color: var(--dx-on-accent, #ffffff);
 }
-/* Lighten on hover: the label is dark (--dx-on-accent), so a darker fill would lose contrast. */
+/* Darken on hover: the label is light (--dx-on-accent), so a lighter fill would lose contrast. */
 .dx-date-range__btn--primary:hover:not(:disabled) {
-  border-color: color-mix(in oklab, var(--dx-accent, #ff5722), white 14%);
-  background: color-mix(in oklab, var(--dx-accent, #ff5722), white 14%);
+  border-color: color-mix(in oklab, var(--dx-accent-fill, var(--dx-accent, #c43c0e)), black 12%);
+  background: color-mix(in oklab, var(--dx-accent-fill, var(--dx-accent, #c43c0e)), black 12%);
 }
 .dx-date-range__btn:disabled {
   cursor: not-allowed;

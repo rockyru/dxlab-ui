@@ -87,12 +87,12 @@ const id = useId();
   border: 1.5px solid var(--dx-border-input, #8f8178);
   border-radius: max(0px, calc(var(--dx-radius-sm, 5px) - 1px));
   background: var(--dx-paper, #ffffff);
-  color: var(--dx-on-accent, #211c19);
+  color: var(--dx-on-accent, #ffffff);
 }
 .dx-checkbox-card[data-state="checked"] .dx-checkbox-card__box,
 .dx-checkbox-card[data-state="indeterminate"] .dx-checkbox-card__box {
-  border-color: var(--dx-accent, #ff5722);
-  background: var(--dx-accent, #ff5722);
+  border-color: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  background: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
 }
 .dx-checkbox-card__indicator {
   display: inline-flex;

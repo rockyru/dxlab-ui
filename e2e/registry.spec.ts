@@ -30,7 +30,7 @@ test.describe("registry", () => {
     const res = await request.get("/r/registry.json");
     expect(res.status()).toBe(200);
     const index = (await res.json()) as { items: Item[] };
-    const slugs = index.items.map((i) => i.name).filter((n) => n !== "dx-tokens");
+    const slugs = index.items.map((i) => i.name).filter((n) => n !== "dx-tokens" && !n.startsWith("dx-theme"));
     expect(slugs.length).toBeGreaterThan(30);
 
     const failures: string[] = [];
@@ -72,5 +72,19 @@ test.describe("registry", () => {
       const j = await r.json();
       expect(Object.keys(j.cssVars?.light ?? {})).toContain("dx-accent");
     }
+  });
+
+  test("theme items install presets and custom brand colours over dx-tokens", async ({ request }) => {
+    for (const p of ["/r/dx-theme-cobalt.json", "/r/vue/dx-theme-cobalt.json"]) {
+      const j = await (await request.get(p)).json();
+      expect(j.type).toBe("registry:theme");
+      expect(j.cssVars.light["dx-accent"]).toBe("#0052ff");
+      expect(j.registryDependencies[0]).toMatch(/\/r\/(vue\/)?dx-tokens\.json$/);
+    }
+    const custom = await (await request.get("/r/dx-theme.json?accent=%237c3aed&light.dx-accent-ink=%23111111")).json();
+    expect(custom.cssVars.light["dx-accent"]).toBe("#7c3aed");
+    expect(custom.cssVars.light["dx-accent-ink"]).toBe("#111111");
+    expect((await request.get("/r/dx-theme.json")).status()).toBe(400);
+    expect((await request.get("/r/dx-theme.json?accent=red;}")).status()).toBe(400);
   });
 });

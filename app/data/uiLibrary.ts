@@ -3,6 +3,15 @@ import { chartComponents } from "./ui/charts.ts";
 import { primitiveComponents } from "./ui/primitives.ts";
 import { registrySources, registryTokens } from "./ui/registrySources.generated.ts";
 import { formatContrastScore, scoreTokenSet, type ContrastScore } from "./contrast.ts";
+import {
+  ACCENT_PRESETS,
+  ACCENT_PRESET_KEYS,
+  themeFromQuery,
+  themeQuery,
+  type AccentPresetKey,
+  type AccentTheme,
+  type ThemeOverrides,
+} from "./themes.ts";
 import type {
   DxTokenItem,
   ShadcnRegistryPayload,
@@ -70,6 +79,14 @@ export const dxDesignTokens: DxTokenItem[] = [
     value: "#FF9254",
     darkValue: "#FF9254",
     role: "Interactive card hover borders & secondary accents",
+    group: "Brand & Signal",
+  },
+  {
+    name: "Signal Fill",
+    cssVar: "--dx-accent-fill",
+    value: "#C43C0E",
+    darkValue: "#C43C0E",
+    role: "Primary buttons, checked boxes & selected days, under a white --dx-on-accent label (5.25:1)",
     group: "Brand & Signal",
   },
   {
@@ -272,6 +289,109 @@ export function buildDxTokensRegistryItem(): ShadcnRegistryPayload {
       },
     },
   };
+}
+
+/** Registry name of an accent preset item, e.g. dx-theme-cobalt. */
+export const DX_THEME_ITEM = "dx-theme";
+export const themeItemName = (preset: AccentPresetKey) => `${DX_THEME_ITEM}-${preset}`;
+export const DX_THEME_PRESET_ITEMS = ACCENT_PRESET_KEYS.map(themeItemName);
+
+/**
+ * An accent theme as a registry:theme item. It depends on dx-tokens, so the
+ * CLI writes the full token set first and then these accent values over it.
+ * The contrast scores are measured with the theme applied.
+ */
+export function buildThemeRegistryItem(
+  name: string,
+  title: string,
+  description: string,
+  theme: AccentTheme,
+  framework: "react" | "vue" = "react",
+  origin = DEFAULT_REGISTRY_ORIGIN,
+): ShadcnRegistryPayload {
+  const scores = scoreTokenSet({
+    light: { ...registryTokens.light, ...theme.light },
+    dark: { ...registryTokens.dark, ...theme.dark },
+  });
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name,
+    type: "registry:theme",
+    title,
+    author: "DXLAB <https://ui.dxlab.cloud>",
+    description,
+    registryDependencies: [registryItemUrl(DX_TOKENS_ITEM, framework, origin)],
+    cssVars: { light: { ...theme.light }, dark: { ...theme.dark } },
+    meta: {
+      contrast: {
+        standard: "WCAG 2.2 (1.4.3 text, 1.4.11 non-text)",
+        scores: scores.map(({ fg, bg, mode, use, ratio, level, required, pass }) => ({
+          fg, bg, mode, use, ratio, level, required, pass,
+        })),
+      },
+    },
+  };
+}
+
+export function buildPresetThemeRegistryItem(
+  preset: AccentPresetKey,
+  framework: "react" | "vue" = "react",
+  origin = DEFAULT_REGISTRY_ORIGIN,
+): ShadcnRegistryPayload {
+  const p = ACCENT_PRESETS[preset];
+  return buildThemeRegistryItem(
+    themeItemName(preset),
+    `DXLAB UI ${p.label} theme`,
+    `${p.description} Accent tokens over dx-tokens, light and dark.`,
+    p.theme,
+    framework,
+    origin,
+  );
+}
+
+/** The `dx-theme` item for a custom brand colour (served from /r/dx-theme.json?accent=…). */
+export function buildCustomThemeRegistryItem(
+  brand: string,
+  theme: AccentTheme,
+  framework: "react" | "vue" = "react",
+  origin = DEFAULT_REGISTRY_ORIGIN,
+): ShadcnRegistryPayload {
+  return buildThemeRegistryItem(
+    DX_THEME_ITEM,
+    `DXLAB UI custom theme (${brand})`,
+    `Accent tokens derived from ${brand} over dx-tokens, light and dark.`,
+    theme,
+    framework,
+    origin,
+  );
+}
+
+/** Install URL for a custom theme: /r/dx-theme.json?accent=<hex>&light.<token>=… */
+export function customThemeItemUrl(
+  brand: string,
+  overrides: ThemeOverrides = {},
+  framework: "react" | "vue" = "react",
+  origin = DEFAULT_REGISTRY_ORIGIN,
+): string {
+  return `${registryItemUrl(DX_THEME_ITEM, framework, origin)}?${themeQuery(brand, overrides)}`;
+}
+
+/**
+ * The theme item a registry slug names: a preset (dx-theme-cobalt) or the
+ * custom dx-theme, built from `query`. Undefined when the slug is not a theme;
+ * null when it is dx-theme but the query has no valid ?accent=#rrggbb.
+ */
+export function resolveThemeRegistryItem(
+  slug: string,
+  query: Record<string, unknown>,
+  framework: "react" | "vue" = "react",
+  origin = DEFAULT_REGISTRY_ORIGIN,
+): ShadcnRegistryPayload | null | undefined {
+  const preset = ACCENT_PRESET_KEYS.find((k) => themeItemName(k) === slug);
+  if (preset) return buildPresetThemeRegistryItem(preset, framework, origin);
+  if (slug !== DX_THEME_ITEM) return undefined;
+  const custom = themeFromQuery(query);
+  return custom ? buildCustomThemeRegistryItem(custom.brand, custom.theme, framework, origin) : null;
 }
 
 /** WCAG contrast scores for the shipped dx-tokens, light and dark. */
