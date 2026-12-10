@@ -8,6 +8,8 @@
     "directory": ".output/public",
     "binding": "ASSETS"
   },
+  // Needed by Workers Builds preview builds (`wrangler preview`) on non-main branches.
+  "previews": {},
   "routes": [
     {
       "pattern": "ui.dxlab.cloud",
