@@ -30,7 +30,7 @@ test.describe("registry", () => {
     const res = await request.get("/r/registry.json");
     expect(res.status()).toBe(200);
     const index = (await res.json()) as { items: Item[] };
-    const slugs = index.items.map((i) => i.name).filter((n) => n !== "dx-tokens" && !n.startsWith("dx-theme"));
+    const slugs = index.items.map((i) => i.name).filter((n) => !n.startsWith("dx-"));
     expect(slugs.length).toBeGreaterThan(30);
 
     const failures: string[] = [];
@@ -72,6 +72,20 @@ test.describe("registry", () => {
       const j = await r.json();
       expect(Object.keys(j.cssVars?.light ?? {})).toContain("dx-accent");
     }
+  });
+
+  test("dx-shadcn item points shadcn variables at dx tokens", async ({ request }) => {
+    for (const p of ["/r/dx-shadcn.json", "/r/vue/dx-shadcn.json"]) {
+      const r = await request.get(p);
+      expect(r.status()).toBe(200);
+      const j = await r.json();
+      expect(j.type).toBe("registry:theme");
+      expect(j.cssVars.light.primary).toBe("var(--dx-accent-fill)");
+      expect(j.cssVars.dark.background).toBe("var(--dx-paper)");
+      expect(j.registryDependencies[0]).toMatch(/\/r\/(vue\/)?dx-tokens\.json$/);
+    }
+    const index = await (await request.get("/r/registry.json")).json();
+    expect(index.items.map((i: { name: string }) => i.name)).toContain("dx-shadcn");
   });
 
   test("theme items install presets and custom brand colours over dx-tokens", async ({ request }) => {

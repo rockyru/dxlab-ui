@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  DX_SHADCN_ITEM,
+  SHADCN_VARIABLE_MAP,
   customThemeItemUrl,
   dxDesignTokens,
   registryItemUrl,
@@ -201,6 +203,16 @@ const themeInstallUrl = computed(() =>
 const themeInstallCmd = computed(
   () => `npx ${preferredFramework.value === "vue" ? "shadcn-vue" : "shadcn"}@latest add "${themeInstallUrl.value}"`,
 );
+const shadcnBridgeCmd = computed(
+  () =>
+    `npx ${preferredFramework.value === "vue" ? "shadcn-vue" : "shadcn"}@latest add ${registryItemUrl(DX_SHADCN_ITEM, preferredFramework.value, registryOrigin.value)}`,
+);
+const shadcnBridgeCss = `:root,
+.dark {
+${Object.entries(SHADCN_VARIABLE_MAP)
+  .map(([name, value]) => `  --${name}: ${value};`)
+  .join("\n")}
+}`;
 const themeCss = computed(() => themeToCss(accentTheme.value, `DXLAB UI ${themeName.value} accent theme`));
 const themeEdited = computed(
   () => accentPreset.value === "custom" && hasOverrides(customOverrides.value),
@@ -395,6 +407,21 @@ const tokenGroups = [
         under the white label, and your own CSS that pairs those two should
         move to <code>--dx-accent-fill</code>.
       </p>
+    </section>
+
+    <section class="dx-doc-section" aria-labelledby="shadcn-variables">
+      <h2 id="shadcn-variables">Use with shadcn components</h2>
+      <p>
+        Already using shadcn or shadcn-vue? Install <code>dx-shadcn</code> and
+        shadcn's own variables (<code>--background</code>, <code>--primary</code>,
+        <code>--border</code>, <code>--ring</code>, <code>--radius</code>…) are
+        set from the <code>--dx-*</code> tokens, so both libraries share one theme,
+        accent presets and custom themes included. It replaces the values those
+        variables had in your stylesheet.
+      </p>
+      <DxCodeBlock language="bash" filename="terminal" :code="shadcnBridgeCmd" />
+      <p>Or paste the mapping after the dx-tokens variables:</p>
+      <DxCodeBlock language="css" filename="dx-shadcn.css" :code="shadcnBridgeCss" />
     </section>
 
       <section class="dx-doc-section" aria-labelledby="palette">

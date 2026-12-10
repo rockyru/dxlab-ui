@@ -1,6 +1,7 @@
 import { ACCENT_PRESET_KEYS } from "../../../app/data/themes";
 import {
   buildDxTokensRegistryItem,
+  buildShadcnBridgeRegistryItem,
   buildPresetThemeRegistryItem,
   buildShadcnRegistryItem,
   uiComponents,
@@ -18,6 +19,7 @@ export default defineEventHandler((event) => {
     homepage: "https://ui.dxlab.cloud",
     items: [
       buildDxTokensRegistryItem(),
+      buildShadcnBridgeRegistryItem("react", origin),
       ...ACCENT_PRESET_KEYS.map((k) => buildPresetThemeRegistryItem(k, "react", origin)),
       ...uiComponents.map((c) => buildShadcnRegistryItem(c, "react", origin)),
     ],
