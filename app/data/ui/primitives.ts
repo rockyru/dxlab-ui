@@ -2740,7 +2740,7 @@ withDefaults(defineProps<{ lines?: number }>(), { lines: 3 });
     props: [
       { name: "v-model", type: "string", defaultValue: "''", description: "Selected value (React: value / defaultValue / onChange)." },
       { name: "options", type: "({ value, label, disabled? } | { label, options })[]", defaultValue: "required", description: "Options and optgroups." },
-      { name: "placeholder", type: "string", defaultValue: "—", description: "Disabled, hidden first option." },
+      { name: "placeholder", type: "string", defaultValue: "—", description: "Disabled, hidden first option. Without it, a value that matches no option shows an empty select." },
       { name: "size", type: "'sm' | 'md'", defaultValue: "'md'", description: "Height." },
       { name: "invalid / disabled / required", type: "boolean", defaultValue: "false", description: "Field states." },
     ],
@@ -2761,7 +2761,7 @@ withDefaults(defineProps<{ lines?: number }>(), { lines: 3 });
     variantsCount: 2,
     a11yNotes: ["Region with aria-roledescription='carousel'; slides are groups labelled 'n of total'. Arrow keys move one slide, buttons are labelled and disabled at the ends, and scrolling is instant under reduced motion."],
     props: [
-      { name: "v-model:index", type: "number", defaultValue: "0", description: "First visible slide (React: onIndexChange)." },
+      { name: "v-model:index", type: "number", defaultValue: "0", description: "First visible slide (React: index / defaultIndex with onIndexChange)." },
       { name: "slidesPerView", type: "1 | 2 | 3 | 4", defaultValue: "1", description: "Slides visible at once." },
       { name: "gap", type: "number", defaultValue: "12", description: "Gap between slides in px." },
       { name: "showDots", type: "boolean", defaultValue: "false", description: "Show slide dots." },

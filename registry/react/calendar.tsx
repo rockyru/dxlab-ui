@@ -83,6 +83,16 @@ export function DxCalendar({
   const gridRef = React.useRef<HTMLDivElement>(null);
   const moveFocus = React.useRef(false);
 
+  // Follow a value set from outside (e.g. a "jump to" button) to its month.
+  React.useEffect(() => {
+    const d = parseIso(value);
+    if (d) setFocused((f) => (sameDay(f, d) ? f : d));
+  }, [value]);
+
+  // "Today" is read after mount, so server and client render the same markup.
+  const [todayDate, setTodayDate] = React.useState<Date | null>(null);
+  React.useEffect(() => setTodayDate(new Date()), []);
+
   const isDisabledDay = (d: Date) =>
     (!!minDate && d < minDate) || (!!maxDate && d > maxDate) || !!isDateDisabled?.(toIso(d));
 
@@ -102,7 +112,6 @@ export function DxCalendar({
   const first = new Date(year, month, 1);
   const start = addDays(first, -((first.getDay() - weekStartsOn + 7) % 7));
   const weeks = Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, i) => addDays(start, w * 7 + i)));
-  const todayDate = new Date();
 
   const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(first);
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: "short" });
