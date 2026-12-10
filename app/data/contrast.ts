@@ -92,10 +92,11 @@ export function relativeLuminance([r, g, b]: Rgba): number {
 }
 
 /**
- * WCAG contrast ratio between two colours. A translucent background is laid
- * over `backdrop` first, and a translucent foreground over the result.
+ * Unrounded WCAG contrast ratio between two colours. A translucent background
+ * is laid over `backdrop` first, and a translucent foreground over the result.
+ * Pass/fail checks must use this, not the rounded display value.
  */
-export function contrastRatio(fg: string, bg: string, backdrop = "#ffffff"): number | null {
+export function rawContrastRatio(fg: string, bg: string, backdrop = "#ffffff"): number | null {
   const f = parseColor(fg);
   const b = parseColor(bg);
   const base = parseColor(backdrop);
@@ -104,8 +105,13 @@ export function contrastRatio(fg: string, bg: string, backdrop = "#ffffff"): num
   const solidFg = f[3] < 1 ? over(f, solidBg) : f;
   const l1 = relativeLuminance(solidFg);
   const l2 = relativeLuminance(solidBg);
-  const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-  return Math.round(ratio * 100) / 100;
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+/** WCAG contrast ratio rounded to two decimals, for display. */
+export function contrastRatio(fg: string, bg: string, backdrop = "#ffffff"): number | null {
+  const raw = rawContrastRatio(fg, bg, backdrop);
+  return raw === null ? null : Math.round(raw * 100) / 100;
 }
 
 export function contrastLevel(ratio: number): ContrastLevel {
@@ -133,18 +139,18 @@ export function scoreContrast(
     const fgValue = get(pair.fg);
     const bgValue = get(pair.bg);
     if (!fgValue || !bgValue) continue;
-    const ratio = contrastRatio(fgValue, bgValue, backdrop);
-    if (ratio === null) continue;
+    const raw = rawContrastRatio(fgValue, bgValue, backdrop);
+    if (raw === null) continue;
     const required = CONTRAST_REQUIRED[pair.use];
     scores.push({
       ...pair,
       mode,
       fgValue,
       bgValue,
-      ratio,
-      level: contrastLevel(ratio),
+      ratio: Math.round(raw * 100) / 100,
+      level: contrastLevel(raw),
       required,
-      pass: ratio >= required,
+      pass: raw >= required,
     });
   }
   return scores;

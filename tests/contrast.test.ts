@@ -71,3 +71,15 @@ test("AI component prompt includes contrast scores and rules", () => {
   const prompt = buildAiComponentPrompt(uiComponents[0]!, "vue");
   assert.ok(prompt.includes(section));
 });
+
+test("pass/fail uses the unrounded ratio, so 4.4977 does not pass as 4.5", () => {
+  const [s] = scoreContrast(
+    { fg: "#765cf9", bg: "#ffffff" },
+    "light",
+    {},
+    [{ fg: "fg", bg: "bg", use: "text", label: "boundary" }],
+  );
+  assert.equal(s!.ratio, 4.5);
+  assert.equal(s!.pass, false);
+  assert.equal(s!.level, "AA Large");
+});
