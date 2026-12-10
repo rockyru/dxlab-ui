@@ -695,25 +695,25 @@
   position: sticky;
   bottom: 0;
   z-index: 30;
-  /* Deep signal orange: white text on --dx-accent is only 3.2:1, this is 5.6:1 (WCAG AA). */
-  background: #bd380f;
-  border-top: 1px solid #a3300d;
+  /* Signal orange (--dx-accent). White text on it is only 3.2:1, so the text is
+     near-black ink: #211c19 on #ff5722 is 5.3:1 (WCAG AA). Fixed values, not
+     tokens, so the dark surface does not swap the ink to a light colour. */
+  background: #ff5722;
+  border-top: 1px solid #e64a19;
   padding-block: 14px;
   font-size: 13px;
-  color: #ffffff;
+  color: #211c19;
 }
 
 .dx-docs-footer strong {
-  color: #ffffff;
+  color: #211c19;
 }
 
 .dx-docs-footer a {
-  color: #ffffff;
-  transition: color 0.15s ease;
+  color: #211c19;
 }
 
 .dx-docs-footer a:hover {
-  color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

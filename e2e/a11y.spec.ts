@@ -75,4 +75,22 @@ test.describe("a11y: component previews", () => {
     await expect(page.getByRole("menu")).toBeVisible();
     await scan(page, ".dx-context-menu");
   });
+
+  test("command dialog, open navigation menu and open menubar have no violations", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/command", { waitUntil: "networkidle" });
+    await page.locator(".dx-specimen-canvas").first().getByRole("button", { name: "Open as dialog" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await scan(page, ".dx-command-dialog");
+
+    await page.goto("/navigation-menu", { waitUntil: "networkidle" });
+    await page.locator(".dx-specimen-canvas").first().getByRole("button", { name: "Platform" }).click();
+    await expect(page.getByRole("link", { name: /Workers/ })).toBeVisible();
+    await scan(page, ".dx-nav-menu");
+
+    await page.goto("/menubar", { waitUntil: "networkidle" });
+    await page.locator(".dx-specimen-canvas").first().getByRole("menuitem", { name: "View" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await scan(page, ".dx-menubar__content");
+  });
 });

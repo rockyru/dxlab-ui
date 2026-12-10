@@ -18,6 +18,10 @@ import DxPopoverReka from "~~/registry/vue/popover.vue";
 import DxAlertDialogReka from "~~/registry/vue/alert-dialog.vue";
 import DxHoverCardReka from "~~/registry/vue/hover-card.vue";
 import DxContextMenuReka from "~~/registry/vue/context-menu.vue";
+import DxCommandReka from "~~/registry/vue/command.vue";
+import DxNavigationMenuReka, { type DxNavigationMenuItem } from "~~/registry/vue/navigation-menu.vue";
+import DxMenubarReka from "~~/registry/vue/menubar.vue";
+import DxCollapsibleReka from "~~/registry/vue/collapsible.vue";
 import DxToastReka from "~~/registry/vue/toast.vue";
 import DxDatePickerReka from "~~/registry/vue/date-picker.vue";
 import DxInputReka from "~~/registry/vue/input.vue";
@@ -142,6 +146,51 @@ const demoCacheHtml = ref(true);
 const demoDeleted = ref(false);
 const demoShowHidden = ref(false);
 const demoLastAction = ref("");
+const demoCommandOpen = ref(false);
+const demoCommandRan = ref("");
+const demoCommandGroups = [
+  {
+    heading: "Workers",
+    items: [
+      { label: "Deploy edge-gateway", shortcut: "⌘D", keywords: ["ship", "release"] },
+      { label: "Tail logs", hint: "edge-gateway", keywords: ["stream"] },
+      { label: "Roll back", hint: "to v41", disabled: true },
+    ],
+  },
+  {
+    heading: "Go to",
+    items: [
+      { label: "Analytics", shortcut: "G A" },
+      { label: "KV namespaces", shortcut: "G K", keywords: ["storage"] },
+      { label: "Settings", shortcut: "G S" },
+    ],
+  },
+];
+const demoNavItems: DxNavigationMenuItem[] = [
+  {
+    label: "Platform",
+    children: [
+      { label: "Workers", href: "#workers", description: "Run code in 300 cities." },
+      { label: "KV", href: "#kv", description: "Low-latency key-value reads." },
+      { label: "D1", href: "#d1", description: "SQLite at the edge." },
+      { label: "Queues", href: "#queues", description: "Batch work off the request path." },
+    ],
+  },
+  {
+    label: "Docs",
+    children: [
+      { label: "Get started", href: "#start", description: "Deploy a Worker in two minutes.", active: true },
+      { label: "API reference", href: "#api", description: "Every binding and method." },
+    ],
+  },
+  { label: "Pricing", href: "#pricing" },
+  // No pages yet: skipped rather than rendered as a dead link.
+  { label: "Changelog", children: [] },
+];
+const demoNavChose = ref("");
+const demoShowLogs = ref(true);
+const demoMenubarAction = ref("");
+const demoAdvanced = ref(false);
 const demoProjectName = ref("edge-gateway");
 const demoProjectError = computed(() =>
   /^[a-z0-9-]+$/.test(demoProjectName.value) ? "" : "Use lowercase letters, numbers and dashes.",
@@ -587,6 +636,57 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
         </div>
       </DxContextMenuReka>
       <span role="status" style="font-size: 12px; color: var(--dx-muted)">{{ demoLastAction ? `Chose: ${demoLastAction}` : "" }}</span>
+    </div>
+
+    <!-- Command (registry component) -->
+    <div v-else-if="slug === 'command'" style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 360px">
+      <DxCommandReka :groups="demoCommandGroups" label="Commands" @select="(item) => (demoCommandRan = item.label)" />
+      <DxButton variant="secondary" size="sm" @click="demoCommandOpen = true">Open as dialog</DxButton>
+      <DxCommandReka
+        v-model:open="demoCommandOpen"
+        dialog
+        :hotkey="false"
+        :groups="demoCommandGroups"
+        label="Command palette"
+        @select="(item) => (demoCommandRan = item.label)"
+      />
+      <span role="status" style="font-size: 12px; color: var(--dx-muted)">{{ demoCommandRan ? `Ran: ${demoCommandRan}` : "" }}</span>
+    </div>
+
+    <!-- Navigation Menu (registry component) -->
+    <div v-else-if="slug === 'navigation-menu'" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; max-width: 480px; min-height: 200px">
+      <DxNavigationMenuReka
+        :items="demoNavItems"
+        aria-label="Docs site"
+        @navigate="(link, event) => { event.preventDefault(); demoNavChose = link.label; }"
+      />
+      <span role="status" style="font-size: 12px; color: var(--dx-muted)">{{ demoNavChose ? `Go to: ${demoNavChose}` : "" }}</span>
+    </div>
+
+    <!-- Menubar (registry component) -->
+    <div v-else-if="slug === 'menubar'" style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <DxMenubarReka
+        aria-label="Editor"
+        :menus="[
+          { label: 'File', items: [{ label: 'New Worker', shortcut: '⌘N' }, { label: 'Open…', shortcut: '⌘O' }, { type: 'separator' }, { label: 'Delete Worker', danger: true }] },
+          { label: 'Edit', items: [{ label: 'Undo', shortcut: '⌘Z' }, { label: 'Redo', shortcut: '⇧⌘Z' }, { type: 'separator' }, { label: 'Find', shortcut: '⌘F' }] },
+          { label: 'View', items: [{ type: 'label', label: 'Panels' }, { type: 'checkbox', label: 'Show logs', checked: demoShowLogs }, { label: 'Zoom in', shortcut: '⌘+' }] },
+        ]"
+        @select="(item, menu) => (demoMenubarAction = `${menu.label} → ${item.label}`)"
+        @update:checked="(_, v) => (demoShowLogs = v)"
+      />
+      <span role="status" style="font-size: 12px; color: var(--dx-muted)">{{ demoMenubarAction ? `Chose: ${demoMenubarAction}` : "" }}</span>
+    </div>
+
+    <!-- Collapsible (registry component) -->
+    <div v-else-if="slug === 'collapsible'" style="width: 100%; max-width: 320px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 4px">
+      <DxCollapsibleReka v-model:open="demoAdvanced" title="Advanced settings" meta="3 options">
+        <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--dx-muted)">
+          <li>Compatibility date: 2026-11-01</li>
+          <li>Usage model: standard</li>
+          <li>Smart placement: on</li>
+        </ul>
+      </DxCollapsibleReka>
     </div>
 
     <!-- 24. Icon Primitive -->

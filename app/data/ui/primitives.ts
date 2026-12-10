@@ -1074,7 +1074,7 @@ defineProps<{ accept?: string; maxSizeMb?: number }>();
     reactSource: "",
   },
 
-  // ================= NAVIGATION & OVERLAYS (11) =================
+  // ================= NAVIGATION & OVERLAYS (15) =================
   {
     slug: "tabs",
     tag: "DxTabs",
@@ -1611,6 +1611,131 @@ export function DxDrawer({ open, onClose, title, children }: { open: boolean; on
     defaultUsage: `<DxContextMenu :items="[{ label: 'Rename', shortcut: 'F2' }, { type: 'separator' }, { label: 'Delete', danger: true }]" @select="run">
   <div class="file-row">worker.ts</div>
 </DxContextMenu>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "command",
+    tag: "DxCommand",
+    fileName: "registry/vue/command.vue",
+    title: "Command",
+    seoTitle: "DxCommand — Searchable Command Menu and ⌘K Palette",
+    category: "Navigation & Overlays",
+    summary: "Searchable, grouped list of actions, inline or as a ⌘K palette dialog.",
+    description:
+      "Vue 3 and React command menu (the shadcn Command) with grouped results, keywords, shortcuts and full keyboard control. Set dialog to turn it into a modal ⌘K palette. No extra dependencies: it is a combobox and listbox built on Reka UI / Radix Dialog.",
+    variantsCount: 2,
+    a11yNotes: [
+      "The search box is a combobox that controls a listbox; the highlighted option is announced through aria-activedescendant, so focus stays in the box while ArrowUp/ArrowDown move and Enter runs.",
+      "Groups are role='group' named by their heading. When nothing matches, the empty text is a status message.",
+      "In dialog mode the palette is a modal dialog named by label, with focus trap, Escape to close, and focus returned on close. ⌘K / Ctrl+K toggles it (set hotkey=false to turn that off).",
+    ],
+    props: [
+      { name: "groups", type: "{ heading?: string; items: DxCommandItem[] }[]", defaultValue: "required", description: "Items are { label, value?, hint?, shortcut?, keywords?, disabled? }. value is your own id, passed back in select; it is not shown or searched." },
+      { name: "@select / onSelect", type: "(item) => void", defaultValue: "—", description: "Runs when an item is chosen by click or Enter." },
+      { name: "placeholder", type: "string", defaultValue: "'Type a command or search…'", description: "Search box placeholder." },
+      { name: "emptyText", type: "string", defaultValue: "'No results.'", description: "Shown when nothing matches." },
+      { name: "label", type: "string", defaultValue: "'Command palette'", description: "Accessible name of the search box, list and dialog." },
+      { name: "dialog", type: "boolean", defaultValue: "false", description: "Render as a modal palette; closes after a choice." },
+      { name: "v-model:open / open", type: "boolean", defaultValue: "false", description: "Dialog open state (v-model in Vue, open + onOpenChange in React)." },
+      { name: "hotkey", type: "string | false", defaultValue: "'k'", description: "In dialog mode, ⌘/Ctrl + this key toggles the palette." },
+    ],
+    defaultUsage: `<DxCommand
+  v-model:open="open"
+  dialog
+  :groups="[{ heading: 'Workers', items: [{ label: 'Deploy edge-gateway', shortcut: '⌘D' }] }]"
+  @select="run"
+/>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "navigation-menu",
+    tag: "DxNavigationMenu",
+    fileName: "registry/vue/navigation-menu.vue",
+    title: "Navigation Menu",
+    seoTitle: "DxNavigationMenu — Site Header Links with Panels",
+    category: "Navigation & Overlays",
+    summary: "Top-level site navigation with plain links and panels of described links.",
+    description:
+      "Accessible Vue 3 and React navigation menu built on Reka UI / Radix NavigationMenu. Items are links or triggers that open a panel of links; a panel with more than three links lays out in two columns, and a panel near the right edge shifts left to stay on screen.",
+    variantsCount: 2,
+    a11yNotes: [
+      "Renders a nav landmark named by ariaLabel. Triggers are buttons with aria-expanded; panels open on hover, click, Enter or Space and close on Escape.",
+      "Arrow keys move between top-level items; Tab moves into an open panel. active links get aria-current='page'.",
+    ],
+    props: [
+      { name: "items", type: "DxNavigationMenuItem[]", defaultValue: "required", description: "Each item is a link { label, href, active? } or a panel trigger { label, children: { label, href, description?, active? }[] }. Items are told apart by label; give value too when two share a label." },
+      { name: "ariaLabel / aria-label", type: "string", defaultValue: "'Main'", description: "Name of the nav landmark." },
+      { name: "@navigate / onNavigate", type: "(link, event: MouseEvent) => void", defaultValue: "—", description: "Runs on a link click before the browser follows it; call event.preventDefault() and push the route yourself (e.g. with your router). The menu still closes." },
+      { name: "v-model:open / value", type: "string", defaultValue: "''", description: "value (or label) of the open item." },
+    ],
+    defaultUsage: `<DxNavigationMenu
+  :items="[
+    { label: 'Products', children: [{ label: 'Workers', href: '/workers', description: 'Run code at the edge.' }] },
+    { label: 'Docs', href: '/docs' },
+  ]"
+/>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "menubar",
+    tag: "DxMenubar",
+    fileName: "registry/vue/menubar.vue",
+    title: "Menubar",
+    seoTitle: "DxMenubar — Desktop-Style Application Menu",
+    category: "Navigation & Overlays",
+    summary: "Desktop-style row of menus (File, Edit, View) for editors and tools.",
+    description:
+      "Accessible Vue 3 and React menubar built on Reka UI / Radix Menubar. Each menu takes the same item list as Dropdown Menu: actions with shortcuts, checkboxes, labels, separators and danger items.",
+    variantsCount: 2,
+    a11yNotes: [
+      "role='menubar' with menuitem triggers; Left/Right move between menus (and switch the open menu), Up/Down move through items, Enter selects, Escape closes and returns focus.",
+      "Shortcut labels are display only: wire the real key bindings yourself.",
+    ],
+    props: [
+      { name: "menus", type: "{ label: string; value?: string; items: DxMenubarEntry[]; disabled?: boolean }[]", defaultValue: "required", description: "Menus and their items (same item shape as Dropdown Menu). Menus are told apart by label; give value too when two share a label." },
+      { name: "@select / onSelect", type: "(item, menu, event) => void", defaultValue: "—", description: "Runs when an action is chosen." },
+      { name: "@update:checked / onCheckedChange", type: "(item, checked) => void", defaultValue: "—", description: "Runs when a checkbox item is toggled. Checkboxes are controlled: write the new value back into the item's checked, or it won't change." },
+      { name: "ariaLabel / aria-label", type: "string", defaultValue: "undefined", description: "Accessible name of the menubar." },
+      { name: "v-model:open / value", type: "string", defaultValue: "''", description: "value (or label) of the open menu." },
+    ],
+    defaultUsage: `<DxMenubar
+  :menus="[
+    { label: 'File', items: [{ label: 'New Worker', shortcut: '⌘N' }, { type: 'separator' }, { label: 'Delete', danger: true }] },
+    { label: 'View', items: [{ type: 'checkbox', label: 'Show logs', checked: true }] },
+  ]"
+  @select="run"
+/>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "collapsible",
+    tag: "DxCollapsible",
+    fileName: "registry/vue/collapsible.vue",
+    title: "Collapsible",
+    seoTitle: "DxCollapsible — Show and Hide One Section",
+    category: "Navigation & Overlays",
+    summary: "One section that expands and collapses under its trigger, for advanced options and long lists.",
+    description:
+      "Vue 3 and React collapsible built on Reka UI / Radix Collapsible, with an animated height. Use it for a single section; use Accordion for a set of them.",
+    variantsCount: 2,
+    a11yNotes: [
+      "The trigger is a button with aria-expanded and aria-controls pointing at the content; Enter and Space toggle it.",
+      "Closed content is removed from the accessibility tree and the tab order.",
+    ],
+    props: [
+      { name: "v-model:open / open", type: "boolean", defaultValue: "false", description: "Open state (v-model in Vue, open + onOpenChange in React; defaultOpen for uncontrolled)." },
+      { name: "title", type: "string", defaultValue: "''", description: "Trigger text." },
+      { name: "meta", type: "string", defaultValue: "''", description: "Short muted text beside the title, such as a count." },
+      { name: "#trigger / trigger", type: "slot | ReactElement", defaultValue: "built-in button", description: "Custom trigger element." },
+      { name: "disabled", type: "boolean", defaultValue: "false", description: "Stop it from toggling." },
+    ],
+    defaultUsage: `<DxCollapsible title="Advanced settings" meta="3">
+  <p>Compatibility date, usage model and placement.</p>
+</DxCollapsible>`,
     vueSource: "",
     reactSource: "",
   },
