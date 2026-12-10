@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h, mergeProps, type Component } from "vue";
+import { computed, defineComponent, h, mergeProps, type Component } from "vue";
 import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from "reka-ui";
 
 export interface DxTabItem {
@@ -76,7 +76,6 @@ export const DxTabsContent = defineComponent({
 <script setup lang="ts">
 // Ready-made tabs from an `items` array. For custom triggers or panels,
 // compose DxTabsRoot, DxTabsList, DxTabsTrigger and DxTabsContent instead.
-import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{

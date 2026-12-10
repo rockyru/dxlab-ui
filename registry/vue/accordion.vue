@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h, mergeProps, type Component, type PropType } from "vue";
+import { computed, defineComponent, h, mergeProps, type Component, type PropType } from "vue";
 import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from "reka-ui";
 
 export interface DxAccordionEntry {
@@ -93,7 +93,6 @@ export const DxAccordionContent = defineComponent({
 <script setup lang="ts">
 // Ready-made accordion from an `items` array. For custom headers or panels,
 // compose DxAccordionRoot, DxAccordionItem, DxAccordionTrigger and DxAccordionContent.
-import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
