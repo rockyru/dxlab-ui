@@ -2703,6 +2703,12 @@
     border-right: 0;
     border-bottom: 1px solid var(--dx-line);
   }
+  /* On small screens the footer wraps to several lines; pinned, it eats the
+     viewport. Let it sit at the end of the page instead. */
+  .dx-docs-footer {
+    position: static;
+    z-index: 1;
+  }
 }
 
 @media (max-width: 680px) {
