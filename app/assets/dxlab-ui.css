@@ -113,7 +113,7 @@
 .dx-docs-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 48;
   background: color-mix(in srgb, var(--dx-paper) 94%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--dx-line);
