@@ -56,4 +56,23 @@ test.describe("a11y: component previews", () => {
     await expect(page.getByRole("listbox")).toBeVisible();
     await scan(page, '[role="listbox"]');
   });
+
+  test("open popover, alert dialog and context menu have no violations", async ({ page }) => {
+    // Scan the settled state, not a frame of the opening fade.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/popover", { waitUntil: "networkidle" });
+    await page.locator(".dx-specimen-canvas").first().getByRole("button", { name: "Cache settings" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await scan(page, ".dx-popover");
+
+    await page.goto("/alert-dialog", { waitUntil: "networkidle" });
+    await page.locator(".dx-specimen-canvas").first().getByRole("button", { name: "Delete Worker" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await scan(page, ".dx-alert-dialog");
+
+    await page.goto("/context-menu", { waitUntil: "networkidle" });
+    await page.locator(".dx-specimen-canvas").first().getByText("Right-click worker.ts").click({ button: "right" });
+    await expect(page.getByRole("menu")).toBeVisible();
+    await scan(page, ".dx-context-menu");
+  });
 });
