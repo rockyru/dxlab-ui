@@ -50,6 +50,10 @@ export function DxNativeSelect({
   const controlled = value !== undefined;
   const current = controlled ? value : inner;
   const showPlaceholder = Boolean(placeholder) && !current;
+  // With no matching option the browser would show the first one as selected while the
+  // value is still empty; render a hidden empty option instead so the two agree.
+  const matches = options.some((o) => (isGroup(o) ? o.options.some((c) => c.value === current) : o.value === current));
+  const emptyOption = Boolean(placeholder) || !matches;
 
   return (
     <div className={`relative block w-full ${disabled ? "opacity-55" : ""} ${className}`}>
@@ -72,9 +76,9 @@ export function DxNativeSelect({
         }`}
         {...props}
       >
-        {placeholder ? (
-          <option value="" disabled hidden>
-            {placeholder}
+        {emptyOption ? (
+          <option value={matches ? "" : current} disabled hidden>
+            {placeholder ?? ""}
           </option>
         ) : null}
         {options.map((o, i) =>

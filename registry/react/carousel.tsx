@@ -15,6 +15,10 @@ export interface DxCarouselProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   /** Show dot indicators between the previous and next buttons. */
   showDots?: boolean;
   orientation?: "horizontal" | "vertical";
+  /** Index of the first visible slide. Changing it scrolls there; pair with onIndexChange. */
+  index?: number;
+  /** Slide to start on when `index` is not set. */
+  defaultIndex?: number;
   /** Called with the index of the first visible slide when it changes. */
   onIndexChange?: (index: number) => void;
 }
@@ -26,6 +30,8 @@ export function DxCarousel({
   gap = 12,
   showDots = false,
   orientation = "horizontal",
+  index: indexProp,
+  defaultIndex = 0,
   onIndexChange,
   className = "",
   style,
@@ -37,13 +43,13 @@ export function DxCarousel({
   const horizontal = orientation === "horizontal";
   const maxIndex = Math.max(0, total - slidesPerView);
   const track = React.useRef<HTMLDivElement>(null);
-  const [index, setIndex] = React.useState(0);
+  const [index, setIndex] = React.useState(() => indexProp ?? defaultIndex);
   const [atStart, setAtStart] = React.useState(true);
   const [atEnd, setAtEnd] = React.useState(true);
   const raf = React.useRef(0);
   const onIndexChangeRef = React.useRef(onIndexChange);
   onIndexChangeRef.current = onIndexChange;
-  const lastIndex = React.useRef(0);
+  const lastIndex = React.useRef(indexProp ?? defaultIndex);
 
   const slideStart = React.useCallback(
     (i: number) => {
@@ -78,6 +84,12 @@ export function DxCarousel({
     }
   }, [horizontal, maxIndex, slideStart]);
 
+  // Jump to the starting slide before the first measure, so it isn't read back as 0.
+  React.useLayoutEffect(() => {
+    const start = lastIndex.current;
+    if (start > 0) track.current?.scrollTo({ [horizontal ? "left" : "top"]: slideStart(start) });
+  }, []);
+
   React.useEffect(() => {
     measure();
     const el = track.current;
@@ -97,6 +109,12 @@ export function DxCarousel({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollTo({ [horizontal ? "left" : "top"]: slideStart(target), behavior: reduced ? "auto" : "smooth" });
   };
+
+  // A new `index` from the parent scrolls there; values that came from scrolling are skipped.
+  React.useEffect(() => {
+    if (indexProp === undefined || indexProp === lastIndex.current) return;
+    scrollToIndex(indexProp);
+  }, [indexProp]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);

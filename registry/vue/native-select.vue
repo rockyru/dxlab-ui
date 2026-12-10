@@ -42,6 +42,12 @@ const selectAttrs = computed(() => {
 const autoId = useId();
 const selectId = computed(() => props.id ?? autoId);
 
+// With no matching option the browser would show the first one as selected while the
+// model is still empty; render a hidden empty option instead so the two agree.
+const matches = computed(() =>
+  props.options.some((o) => (isGroup(o) ? o.options.some((c) => c.value === model.value) : o.value === model.value)),
+);
+
 function isGroup(o: DxNativeSelectOption | DxNativeSelectGroup): o is DxNativeSelectGroup {
   return "options" in o;
 }
@@ -67,7 +73,7 @@ function isGroup(o: DxNativeSelectOption | DxNativeSelectGroup): o is DxNativeSe
       :aria-invalid="props.invalid ? 'true' : undefined"
       :data-placeholder="props.placeholder && !model ? '' : undefined"
     >
-      <option v-if="props.placeholder" value="" disabled hidden>{{ props.placeholder }}</option>
+      <option v-if="props.placeholder || !matches" :value="matches ? '' : model" disabled hidden>{{ props.placeholder ?? "" }}</option>
       <template v-for="(o, i) in props.options" :key="isGroup(o) ? `g-${i}` : o.value">
         <optgroup v-if="isGroup(o)" :label="o.label">
           <option v-for="c in o.options" :key="c.value" :value="c.value" :disabled="c.disabled">{{ c.label }}</option>
