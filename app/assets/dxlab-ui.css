@@ -695,22 +695,22 @@
   position: sticky;
   bottom: 0;
   z-index: 30;
-  /* Deep signal orange with white text: #fff on #d4400f is 4.6:1 (WCAG AA).
-     #ff5722 itself is only 3.2:1 with white. Fixed values, not tokens, so the
-     dark surface does not swap the colours. */
-  background: #d4400f;
-  border-top: 1px solid #b8360b;
+  /* Soft Peach (--dx-accent-soft) with Charcoal Ink text: #211c19 on #ffe2d2
+     is about 14:1 (WCAG AAA). Fixed values, not tokens, so the dark surface
+     does not swap the colours. */
+  background: #ffe2d2;
+  border-top: 1px solid #f6c4a8;
   padding-block: 14px;
   font-size: 13px;
-  color: #ffffff;
+  color: #211c19;
 }
 
 .dx-docs-footer strong {
-  color: #ffffff;
+  color: #211c19;
 }
 
 .dx-docs-footer a {
-  color: #ffffff;
+  color: #211c19;
 }
 
 .dx-docs-footer a:hover {
