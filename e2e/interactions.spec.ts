@@ -175,3 +175,118 @@ test("context-menu: right-click opens, click and keyboard pick items", async ({ 
   await expect(menu).toBeHidden();
   await expect(stage(page).getByRole("status")).toHaveText("Chose: Open");
 });
+
+test("command: filters, arrow keys skip disabled items, Enter runs", async ({ page }) => {
+  await open(page, "command");
+  const input = stage(page).getByRole("combobox", { name: "Commands" });
+  await input.click();
+  await input.fill("logs");
+  const list = stage(page).getByRole("listbox", { name: "Commands" });
+  await expect(list.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(stage(page).getByRole("status").last()).toHaveText("Ran: Tail logs");
+
+  await input.fill("");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(input).toHaveAttribute("aria-activedescendant", await list.getByRole("option", { name: "Analytics" }).getAttribute("id") ?? "");
+  await input.fill("zzz");
+  await expect(stage(page).locator(".dx-command__empty")).toHaveText("No results.");
+  await expect(stage(page).getByRole("status").first()).toHaveText("No results.");
+});
+
+test("command: dialog mode opens, runs an item and closes", async ({ page }) => {
+  await open(page, "command");
+  const trigger = stage(page).getByRole("button", { name: "Open as dialog" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await page.keyboard.type("kv");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(stage(page).getByRole("status").last()).toHaveText("Ran: KV namespaces");
+  await expect(trigger).toBeFocused();
+});
+
+test("navigation-menu: trigger opens a panel, Escape closes, links report", async ({ page }) => {
+  await open(page, "navigation-menu");
+  const nav = stage(page).getByRole("navigation", { name: "Docs site" });
+  const trigger = nav.getByRole("button", { name: "Platform" });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: /Workers/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(nav.getByRole("link", { name: /Workers/ })).toBeHidden();
+
+  await nav.getByRole("button", { name: "Docs" }).click();
+  await expect(nav.getByRole("link", { name: /Get started/ })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: /API reference/ }).click();
+  await expect(stage(page).getByRole("status")).toHaveText("Go to: API reference");
+});
+
+test("menubar: arrow keys move between menus, items and checkboxes work", async ({ page }) => {
+  await open(page, "menubar");
+  const bar = stage(page).getByRole("menubar", { name: "Editor" });
+  await bar.getByRole("menuitem", { name: "File" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitem", { name: /Undo/ })).toBeVisible();
+  await page.getByRole("menuitem", { name: /Find/ }).click();
+  await expect(page.getByRole("menu")).toBeHidden();
+  await expect(stage(page).getByRole("status")).toHaveText("Chose: Edit → Find");
+
+  await bar.getByRole("menuitem", { name: "View" }).click();
+  const logs = page.getByRole("menuitemcheckbox", { name: "Show logs" });
+  await expect(logs).toHaveAttribute("aria-checked", "true");
+  await logs.click();
+  await bar.getByRole("menuitem", { name: "View" }).click();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Show logs" })).toHaveAttribute("aria-checked", "false");
+});
+
+test("collapsible: toggles with click and keyboard", async ({ page }) => {
+  await open(page, "collapsible");
+  const trigger = stage(page).getByRole("button", { name: /Advanced settings/ });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(stage(page).getByText("Usage model: standard")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(stage(page).getByText("Usage model: standard")).toBeHidden();
+});
+
+test("navigation-menu: a panel near the right edge stays inside a phone viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await open(page, "navigation-menu");
+  const nav = stage(page).getByRole("navigation", { name: "Docs site" });
+  await nav.getByRole("button", { name: "Docs" }).click();
+  const link = nav.getByRole("link", { name: /API reference/ });
+  await expect(link).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await page.locator(".dx-nav-menu__content[data-state='open']").boundingBox();
+      return box ? box.x >= 0 && box.x + box.width <= 375 : false;
+    })
+    .toBe(true);
+});
+
+test("navigation-menu: an open panel re-fits when the window shrinks", async ({ page }) => {
+  await open(page, "navigation-menu");
+  const nav = stage(page).getByRole("navigation", { name: "Docs site" });
+  await nav.getByRole("button", { name: "Platform" }).click();
+  await expect(nav.getByRole("link", { name: /Queues/ })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect
+    .poll(async () => {
+      const box = await page.locator(".dx-nav-menu__content[data-state='open']").boundingBox();
+      return box ? box.x >= 0 && box.x + box.width <= 375 : false;
+    })
+    .toBe(true);
+});
+
+test("navigation-menu: items with no href and no links are skipped", async ({ page }) => {
+  await open(page, "navigation-menu");
+  const nav = stage(page).getByRole("navigation", { name: "Docs site" });
+  await expect(nav.getByRole("listitem").filter({ hasText: "Changelog" })).toHaveCount(0);
+});
