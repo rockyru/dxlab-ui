@@ -1115,10 +1115,11 @@ defineProps<{ accept?: string; maxSizeMb?: number }>();
     category: "Navigation & Overlays",
     summary: "Keyboard-roving tablist with Signal Orange underline or dark pill modes and count badges.",
     description:
-      "Accessible Vue 3 and React tab bar supporting ArrowLeft/ArrowRight roving focus, underline and pill visual variants, and metadata count badges.",
+      "Accessible Vue 3 and React tab bar supporting ArrowLeft/ArrowRight roving focus, underline and pill visual variants, and metadata count badges. DxTabs builds the tabs from an items array; compose the parts for custom triggers or panels.",
     variantsCount: 2,
     a11yNotes: ["Built on Reka UI Tabs: role='tablist'/'tab'/'tabpanel', aria-selected, roving ArrowLeft/ArrowRight focus with loop, Home/End; use activationMode='manual' to select with Enter/Space."],
     props: [
+      { name: "Composable parts", type: "named exports", defaultValue: "—", description: "DxTabsRoot (variant, size, inline), DxTabsList, DxTabsTrigger, DxTabsBadge, DxTabsContent." },
       { name: "v-model (modelValue)", type: "string", defaultValue: "undefined", description: "Active tab value." },
       { name: "items", type: "(string | { value: string; label: string; badge?: string | number; disabled?: boolean })[]", defaultValue: "required", description: "Tab items; a plain string is used as both value and label." },
       { name: "variant", type: "'underline' | 'pills'", defaultValue: "'underline'", description: "Tab bar visual style." },
@@ -1274,10 +1275,11 @@ defineEmits<{ "update:page": [p: number] }>();
     category: "Navigation & Overlays",
     summary: "Floating action menu with keyboard shortcut hints, section dividers, and destructive items.",
     description:
-      "Contextual dropdown menu for row actions, workspace switchers, and export formats supporting Escape dismissal and shortcut keycap hints.",
+      "Contextual dropdown menu for row actions, workspace switchers, and export formats supporting Escape dismissal and shortcut keycap hints. DxDropdownMenu builds the menu from an items array; compose the parts for custom items.",
     variantsCount: 2,
     a11yNotes: ["Built on Reka UI DropdownMenu: trigger exposes aria-haspopup and aria-expanded, menu uses role='menu' with ArrowUp/Down, Home/End, type-ahead, Escape dismissal, and focus return to the trigger."],
     props: [
+      { name: "Composable parts", type: "named exports", defaultValue: "—", description: "DxDropdownMenuRoot, DxDropdownMenuTrigger, DxDropdownMenuContent, DxDropdownMenuItem (danger), DxDropdownMenuCheckboxItem, DxDropdownMenuLabel, DxDropdownMenuSeparator, DxDropdownMenuGroup, DxDropdownMenuShortcut." },
       { name: "items", type: "DxDropdownMenuEntry[]", defaultValue: "required", description: "Entries: { label, value?, shortcut?, danger?, disabled? }, { type: 'checkbox', label, checked }, { type: 'separator' }, or { type: 'label', label }." },
       { name: "label", type: "string", defaultValue: "'Actions'", description: "Trigger button text." },
       { name: "side", type: "'top' | 'right' | 'bottom' | 'left'", defaultValue: "'bottom'", description: "Preferred side of the trigger." },
@@ -1569,13 +1571,14 @@ export function DxDrawer({ open, onClose, title, children }: { open: boolean; on
     category: "Navigation & Overlays",
     summary: "Floating panel anchored to a button, for quick settings, filters and inline forms.",
     description:
-      "Accessible Vue 3 and React popover built on Reka UI / Radix Popover. It holds any content, flips to stay on screen, and closes on Escape or an outside click.",
+      "Accessible Vue 3 and React popover built on Reka UI / Radix Popover. It holds any content, flips to stay on screen, and closes on Escape or an outside click. DxPopover is a ready-made layout; compose the parts for anything else.",
     variantsCount: 2,
     a11yNotes: [
       "The trigger gets aria-expanded and aria-controls; the panel is role='dialog'. In React it is named by its title (or ariaLabel); Reka UI names it after the trigger, so give the trigger clear text.",
       "Focus moves into the panel on open and back to the trigger on close; Escape and outside clicks close it.",
     ],
     props: [
+      { name: "Composable parts", type: "named exports", defaultValue: "—", description: "DxPopoverRoot, DxPopoverTrigger, DxPopoverAnchor, DxPopoverContent (side, align, sideOffset, arrow, padded), DxPopoverClose." },
       { name: "v-model:open / open", type: "boolean", defaultValue: "false", description: "Open state (v-model in Vue, open + onOpenChange in React)." },
       { name: "#trigger / trigger", type: "slot | ReactElement", defaultValue: "required", description: "The button that opens the popover." },
       { name: "title", type: "string", defaultValue: "''", description: "Panel heading (in React also its accessible name)." },
@@ -2247,10 +2250,11 @@ defineEmits<{ action: [] }>();
     category: "Data Display & Feedback",
     summary: "Accessible disclosure stack for FAQs, API parameters, and changelog notes.",
     description:
-      "Card-style accordion with numbered triggers and rotating chevrons, built on Reka UI for accessible progressive disclosure in docs and inspector panels.",
+      "Card-style accordion with numbered triggers and rotating chevrons, built on Reka UI for accessible progressive disclosure in docs and inspector panels. DxAccordion builds the sections from an items array; compose the parts for custom headers or panels.",
     variantsCount: 2,
     a11yNotes: ["Built on Reka UI Accordion: each trigger is a button inside a heading with aria-expanded and aria-controls, ArrowUp/Down and Home/End move focus, Enter/Space toggles."],
     props: [
+      { name: "Composable parts", type: "named exports", defaultValue: "—", description: "DxAccordionRoot, DxAccordionItem, DxAccordionTrigger (index, headingLevel), DxAccordionContent (inset). The items type is now DxAccordionEntry; DxAccordionItem still works as a type alias." },
       { name: "v-model (modelValue)", type: "string | string[]", defaultValue: "undefined", description: "Open item value ('single') or values ('multiple')." },
       { name: "items", type: "{ value?: string; title: string; body?: string; disabled?: boolean }[]", defaultValue: "required", description: "Sections; value defaults to the 1-based index ('1', '2', ...)." },
       { name: "type", type: "'single' | 'multiple'", defaultValue: "'single'", description: "Allow one or several open items." },

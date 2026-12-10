@@ -1,5 +1,5 @@
-<script setup lang="ts">
-import { computed } from "vue";
+<script lang="ts">
+import { defineComponent, h, mergeProps, type Component } from "vue";
 import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from "reka-ui";
 
 export interface DxTabItem {
@@ -8,6 +8,75 @@ export interface DxTabItem {
   badge?: string | number;
   disabled?: boolean;
 }
+
+/** Root part: holds the active value (v-model / default-value) and the look. */
+export const DxTabsRoot = defineComponent({
+  name: "DxTabsRoot",
+  inheritAttrs: false,
+  props: {
+    variant: { type: String as () => "underline" | "pills", default: "underline" },
+    size: { type: String as () => "sm" | "md", default: "md" },
+    /** Shrink to the tab row's width and drop the gap above the panels. */
+    inline: { type: Boolean, default: false },
+  },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(
+        TabsRoot,
+        mergeProps(attrs, {
+          class: "dx-tabs",
+          "data-variant": props.variant,
+          "data-size": props.size,
+          "data-inline": props.inline ? "" : undefined,
+        }),
+        slots,
+      );
+  },
+});
+
+/** The row of tabs. Give it an aria-label. */
+export const DxTabsList = defineComponent({
+  name: "DxTabsList",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () =>
+      h(TabsList, mergeProps({ loop: true }, attrs, { class: "dx-tabs__list" }), {
+        default: () => [h(TabsIndicator, { class: "dx-tabs__indicator" }), slots.default?.()],
+      });
+  },
+});
+
+/** One tab. Put a DxTabsBadge inside for a count. */
+export const DxTabsTrigger = defineComponent({
+  name: "DxTabsTrigger",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(TabsTrigger as Component, mergeProps(attrs, { class: "dx-tabs__trigger" }), slots);
+  },
+});
+
+/** Small count pill inside a DxTabsTrigger. */
+export const DxTabsBadge = defineComponent({
+  name: "DxTabsBadge",
+  setup(_, { slots }) {
+    return () => h("span", { class: "dx-tabs__badge" }, slots.default?.());
+  },
+});
+
+/** The panel shown while its value is active. */
+export const DxTabsContent = defineComponent({
+  name: "DxTabsContent",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(TabsContent as Component, mergeProps(attrs, { class: "dx-tabs__content" }), slots);
+  },
+});
+</script>
+
+<script setup lang="ts">
+// Ready-made tabs from an `items` array. For custom triggers or panels,
+// compose DxTabsRoot, DxTabsList, DxTabsTrigger and DxTabsContent instead.
+import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -33,36 +102,27 @@ function onUpdate(value: string | number) {
 </script>
 
 <template>
-  <TabsRoot
+  <DxTabsRoot
     :model-value="model"
     :default-value="normalized[0]?.value"
     :activation-mode="props.activationMode"
-    class="dx-tabs"
-    :data-variant="props.variant"
-    :data-size="props.size"
-    :data-inline="props.inline ? '' : undefined"
+    :variant="props.variant"
+    :size="props.size"
+    :inline="props.inline"
     @update:model-value="onUpdate"
   >
-    <TabsList class="dx-tabs__list" :aria-label="props.ariaLabel" loop>
-      <TabsIndicator v-if="props.variant === 'underline'" class="dx-tabs__indicator" />
-      <TabsTrigger
-        v-for="it in normalized"
-        :key="it.value"
-        :value="it.value"
-        :disabled="it.disabled"
-        class="dx-tabs__trigger"
-      >
+    <DxTabsList :aria-label="props.ariaLabel">
+      <DxTabsTrigger v-for="it in normalized" :key="it.value" :value="it.value" :disabled="it.disabled">
         <span class="dx-tabs__label">{{ it.label }}</span>
-        <span v-if="it.badge !== undefined" class="dx-tabs__badge">{{ it.badge }}</span>
-      </TabsTrigger>
-    </TabsList>
+        <DxTabsBadge v-if="it.badge !== undefined">{{ it.badge }}</DxTabsBadge>
+      </DxTabsTrigger>
+    </DxTabsList>
     <template v-for="it in normalized" :key="it.value">
-      <TabsContent v-if="$slots[it.value]" :value="it.value" class="dx-tabs__content">
+      <DxTabsContent v-if="$slots[it.value]" :value="it.value">
         <slot :name="it.value" :item="it" />
-      </TabsContent>
+      </DxTabsContent>
     </template>
-    <slot :active="model" />
-  </TabsRoot>
+  </DxTabsRoot>
 </template>
 
 <style>
@@ -137,6 +197,9 @@ function onUpdate(value: string | number) {
   transform: translateX(var(--reka-tabs-indicator-position));
   transition: width 0.24s var(--dx-ease, cubic-bezier(0.16, 1, 0.3, 1)),
     transform 0.24s var(--dx-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.dx-tabs[data-variant="pills"] .dx-tabs__indicator {
+  display: none;
 }
 .dx-tabs[data-variant="pills"] .dx-tabs__trigger {
   padding: 6px 12px;

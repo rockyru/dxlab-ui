@@ -1,8 +1,8 @@
-<script setup lang="ts">
-import { computed } from "vue";
+<script lang="ts">
+import { defineComponent, h, mergeProps, type Component, type PropType } from "vue";
 import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from "reka-ui";
 
-export interface DxAccordionItem {
+export interface DxAccordionEntry {
   /** Stable key for v-model and the body slot name. Defaults to the 1-based index ("1", "2", ...). */
   value?: string;
   title: string;
@@ -10,9 +10,94 @@ export interface DxAccordionItem {
   disabled?: boolean;
 }
 
+/** @deprecated Renamed to DxAccordionEntry; DxAccordionItem is now the item part. */
+export type DxAccordionItem = DxAccordionEntry;
+
+/** Root part: type="single" (with collapsible) or "multiple", plus v-model. */
+export const DxAccordionRoot = defineComponent({
+  name: "DxAccordionRoot",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(AccordionRoot as Component, mergeProps(attrs, { class: "dx-accordion" }), slots);
+  },
+});
+
+/** One section: a DxAccordionTrigger and a DxAccordionContent. */
+export const DxAccordionItem = defineComponent({
+  name: "DxAccordionItem",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () => h(AccordionItem as Component, mergeProps(attrs, { class: "dx-accordion__item" }), slots);
+  },
+});
+
+const chevron = () =>
+  h(
+    "svg",
+    {
+      width: 14,
+      height: 14,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    },
+    [h("path", { d: "m6 9 6 6 6-6" })],
+  );
+
+/** The heading button that opens and closes its item. */
+export const DxAccordionTrigger = defineComponent({
+  name: "DxAccordionTrigger",
+  inheritAttrs: false,
+  props: {
+    /** Number shown before the title, e.g. "01". */
+    index: { type: String, default: "" },
+    /** Heading level of the wrapping heading. */
+    headingLevel: { type: Number as PropType<2 | 3 | 4 | 5 | 6>, default: 3 },
+  },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(AccordionHeader, { as: `h${props.headingLevel}`, class: "dx-accordion__header" }, {
+        default: () =>
+          h(AccordionTrigger as Component, mergeProps(attrs, { class: "dx-accordion__trigger" }), {
+            default: () => [
+              props.index ? h("span", { class: "dx-accordion__index", "aria-hidden": "true" }, props.index) : null,
+              h("span", { class: "dx-accordion__title" }, slots.default?.()),
+              h("span", { class: "dx-accordion__chevron", "aria-hidden": "true" }, [chevron()]),
+            ],
+          }),
+      });
+  },
+});
+
+/** The collapsible panel. */
+export const DxAccordionContent = defineComponent({
+  name: "DxAccordionContent",
+  inheritAttrs: false,
+  props: {
+    /** Indent the text to line up with a numbered trigger's title. */
+    inset: { type: Boolean, default: false },
+  },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(AccordionContent as Component, mergeProps(attrs, { class: "dx-accordion__content" }), {
+        default: () =>
+          h("div", { class: "dx-accordion__panel", "data-numbered": props.inset ? "" : undefined }, slots.default?.()),
+      });
+  },
+});
+</script>
+
+<script setup lang="ts">
+// Ready-made accordion from an `items` array. For custom headers or panels,
+// compose DxAccordionRoot, DxAccordionItem, DxAccordionTrigger and DxAccordionContent.
+import { computed } from "vue";
+
 const props = withDefaults(
   defineProps<{
-    items: DxAccordionItem[];
+    items: DxAccordionEntry[];
     type?: "single" | "multiple";
     collapsible?: boolean;
     numbered?: boolean;
@@ -38,39 +123,20 @@ function onUpdate(value: string | string[] | undefined) {
 </script>
 
 <template>
-  <AccordionRoot
+  <DxAccordionRoot
     :type="props.type"
     :model-value="model"
     :collapsible="props.collapsible"
     :disabled="props.disabled"
-    class="dx-accordion"
     @update:model-value="onUpdate"
   >
-    <AccordionItem
-      v-for="it in normalized"
-      :key="it.key"
-      :value="it.key"
-      :disabled="it.disabled"
-      class="dx-accordion__item"
-    >
-      <AccordionHeader as="h3" class="dx-accordion__header">
-        <AccordionTrigger class="dx-accordion__trigger">
-          <span v-if="props.numbered" class="dx-accordion__index" aria-hidden="true">{{ it.index }}</span>
-          <span class="dx-accordion__title">{{ it.title }}</span>
-          <span class="dx-accordion__chevron" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </span>
-        </AccordionTrigger>
-      </AccordionHeader>
-      <AccordionContent class="dx-accordion__content">
-        <div class="dx-accordion__panel" :data-numbered="props.numbered ? '' : undefined">
-          <slot :name="it.key" :item="it">{{ it.body }}</slot>
-        </div>
-      </AccordionContent>
-    </AccordionItem>
-  </AccordionRoot>
+    <DxAccordionItem v-for="it in normalized" :key="it.key" :value="it.key" :disabled="it.disabled">
+      <DxAccordionTrigger :index="props.numbered ? it.index : ''">{{ it.title }}</DxAccordionTrigger>
+      <DxAccordionContent :inset="props.numbered">
+        <slot :name="it.key" :item="it">{{ it.body }}</slot>
+      </DxAccordionContent>
+    </DxAccordionItem>
+  </DxAccordionRoot>
 </template>
 
 <style>
