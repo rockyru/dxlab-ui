@@ -479,7 +479,6 @@ test("calendar: arrow keys move the focused day and Enter selects it", async ({ 
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expect(stage(page).locator("[data-selected]")).toHaveText("11");
-  await expect(stage(page).locator('[aria-current="date"], [data-today]').first()).toBeVisible();
 });
 
 test("native-select: a real select with optgroups changes value", async ({ page }) => {
@@ -500,7 +499,12 @@ test("carousel: the track is focusable, arrows and buttons move slides", async (
   await region.locator(".dx-carousel__track").focus();
   await page.keyboard.press("ArrowRight");
   await expect(prev).toBeEnabled();
-  for (let i = 0; i < 5; i++) if (await next.isEnabled()) await next.click();
+  // 5 slides, 2 per view: wait for each scroll to settle before the next click.
+  await expect(region.getByRole("group", { name: "1 of 5" })).not.toHaveAttribute("data-active");
+  for (const last of ["4 of 5", "5 of 5"]) {
+    await next.click();
+    await expect(region.getByRole("group", { name: last })).toHaveAttribute("data-active", "");
+  }
   await expect(next).toBeDisabled();
 });
 

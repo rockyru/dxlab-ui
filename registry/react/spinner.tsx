@@ -14,7 +14,7 @@ const SIZES: Record<DxSpinnerSize, number> = { sm: 16, md: 24, lg: 36 };
 export function DxSpinner({ size = "md", label = "Loading", className = "", ...props }: DxSpinnerProps) {
   const px = typeof size === "number" ? size : SIZES[size] ?? 24;
   return (
-    <span role="status" className={`inline-flex items-center justify-center leading-none ${className}`} {...props}>
+    <span role="status" className={`relative inline-flex items-center justify-center leading-none ${className}`} {...props}>
       <svg
         width={px}
         height={px}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A styled native <select>: no popover, ideal for forms and mobile.
-import { computed, useId } from "vue";
+import { computed, useAttrs, useId } from "vue";
 
 export interface DxNativeSelectOption {
   value: string;
@@ -33,6 +33,12 @@ const props = withDefaults(
 );
 
 const model = defineModel<string>({ default: "" });
+// class/style size the whole control (as className does in React); the rest go to <select>.
+const attrs = useAttrs();
+const selectAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  return rest;
+});
 const autoId = useId();
 const selectId = computed(() => props.id ?? autoId);
 
@@ -43,13 +49,14 @@ function isGroup(o: DxNativeSelectOption | DxNativeSelectGroup): o is DxNativeSe
 
 <template>
   <div
-    class="dx-native-select"
+    :class="['dx-native-select', attrs.class]"
+    :style="attrs.style"
     :data-size="props.size"
     :data-disabled="props.disabled ? '' : undefined"
     :data-invalid="props.invalid ? '' : undefined"
   >
     <select
-      v-bind="$attrs"
+      v-bind="selectAttrs"
       :id="selectId"
       v-model="model"
       class="dx-native-select__control"

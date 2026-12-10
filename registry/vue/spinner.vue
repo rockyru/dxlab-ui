@@ -40,6 +40,7 @@ const px = computed(() => (typeof props.size === "number" ? props.size : SIZES[p
 
 <style>
 .dx-spinner {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;

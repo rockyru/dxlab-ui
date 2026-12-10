@@ -93,7 +93,7 @@ function onUpdate(value: unknown) {
 .dx-toggle-group--outline .dx-toggle-group__item {
   border-color: var(--dx-border-input, #8f8178);
 }
-.dx-toggle-group__item:hover:not([data-disabled]) {
+.dx-toggle-group__item:hover:not([data-disabled]):not([data-state="on"]) {
   background: var(--dx-recess, #f5efe9);
 }
 .dx-toggle-group__item[data-state="on"] {

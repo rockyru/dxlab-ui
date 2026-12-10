@@ -53,7 +53,7 @@ const pressed = defineModel<boolean>("pressed", { default: false });
 .dx-toggle--outline {
   border-color: var(--dx-border-input, #8f8178);
 }
-.dx-toggle:hover:not([data-disabled]) {
+.dx-toggle:hover:not([data-disabled]):not([data-state="on"]) {
   background: var(--dx-recess, #f5efe9);
 }
 .dx-toggle[data-state="on"] {

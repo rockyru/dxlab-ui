@@ -94,8 +94,11 @@ function measure() {
   let next = step > 0 ? Math.round(pos / step) : 0;
   if (atEnd.value) next = maxIndex.value;
   next = Math.min(Math.max(next, 0), maxIndex.value);
+  measured = next;
   if (next !== index.value) index.value = next;
 }
+// Last index measure() derived from the scroll position; the watcher below ignores it.
+let measured = -1;
 
 let raf = 0;
 function onScroll() {
@@ -120,8 +123,9 @@ function onKeydown(e: KeyboardEvent) {
 let ro: ResizeObserver | undefined;
 let mo: MutationObserver | undefined;
 onMounted(() => {
+  // Jump to the initial v-model:index before measuring, so it isn't overwritten with 0.
+  if (index.value > 0) track.value?.scrollTo({ [horizontal.value ? "left" : "top"]: slideStart(index.value) });
   measure();
-  if (index.value > 0) nextTick(() => track.value?.scrollTo({ [horizontal.value ? "left" : "top"]: slideStart(index.value) }));
   if (track.value) {
     ro = new ResizeObserver(measure);
     ro.observe(track.value);
@@ -136,8 +140,10 @@ onBeforeUnmount(() => {
   mo?.disconnect();
 });
 
-// Parent-driven index changes scroll to that slide.
+// Parent-driven index changes scroll to that slide. Changes that came from scrolling
+// (measure) are skipped, so a swipe or a running smooth scroll isn't retargeted.
 watch(index, (v) => {
+  if (v === measured) return;
   const el = track.value;
   if (!el) return;
   const pos = horizontal.value ? el.scrollLeft : el.scrollTop;
