@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import {
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogOverlay,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-  DialogTrigger,
-} from "reka-ui";
+// Ready-made dialog: title, body and footer from props and slots. For any
+// other layout, compose the parts from ./dialog.vue (DxDialog, DxDialogContent…).
+import DxDialog, {
+  DxDialogBody,
+  DxDialogContent,
+  DxDialogDescription,
+  DxDialogFooter,
+  DxDialogHeader,
+  DxDialogTitle,
+  DxDialogTrigger,
+} from "./dialog.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -26,168 +27,28 @@ const open = defineModel<boolean>("open", { default: false });
 function close() {
   open.value = false;
 }
-
-function guard(event: Event) {
-  if (!props.dismissible) event.preventDefault();
-}
 </script>
 
 <template>
-  <DialogRoot v-model:open="open">
-    <DialogTrigger v-if="$slots.trigger" as-child>
+  <DxDialog v-model:open="open">
+    <DxDialogTrigger v-if="$slots.trigger" as-child>
       <slot name="trigger" />
-    </DialogTrigger>
-    <DialogPortal>
-      <DialogOverlay class="dx-modal__overlay" />
-      <DialogContent
-        class="dx-modal"
-        v-bind="props.description ? {} : { 'aria-describedby': undefined }"
-        @escape-key-down="guard"
-        @interact-outside="guard"
-      >
-        <header class="dx-modal__head">
-          <div class="dx-modal__heading">
-            <DialogTitle class="dx-modal__title">{{ props.title }}</DialogTitle>
-            <DialogDescription v-if="props.description" class="dx-modal__desc">
-              {{ props.description }}
-            </DialogDescription>
-          </div>
-          <DialogClose class="dx-modal__close" :aria-label="props.closeLabel">
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-          </DialogClose>
-        </header>
-
-        <div class="dx-modal__body">
-          <slot :close="close" />
-        </div>
-
-        <footer v-if="$slots.footer" class="dx-modal__foot">
-          <slot name="footer" :close="close" />
-        </footer>
-      </DialogContent>
-    </DialogPortal>
-  </DialogRoot>
+    </DxDialogTrigger>
+    <DxDialogContent
+      v-bind="props.description ? {} : { 'aria-describedby': undefined }"
+      :dismissible="props.dismissible"
+      :close-label="props.closeLabel"
+    >
+      <DxDialogHeader>
+        <DxDialogTitle>{{ props.title }}</DxDialogTitle>
+        <DxDialogDescription v-if="props.description">{{ props.description }}</DxDialogDescription>
+      </DxDialogHeader>
+      <DxDialogBody>
+        <slot :close="close" />
+      </DxDialogBody>
+      <DxDialogFooter v-if="$slots.footer">
+        <slot name="footer" :close="close" />
+      </DxDialogFooter>
+    </DxDialogContent>
+  </DxDialog>
 </template>
-
-<style>
-.dx-modal__overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  background: rgba(24, 20, 18, 0.48);
-  backdrop-filter: blur(4px);
-}
-.dx-modal__overlay[data-state="open"] {
-  animation: dx-modal-fade-in 0.18s ease-out;
-}
-.dx-modal__overlay[data-state="closed"] {
-  animation: dx-modal-fade-out 0.14s ease-in;
-}
-.dx-modal {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  z-index: 71;
-  display: flex;
-  flex-direction: column;
-  width: min(500px, calc(100vw - 40px));
-  max-height: calc(100dvh - 40px);
-  border: 1px solid var(--dx-line, #ede4dd);
-  border-radius: var(--dx-radius-lg, 10px);
-  background: var(--dx-paper, #ffffff);
-  color: var(--dx-ink, #211c19);
-  box-shadow: 0 24px 64px rgba(24, 20, 18, 0.24);
-  overflow: hidden;
-  transform: translate(-50%, -50%);
-}
-.dx-modal:focus {
-  outline: none;
-}
-.dx-modal[data-state="open"] {
-  animation: dx-modal-in 0.22s var(--dx-ease, cubic-bezier(0.16, 1, 0.3, 1));
-}
-.dx-modal[data-state="closed"] {
-  animation: dx-modal-out 0.14s ease-in;
-}
-.dx-modal__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 16px 18px 13px;
-  border-bottom: 1px solid var(--dx-line, #ede4dd);
-}
-.dx-modal__heading {
-  min-width: 0;
-}
-.dx-modal__title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 630;
-}
-.dx-modal__desc {
-  margin: 3px 0 0;
-  color: var(--dx-muted, #665b54);
-  font-size: 12.5px;
-}
-.dx-modal__close {
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: 5px;
-  border: 0;
-  border-radius: var(--dx-radius-sm, 5px);
-  background: transparent;
-  color: var(--dx-muted, #665b54);
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
-}
-.dx-modal__close:hover {
-  background: var(--dx-recess, #f5efe9);
-  color: var(--dx-ink, #211c19);
-}
-.dx-modal__close:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--dx-accent-soft, #ffe2d2);
-}
-.dx-modal__body {
-  flex: 1;
-  padding: 16px 18px;
-  font-size: 13.5px;
-  overflow-y: auto;
-}
-.dx-modal__foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 11px 18px;
-  border-top: 1px solid var(--dx-line, #ede4dd);
-  background: var(--dx-surface-subtle, #faf8f6);
-}
-@keyframes dx-modal-fade-in {
-  from { opacity: 0; }
-}
-@keyframes dx-modal-fade-out {
-  to { opacity: 0; }
-}
-@keyframes dx-modal-in {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
-}
-@keyframes dx-modal-out {
-  to { opacity: 0; transform: translate(-50%, -49%) scale(0.98); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dx-modal__overlay[data-state],
-  .dx-modal[data-state] {
-    animation: none;
-  }
-}
-
-/* squircle:start (generated by scripts/squircle.mjs; do not edit) */
-@supports (corner-shape: squircle) {
-  .dx-modal { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg, 10px) * 1.75); }
-  .dx-modal__close { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm, 5px) * 1.75); }
-}
-/* squircle:end */
-</style>

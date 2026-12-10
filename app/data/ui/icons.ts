@@ -746,6 +746,7 @@ export const componentIconMap: Record<string, DxIconName> = {
   "dropdown-menu": "dropdown-menu",
   tooltip: "tooltip",
   modal: "modal",
+  dialog: "modal",
   drawer: "drawer",
   toggle: "switch",
   "toggle-group": "segmented",
