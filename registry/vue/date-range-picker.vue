@@ -103,12 +103,17 @@ function builtInPresets(): DxDateRangePreset[] {
   ];
 }
 
+/** Puts start before end; custom presets may list them the wrong way round. */
+function ordered(range: DxDateRange): DxDateRange {
+  return range.start <= range.end ? range : { start: range.end, end: range.start };
+}
+
 // Resolved when the popover opens, so relative presets use the current day.
 const presetList = shallowRef<{ label: string; range: DxDateRange }[]>([]);
 function resolvePresets() {
   presetList.value = (props.presets ?? builtInPresets()).map((p) => ({
     label: p.label,
-    range: typeof p.range === "function" ? p.range() : p.range,
+    range: ordered(typeof p.range === "function" ? p.range() : p.range),
   }));
 }
 
@@ -536,13 +541,14 @@ const summary = computed(() => {
   color: var(--dx-on-accent, #ffffff);
   font-weight: 600;
 }
-.dx-date-range__day[data-selection-start],
-.dx-date-range__day[data-highlighted-start] {
+/* Class doubled so the rounded ends also beat the generated squircle block below. */
+.dx-date-range__day.dx-date-range__day[data-selection-start],
+.dx-date-range__day.dx-date-range__day[data-highlighted-start] {
   border-top-left-radius: var(--dx-radius-sm, 5px);
   border-bottom-left-radius: var(--dx-radius-sm, 5px);
 }
-.dx-date-range__day[data-selection-end],
-.dx-date-range__day[data-highlighted-end] {
+.dx-date-range__day.dx-date-range__day[data-selection-end],
+.dx-date-range__day.dx-date-range__day[data-highlighted-end] {
   border-top-right-radius: var(--dx-radius-sm, 5px);
   border-bottom-right-radius: var(--dx-radius-sm, 5px);
 }

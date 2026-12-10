@@ -84,6 +84,31 @@ function clamp(d: Date, min: Date | null, max: Date | null) {
   return d;
 }
 
+// CLDR first day of the week, for browsers without Intl.Locale weekInfo.
+const SUNDAY_FIRST = new Set("AG AS BD BR BS BT BW BZ CA CN CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW".split(" "));
+const SATURDAY_FIRST = new Set("AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY".split(" "));
+
+/** 0 = Sunday … 6 = Saturday, from the locale (as Reka does in the Vue version). */
+function weekStartFor(locale: string): number {
+  try {
+    const loc = new Intl.Locale(locale) as Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number };
+      weekInfo?: { firstDay: number };
+    };
+    const info = loc.getWeekInfo?.() ?? loc.weekInfo;
+    if (info?.firstDay) return info.firstDay % 7;
+    const region = loc.maximize().region ?? "US";
+    return SUNDAY_FIRST.has(region) ? 0 : SATURDAY_FIRST.has(region) ? 6 : 1;
+  } catch {
+    return 0;
+  }
+}
+
+/** Puts start before end; custom presets may list them the wrong way round. */
+function ordered(range: DxDateRange): DxDateRange {
+  return range.start <= range.end ? range : { start: range.end, end: range.start };
+}
+
 /** Today, Yesterday, Last 7/14/30/90 days, This month, Last month, Year to date. */
 export function defaultDateRangePresets(): DxDateRangePreset[] {
   const relative = (fn: (t: Date) => [Date, Date]) => () => {
@@ -139,6 +164,20 @@ export function DxDateRangePicker({
   // Phones get one month, so the picked range is in view without scrolling.
   const [narrow, setNarrow] = React.useState(false);
   const months = narrow ? 1 : Math.max(1, numberOfMonths);
+  const weekStart = React.useMemo(() => weekStartFor(locale), [locale]);
+  // Built once per locale, not on every hover re-render.
+  const { medium, monthFmt, weekdayShort, weekdayLong, fullDate } = React.useMemo(
+    () => ({
+      medium: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }),
+      monthFmt: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }),
+      weekdayShort: new Intl.DateTimeFormat(locale, { weekday: "short" }),
+      weekdayLong: new Intl.DateTimeFormat(locale, { weekday: "long" }),
+      fullDate: new Intl.DateTimeFormat(locale, { dateStyle: "full" }),
+    }),
+    [locale],
+  );
+  /** Days since the start of the week (0 … 6). */
+  const weekOffset = (d: Date) => (d.getDay() - weekStart + 7) % 7;
 
   // Draft range, only committed on Apply.
   const [start, setStart] = React.useState<Date | null>(null);
@@ -163,7 +202,7 @@ export function DxDateRangePicker({
       setPresetList(
         (presets ?? defaultDateRangePresets()).map((p) => ({
           label: p.label,
-          range: typeof p.range === "function" ? p.range() : p.range,
+          range: ordered(typeof p.range === "function" ? p.range() : p.range),
         })),
       );
       const s = parseIso(value?.start);
@@ -259,10 +298,10 @@ export function DxDateRangePicker({
         next = addMonths(focused, e.shiftKey ? 12 : 1);
         break;
       case "Home":
-        next = addDays(focused, -focused.getDay());
+        next = addDays(focused, -weekOffset(focused));
         break;
       case "End":
-        next = addDays(focused, 6 - focused.getDay());
+        next = addDays(focused, 6 - weekOffset(focused));
         break;
       case "Enter":
       case " ":
@@ -276,11 +315,6 @@ export function DxDateRangePicker({
     goTo(next);
   }
 
-  const medium = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
-  const monthFmt = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
-  const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: "short" });
-  const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: "long" });
-  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
 
   const committedStart = parseIso(value?.start);
   const committedEnd = parseIso(value?.end);
@@ -376,7 +410,7 @@ export function DxDateRangePicker({
                 <div ref={gridsRef} className="flex flex-wrap gap-[18px] px-3 pb-1.5 pt-2.5">
                   {Array.from({ length: months }, (_, mi) => {
                     const first = addMonths(view, mi);
-                    const gridStart = addDays(first, -first.getDay());
+                    const gridStart = addDays(first, -weekOffset(first));
                     const weeks = Array.from({ length: 6 }, (_, w) =>
                       Array.from({ length: 7 }, (_, i) => addDays(gridStart, w * 7 + i)),
                     );
@@ -450,7 +484,7 @@ export function DxDateRangePicker({
                                       data-range-start={isStart ? "" : undefined}
                                       data-range-end={isEnd ? "" : undefined}
                                       onClick={() => pick(d)}
-                                      onMouseEnter={() => setHover(d)}
+                                      onMouseEnter={() => setHover(off ? null : d)}
                                       className={`flex h-8 w-full cursor-pointer select-none items-center justify-center text-[12.5px] tabular-nums outline-none transition-colors focus-visible:shadow-[inset_0_0_0_2px_var(--dx-accent,#ff5722)] aria-disabled:cursor-not-allowed aria-disabled:line-through aria-disabled:opacity-35 motion-reduce:transition-none ${tone}`}
                                     >
                                       {d.getDate()}
