@@ -25,3 +25,40 @@ jobs:
       - run: npm run typecheck:registry
       - run: npm test
       - run: npm run build
+
+  # Browser tests (interactions, registry, axe a11y) and real CLI installs,
+  # run against the built Worker so they test what ships.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      DX_UI_URL: http://127.0.0.1:8787
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Serve the built Worker
+        run: |
+          npm run serve:built > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null "$DX_UI_URL/r/registry.json" && exit 0
+            sleep 1
+          done
+          cat wrangler.log
+          exit 1
+      - run: npm run test:e2e
+      - run: npm run test:install
+      - if: failure()
+        run: cat wrangler.log
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

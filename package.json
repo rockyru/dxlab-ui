@@ -9,12 +9,13 @@
     "dev": "nuxt dev",
     "prebuild": "node scripts/build-registry.mjs",
     "build": "nuxt build",
-    "typecheck:registry": "tsc -p registry/react/tsconfig.json",
+    "typecheck:registry": "tsc -p registry/react/tsconfig.json && vue-tsc -p registry/vue/tsconfig.json",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:a11y": "playwright test e2e/a11y.spec.ts",
+    "serve:built": "wrangler dev --port 8787 --ip 127.0.0.1 --local-upstream 127.0.0.1:8787",
     "test:install": "node scripts/check-install.mjs"
   },
   "dependencies": {

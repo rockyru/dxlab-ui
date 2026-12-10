@@ -34,6 +34,8 @@ Each item installs the shared `dx-tokens` theme (light and dark `--dx-*` CSS var
 | `server/routes/r/` | Registry JSON endpoints (`/r/[name].json`, `/r/vue/[name].json`, `/r/registry.json`). |
 | `scripts/build-registry.mjs` | Builds `app/data/ui/registrySources.generated.ts` from the registry files. |
 
+Charts, blocks and templates are registry files too: `app/data/ui/charts.ts` and `blocks.ts` hold only their docs metadata.
+
 ## Develop
 
 Requires Node 22 or later.
@@ -50,11 +52,19 @@ After editing anything under `registry/` or the tokens, run `npm run registry:bu
 ```sh
 npm run lint
 npm run typecheck
-npm run typecheck:registry   # React sources
+npm run typecheck:registry   # React (tsc) and Vue (vue-tsc) sources
 npm test
 npm run build
 npm run test:e2e             # Playwright, needs `npx playwright install` once
 npm run test:install         # installs items into throwaway apps with the real CLIs
+```
+
+The e2e and install checks need a running site. CI serves the built Worker:
+
+```sh
+npm run build && npm run serve:built   # http://127.0.0.1:8787
+DX_UI_URL=http://127.0.0.1:8787 npm run test:e2e
+DX_UI_URL=http://127.0.0.1:8787 npm run test:install
 ```
 
 ## Deploy

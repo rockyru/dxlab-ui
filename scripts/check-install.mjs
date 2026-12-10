@@ -1,63 +1,148 @@
-// Installs /r/button.json into a scratch shadcn (React) project and checks that
-// the component file and the dx-tokens CSS vars landed. Needs a running docs
-// server; the URL comes from DX_UI_URL (default http://ui.localhost:3001).
+// Installs a sample of registry items into scratch React and Vue projects with
+// the real shadcn / shadcn-vue CLIs, then checks that every file landed (the
+// items' registry dependencies included), the dx-tokens CSS vars were written,
+// and the installed source typechecks. Needs a running docs server; the URL
+// comes from DX_UI_URL (default http://localhost:3000).
+//
+//   node scripts/check-install.mjs            # React and Vue
+//   node scripts/check-install.mjs react      # one framework
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
-const baseURL = (process.env.DX_UI_URL || "http://ui.localhost:3001").replace(/\/$/, "");
-const dir = mkdtempSync(join(tmpdir(), "dx-install-"));
+const baseURL = (process.env.DX_UI_URL || "http://localhost:3000").replace(/\/$/, "");
 
-function write(rel, content) {
+// One primitive, one chart, and blocks that pull in other items, so transitive
+// registryDependencies and cross-file imports are exercised.
+const ITEMS = ["button", "metric-card", "template-analytics", "auth-card", "code-block"];
+
+const TOKENS = ["--dx-accent", "--dx-ink", "--dx-paper"];
+
+function write(dir, rel, content) {
   const file = join(dir, rel);
-  mkdirSync(join(file, ".."), { recursive: true });
-  writeFileSync(file, content);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, typeof content === "string" ? content : JSON.stringify(content, null, 2));
 }
 
-// Minimum shadcn needs: package.json (react + tailwind detection), tsconfig
-// with the @/* path alias, a tailwind css entry, and components.json.
-write("package.json", JSON.stringify({
-  name: "dx-install-check", private: true, type: "module",
-  dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", tailwindcss: "^4.0.0" },
-}, null, 2));
-write("tsconfig.json", JSON.stringify({
-  compilerOptions: {
-    target: "ES2022", module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx",
-    strict: true, baseUrl: ".", paths: { "@/*": ["./*"] },
+function run(cmd, args, cwd) {
+  console.log(`\n$ ${cmd} ${args.join(" ")}`);
+  return spawnSync(cmd, args, { cwd, stdio: "inherit", env: { ...process.env, CI: "1" } }).status;
+}
+
+const FRAMEWORKS = {
+  react: {
+    cli: "shadcn@latest",
+    url: (slug) => `${baseURL}/r/${slug}.json`,
+    file: (slug) => `components/ui/${slug}.tsx`,
+    css: "app/globals.css",
+    setup(dir) {
+      write(dir, "package.json", {
+        name: "dx-install-react", private: true, type: "module",
+        dependencies: { react: "^19.0.0", "react-dom": "^19.0.0", tailwindcss: "^4.0.0" },
+        devDependencies: { "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", typescript: "~5.9.0" },
+      });
+      write(dir, "tsconfig.json", {
+        compilerOptions: {
+          target: "ES2022", module: "ESNext", moduleResolution: "Bundler", jsx: "react-jsx",
+          strict: true, noEmit: true, skipLibCheck: true, baseUrl: ".", paths: { "@/*": ["./*"] },
+        },
+        include: ["components/**/*.tsx"],
+      });
+      write(dir, "app/globals.css", '@import "tailwindcss";\n');
+      write(dir, "components.json", {
+        $schema: "https://ui.shadcn.com/schema.json",
+        style: "new-york", rsc: false, tsx: true,
+        tailwind: { config: "", css: "app/globals.css", baseColor: "neutral", cssVariables: true },
+        aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" },
+      });
+    },
+    typecheck: (dir) => run("npx", ["--no-install", "tsc", "-p", "tsconfig.json"], dir),
   },
-}, null, 2));
-write("app/globals.css", '@import "tailwindcss";\n');
-write("components.json", JSON.stringify({
-  $schema: "https://ui.shadcn.com/schema.json",
-  style: "new-york", rsc: false, tsx: true,
-  tailwind: { config: "", css: "app/globals.css", baseColor: "neutral", cssVariables: true },
-  aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" },
-}, null, 2));
+  vue: {
+    cli: "shadcn-vue@latest",
+    url: (slug) => `${baseURL}/r/vue/${slug}.json`,
+    file: (slug) => `components/dx/${slug}.vue`,
+    css: "src/style.css",
+    setup(dir) {
+      write(dir, "package.json", {
+        name: "dx-install-vue", private: true, type: "module",
+        dependencies: { vue: "^3.5.0", tailwindcss: "^4.0.0" },
+        devDependencies: { typescript: "~5.9.0", "vue-tsc": "^3.1.0" },
+      });
+      write(dir, "tsconfig.json", {
+        compilerOptions: {
+          target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, noEmit: true,
+          skipLibCheck: true, lib: ["ES2022", "DOM", "DOM.Iterable"], baseUrl: ".", paths: { "@/*": ["./src/*"] },
+        },
+        vueCompilerOptions: { checkUnknownComponents: true },
+        include: ["**/*.vue"],
+        exclude: ["node_modules"],
+      });
+      write(dir, "src/style.css", '@import "tailwindcss";\n');
+      write(dir, "components.json", {
+        $schema: "https://shadcn-vue.com/schema.json",
+        style: "new-york", typescript: true,
+        tailwind: { config: "", css: "src/style.css", baseColor: "neutral", cssVariables: true, prefix: "" },
+        aliases: { components: "@/components", composables: "@/composables", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib" },
+      });
+    },
+    typecheck: (dir) => run("npx", ["--no-install", "vue-tsc", "-p", "tsconfig.json"], dir),
+  },
+};
 
-const url = `${baseURL}/r/button.json`;
-console.log(`install dir: ${dir}\nnpx shadcn@latest add ${url}`);
-const run = spawnSync(
-  "npx",
-  ["--yes", "shadcn@latest", "add", url, "--yes", "--overwrite"],
-  { cwd: dir, stdio: "inherit", env: { ...process.env, CI: "1" } },
-);
-
-const failures = [];
-if (run.status !== 0) failures.push(`shadcn add exited with ${run.status}`);
-
-const button = join(dir, "components/ui/button.tsx");
-if (!existsSync(button)) failures.push("components/ui/button.tsx was not written");
-else if (!/export\s/.test(readFileSync(button, "utf8"))) failures.push("button.tsx has no exports");
-
-const css = readFileSync(join(dir, "app/globals.css"), "utf8");
-for (const v of ["--dx-accent", "--dx-ink", "--dx-paper"]) {
-  if (!css.includes(v)) failures.push(`app/globals.css is missing ${v}`);
+/** The items plus every registry item they depend on, read from the server. */
+async function expectedSlugs(fw) {
+  const seen = new Set();
+  const queue = ITEMS.map(fw.url);
+  while (queue.length) {
+    const url = queue.shift();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const item = await res.json();
+    if (item.type === "registry:theme" || seen.has(item.name)) continue;
+    seen.add(item.name);
+    queue.push(...(item.registryDependencies ?? []));
+  }
+  return [...seen].sort();
 }
 
-if (failures.length) {
-  console.error(`\nFAIL (kept ${dir}):\n- ${failures.join("\n- ")}`);
-  process.exit(1);
+async function check(name) {
+  const fw = FRAMEWORKS[name];
+  const EXPECTED = await expectedSlugs(fw);
+  const dir = mkdtempSync(join(tmpdir(), `dx-install-${name}-`));
+  const failures = [];
+  fw.setup(dir);
+
+  if (run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], dir) !== 0) {
+    failures.push("npm install failed");
+  }
+  const status = run("npx", ["--yes", fw.cli, "add", ...ITEMS.map(fw.url), "--yes", "--overwrite"], dir);
+  if (status !== 0) failures.push(`${fw.cli} add exited with ${status}`);
+
+  // The CLI may put files under src/ depending on the project layout; accept either.
+  const found = (rel) => [rel, `src/${rel}`].find((p) => existsSync(join(dir, p)));
+  for (const slug of EXPECTED) {
+    const rel = found(fw.file(slug));
+    if (!rel) failures.push(`${fw.file(slug)} was not written`);
+    else if (!/export\s|<template>/.test(readFileSync(join(dir, rel), "utf8"))) failures.push(`${rel} looks empty`);
+  }
+
+  const css = existsSync(join(dir, fw.css)) ? readFileSync(join(dir, fw.css), "utf8") : "";
+  for (const v of TOKENS) if (!css.includes(v)) failures.push(`${fw.css} is missing ${v}`);
+
+  if (!failures.length && fw.typecheck(dir) !== 0) failures.push("installed source does not typecheck");
+
+  if (failures.length) {
+    console.error(`\n${name}: FAIL (kept ${dir}):\n- ${failures.join("\n- ")}`);
+    return false;
+  }
+  rmSync(dir, { recursive: true, force: true });
+  console.log(`\n${name}: OK, ${EXPECTED.length} files installed (${EXPECTED.join(", ")}), tokens written, source typechecks.`);
+  return true;
 }
-rmSync(dir, { recursive: true, force: true });
-console.log("\nOK: button.tsx and dx-tokens CSS vars installed.");
+
+const wanted = process.argv.slice(2).filter((a) => a in FRAMEWORKS);
+let ok = true;
+for (const name of wanted.length ? wanted : Object.keys(FRAMEWORKS)) ok = (await check(name)) && ok;
+if (!ok) process.exit(1);
