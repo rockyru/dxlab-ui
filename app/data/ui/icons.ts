@@ -306,7 +306,7 @@ export const dxIcons = [
     ],
   },
 
-  // ================= DISPLAY & FEEDBACK (12) =================
+  // ================= DISPLAY & FEEDBACK (17) =================
   {
     name: "icon",
     label: "Icon Primitive",
@@ -416,6 +416,55 @@ export const dxIcons = [
     paths: [
       "M2.5 3.5H6.5V6H2.5V3.5Z",
       "M8.5 3.5H13.5M8.5 6H12M2.5 9H13.5M2.5 12H10",
+    ],
+  },
+
+  {
+    name: "table",
+    label: "Table",
+    category: "Display & Feedback",
+    paths: [
+      "M2 3.75C2 2.92 2.67 2.25 3.5 2.25H12.5C13.33 2.25 14 2.92 14 3.75V12.25C14 13.08 13.33 13.75 12.5 13.75H3.5C2.67 13.75 2 13.08 2 12.25V3.75Z",
+      "M2 6.25H14M2 10H14",
+      "M7.25 6.25V13.75",
+    ],
+  },
+  {
+    name: "scroll-area",
+    label: "Scroll Area",
+    category: "Display & Feedback",
+    paths: [
+      "M2 3.75C2 2.92 2.67 2.25 3.5 2.25H12.5C13.33 2.25 14 2.92 14 3.75V12.25C14 13.08 13.33 13.75 12.5 13.75H3.5C2.67 13.75 2 13.08 2 12.25V3.75Z",
+      "M4.75 5.5H9M4.75 8H9M4.75 10.5H7.5",
+      "M11.5 4.75V7.75",
+    ],
+  },
+  {
+    name: "separator",
+    label: "Separator",
+    category: "Display & Feedback",
+    paths: [
+      "M2 8H14",
+      "M4.5 4.5H11.5M4.5 11.5H11.5",
+    ],
+  },
+  {
+    name: "resizable",
+    label: "Resizable Panels",
+    category: "Display & Feedback",
+    paths: [
+      "M2 3.75C2 2.92 2.67 2.25 3.5 2.25H12.5C13.33 2.25 14 2.92 14 3.75V12.25C14 13.08 13.33 13.75 12.5 13.75H3.5C2.67 13.75 2 13.08 2 12.25V3.75Z",
+      "M8 2.25V13.75",
+      "M5.25 6.5 3.75 8l1.5 1.5M10.75 6.5 12.25 8l-1.5 1.5",
+    ],
+  },
+  {
+    name: "aspect-ratio",
+    label: "Aspect Ratio",
+    category: "Display & Feedback",
+    paths: [
+      "M2 4.75C2 4.06 2.56 3.5 3.25 3.5H12.75C13.44 3.5 14 4.06 14 4.75V11.25C14 11.94 13.44 12.5 12.75 12.5H3.25C2.56 12.5 2 11.94 2 11.25V4.75Z",
+      "M4.25 7.5V5.75H6M11.75 8.5V10.25H10",
     ],
   },
 
@@ -684,6 +733,7 @@ export const componentIconMap: Record<string, DxIconName> = {
   slider: "slider",
   "token-input": "token-input",
   "date-picker": "date-picker",
+  "date-range-picker": "date-picker",
   label: "input",
   field: "input",
   "radio-group": "radio-card",
@@ -717,6 +767,11 @@ export const componentIconMap: Record<string, DxIconName> = {
   kbd: "kbd",
   progress: "progress",
   skeleton: "skeleton",
+  table: "table",
+  "scroll-area": "scroll-area",
+  separator: "separator",
+  resizable: "resizable",
+  "aspect-ratio": "aspect-ratio",
   "metric-card": "metric-card",
   "area-chart": "area-chart",
   "chart-card": "chart-card",

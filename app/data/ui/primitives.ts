@@ -471,7 +471,7 @@ defineEmits<{ "update:modelValue": [value: "light" | "warm" | "dark"] }>();
 }`,
   },
 
-  // ================= FORMS & PICKERS (13) =================
+  // ================= FORMS & PICKERS (14) =================
   {
     slug: "input",
     tag: "DxInput",
@@ -1070,6 +1070,37 @@ defineProps<{ accept?: string; maxSizeMb?: number }>();
       { name: "name", type: "string", defaultValue: "undefined", description: "Form field name." },
     ],
     defaultUsage: `<DxCombobox v-model="region" label="Region" :options="regions" />`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "date-range-picker",
+    tag: "DxDateRangePicker",
+    fileName: "registry/vue/date-range-picker.vue",
+    title: "Date Range Picker",
+    seoTitle: "DxDateRangePicker — Range Calendar with Presets",
+    category: "Forms & Pickers",
+    summary: "Two-month range calendar with preset shortcuts down the side (Last 7 days, Last 30 days, This month …) and Apply.",
+    description:
+      "Vue 3 and React date range picker. Vue uses Reka UI RangeCalendar; React uses Radix Popover with a built-in keyboard grid. Presets fill the range in one click, the calendar refines it, and nothing changes until Apply.",
+    variantsCount: 3,
+    a11yNotes: [
+      "Each month is a grid: arrow keys move by day and week, Page Up/Down by month, Home/End to the week's ends, Enter or Space picks.",
+      "Presets are toggle buttons in a labelled group; the one matching the current range is aria-pressed.",
+      "The selected range and day count are announced from a polite live region; Escape or Cancel closes without changing the value.",
+    ],
+    props: [
+      { name: "v-model / value", type: "{ start, end } | null", defaultValue: "null", description: "ISO dates (YYYY-MM-DD). Set on Apply (v-model in Vue, value + onValueChange in React; defaultValue for uncontrolled)." },
+      { name: "presets", type: "{ label, range }[]", defaultValue: "Today … Year to date", description: "Side shortcuts. range is { start, end } or a function returning one, so relative presets follow today. Pass [] to hide them." },
+      { name: "numberOfMonths", type: "number", defaultValue: "2", description: "Months shown side by side; screens up to 600px wide show one." },
+      { name: "min / max", type: "string", defaultValue: "undefined", description: "Selectable bounds, YYYY-MM-DD. Presets outside them are disabled." },
+      { name: "label", type: "string", defaultValue: "''", description: "Visible label above the trigger." },
+      { name: "placeholder", type: "string", defaultValue: "'Pick a date range'", description: "Trigger text with no value." },
+      { name: "locale", type: "string", defaultValue: "'en-US'", description: "Month, weekday and range formatting." },
+      { name: "disabled", type: "boolean", defaultValue: "false", description: "Disables the trigger." },
+      { name: "@apply", type: "(range) => void", defaultValue: "—", description: "Vue: fires with the applied range (React: onValueChange)." },
+    ],
+    defaultUsage: `<DxDateRangePicker v-model="range" label="Reporting period" />`,
     vueSource: "",
     reactSource: "",
   },
@@ -1740,7 +1771,7 @@ export function DxDrawer({ open, onClose, title, children }: { open: boolean; on
     reactSource: "",
   },
 
-  // ================= DATA DISPLAY & FEEDBACK (12) =================
+  // ================= DATA DISPLAY & FEEDBACK (17) =================
   {
     slug: "icon",
     tag: "DxIcon",
@@ -1748,10 +1779,10 @@ export function DxDrawer({ open, onClose, title, children }: { open: boolean; on
     title: "Icon",
     seoTitle: "DxIcon — Architectural 16px SVG Icon Primitive",
     category: "Data Display & Feedback",
-    summary: "16×16 architectural SVG stroke icon primitive with 69 typed glyphs.",
+    summary: "16×16 architectural SVG stroke icon primitive with 74 typed glyphs.",
     description:
-      "Zero-dependency 16px architectural SVG stroke icon component with 69 typed glyphs covering every DXLAB UI primitive, chart, block, and shell.",
-    variantsCount: 69,
+      "Zero-dependency 16px architectural SVG stroke icon component with 74 typed glyphs covering every DXLAB UI primitive, chart, block, and shell.",
+    variantsCount: 74,
     a11yNotes: [
       "Marks decorative icons aria-hidden=\"true\"; promotes icons with a label prop to role=\"img\".",
     ],
@@ -1837,11 +1868,11 @@ export function DxIcon({
     tag: "DxIconGallery",
     fileName: "app/components/dx/IconGallery.vue",
     title: "Icon Set",
-    seoTitle: "DxIconGallery — Searchable 69-Glyph SVG Icon Set",
+    seoTitle: "DxIconGallery — Searchable 74-Glyph SVG Icon Set",
     category: "Data Display & Feedback",
-    summary: "Searchable 69-glyph icon explorer with category filter and click-to-copy.",
+    summary: "Searchable 74-glyph icon explorer with category filter and click-to-copy.",
     description:
-      "Interactive searchable icon explorer showcasing all 69 DXLAB UI architectural stroke icons with category filters, live sizing, and one-click code copy.",
+      "Interactive searchable icon explorer showcasing all 74 DXLAB UI architectural stroke icons with category filters, live sizing, and one-click code copy.",
     variantsCount: 5,
     a11yNotes: [
       "Each icon tile is a keyboard-focusable button with an explicit copy title.",
@@ -1892,7 +1923,7 @@ export function DxIconGallery() {
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Filter 69 icons..."
+        placeholder="Filter 74 icons..."
         className="rounded-md border border-[#D9CCC3] bg-white px-3 py-1.5 text-sm"
       />
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -2402,6 +2433,155 @@ withDefaults(defineProps<{ lines?: number }>(), { lines: 3 });
     </div>
   );
 }`,
+  },
+  // Sources for the entries below come from registry/ (see withRegistrySource).
+  {
+    slug: "table",
+    tag: "DxTable",
+    fileName: "registry/vue/table.vue",
+    title: "Table",
+    seoTitle: "DxTable — Sortable Data Table",
+    category: "Data Display & Feedback",
+    summary: "Semantic data table with sortable columns, numeric alignment, a sticky header and an empty state.",
+    description:
+      "Vue 3 and React table that renders a real <table> from columns and rows. Columns can sort (numbers, dates and text with numeric collation), align numbers on tabular figures, and format or fully render cells. For filtering, selection and pagination, see the Data Table block.",
+    variantsCount: 3,
+    a11yNotes: [
+      "Renders native table markup: a <caption> names the table (kept for screen readers when hideCaption), and header cells use scope=\"col\".",
+      "Sortable headers are buttons; the sorted column carries aria-sort=\"ascending\" or \"descending\" and the others aria-sort=\"none\".",
+      "When the table overflows, its wrapper becomes a focusable region named by the caption, so keyboard users can scroll it; otherwise it adds no tab stop.",
+    ],
+    props: [
+      { name: "columns", type: "DxTableColumn[]", defaultValue: "required", description: "{ key, label, align?, numeric?, sortable?, width?, format? } plus cell (React) to render the cell yourself. Empty values (null, '', NaN) show — and skip format." },
+      { name: "rows", type: "Record<string, unknown>[]", defaultValue: "required", description: "One object per row; each column reads row[column.key]." },
+      { name: "rowKey", type: "string", defaultValue: "'id'", description: "Field that identifies a row. Falls back to the row index." },
+      { name: "caption", type: "string", defaultValue: "''", description: "Names the table; shown above it." },
+      { name: "hideCaption", type: "boolean", defaultValue: "false", description: "Keep the caption for screen readers only." },
+      { name: "v-model:sort / sort", type: "{ key, direction } | null", defaultValue: "null", description: "Sort state (v-model in Vue, sort + onSortChange in React; defaultSort for uncontrolled). Clicking a header cycles ascending, descending, off." },
+      { name: "manualSort", type: "boolean", defaultValue: "false", description: "Leave row order alone and sort yourself, e.g. on the server." },
+      { name: "density", type: "'default' | 'compact'", defaultValue: "'default'", description: "Row padding." },
+      { name: "maxHeight", type: "string", defaultValue: "undefined", description: "Scroll inside the table past this height with a sticky header." },
+      { name: "emptyText / empty", type: "string | ReactNode", defaultValue: "'No rows to show.'", description: "Shown when rows is empty (#empty slot in Vue)." },
+      { name: "#cell-[key] slot", type: "{ row, value }", defaultValue: "—", description: "Vue: custom content for one column's cells, e.g. #cell-status." },
+    ],
+    defaultUsage: `<DxTable
+  caption="Deployments"
+  :columns="[
+    { key: 'name', label: 'Worker', sortable: true },
+    { key: 'requests', label: 'Requests', numeric: true, sortable: true },
+  ]"
+  :rows="[{ id: 1, name: 'api-gateway', requests: 18420 }]"
+/>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "scroll-area",
+    tag: "DxScrollArea",
+    fileName: "registry/vue/scroll-area.vue",
+    title: "Scroll Area",
+    seoTitle: "DxScrollArea — Styled Cross-Browser Scrolling",
+    category: "Data Display & Feedback",
+    summary: "Scroll container with thin, themed scrollbars that keeps native scrolling and keyboard support.",
+    description:
+      "Vue 3 and React scroll area built on Reka UI / Radix Scroll Area. Native scrolling underneath, custom scrollbars on top, vertical, horizontal or both.",
+    variantsCount: 3,
+    a11yNotes: [
+      "Scrolling stays native, so wheel, touch, and keyboard scrolling all work.",
+      "When the content overflows, the viewport becomes a focusable region (named by label, default \"Scrollable content\") so arrow keys and Page Up/Down scroll it; otherwise it adds no tab stop.",
+    ],
+    props: [
+      { name: "height", type: "string", defaultValue: "undefined", description: "Fixed height, e.g. '240px'." },
+      { name: "maxHeight", type: "string", defaultValue: "undefined", description: "Grow with content up to this height, then scroll." },
+      { name: "orientation", type: "'vertical' | 'horizontal' | 'both'", defaultValue: "'vertical'", description: "Which scrollbars to draw." },
+      { name: "type", type: "'hover' | 'scroll' | 'auto' | 'always'", defaultValue: "'hover'", description: "When the scrollbars show." },
+      { name: "label", type: "string", defaultValue: "'Scrollable content'", description: "Accessible name for the scrolling region." },
+    ],
+    defaultUsage: `<DxScrollArea max-height="200px" label="Release notes">
+  <p v-for="note in notes" :key="note">{{ note }}</p>
+</DxScrollArea>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "separator",
+    tag: "DxSeparator",
+    fileName: "registry/vue/separator.vue",
+    title: "Separator",
+    seoTitle: "DxSeparator — Horizontal & Vertical Divider",
+    category: "Data Display & Feedback",
+    summary: "Thin horizontal or vertical divider, with an optional centred label such as \"or\".",
+    description:
+      "Vue 3 and React separator built on Reka UI / Radix Separator. Decorative by default; set decorative to false when it separates real groups of content.",
+    variantsCount: 3,
+    a11yNotes: [
+      "Decorative separators (the default) are hidden from assistive tech with role=\"none\".",
+      "With decorative set to false it renders role=\"separator\" with aria-orientation.",
+      "With a label, the lines are decorative; set decorative to false and the whole row becomes one separator named by the label.",
+    ],
+    props: [
+      { name: "orientation", type: "'horizontal' | 'vertical'", defaultValue: "'horizontal'", description: "Line direction. A vertical line stretches to its flex row's height." },
+      { name: "decorative", type: "boolean", defaultValue: "true", description: "Hide it from assistive tech." },
+      { name: "label", type: "string", defaultValue: "''", description: "Text in the middle of a horizontal line." },
+    ],
+    defaultUsage: `<DxSeparator label="or" />`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "resizable",
+    tag: "DxResizable",
+    fileName: "registry/vue/resizable.vue",
+    title: "Resizable Panels",
+    seoTitle: "DxResizable — Draggable Split Panes",
+    category: "Data Display & Feedback",
+    summary: "Panels split by draggable, keyboard-operable handles, side by side or stacked.",
+    description:
+      "Vue 3 and React resizable panel group built on Reka UI Splitter and react-resizable-panels. Sizes are percentages with per-panel minimums, maximums and collapsing.",
+    variantsCount: 2,
+    a11yNotes: [
+      "Each handle is a focusable role=\"separator\" with aria-valuenow, aria-valuemin and aria-valuemax.",
+      "Arrow keys resize, Home and End jump to the limits, and Enter collapses a collapsible panel.",
+      "Handles are named from the panels either side, e.g. \"Resize Files and Editor\"; set label on each panel.",
+      "Each panel is a focusable region named by its label, so content that overflows can be scrolled from the keyboard.",
+    ],
+    props: [
+      { name: "panels", type: "DxResizablePanel[]", defaultValue: "required", description: "{ id, label?, defaultSize?, minSize?, maxSize?, collapsible?, collapsedSize? } in percent; React panels also take content." },
+      { name: "direction", type: "'horizontal' | 'vertical'", defaultValue: "'horizontal'", description: "Side by side or stacked." },
+      { name: "height", type: "string", defaultValue: "'280px'", description: "Height of the group." },
+      { name: "withHandle", type: "boolean", defaultValue: "true", description: "Show a grip on each handle." },
+      { name: "@layout / onLayout", type: "(sizes: number[]) => void", defaultValue: "—", description: "Panel sizes in percent, in panel order, as they change." },
+      { name: "#[id] slot", type: "{ panel }", defaultValue: "—", description: "Vue: content of the panel with that id, e.g. #files." },
+    ],
+    defaultUsage: `<DxResizable :panels="[{ id: 'files', label: 'Files', defaultSize: 30, minSize: 20 }, { id: 'editor', label: 'Editor' }]">
+  <template #files>…</template>
+  <template #editor>…</template>
+</DxResizable>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "aspect-ratio",
+    tag: "DxAspectRatio",
+    fileName: "registry/vue/aspect-ratio.vue",
+    title: "Aspect Ratio",
+    seoTitle: "DxAspectRatio — Fixed-Ratio Media Frame",
+    category: "Data Display & Feedback",
+    summary: "Frame that holds its width-to-height ratio, for images, video, maps and embeds.",
+    description:
+      "Vue 3 and React aspect ratio built on Reka UI / Radix Aspect Ratio. Images and video inside fill it and crop to cover, so layouts don't shift while media loads.",
+    variantsCount: 3,
+    a11yNotes: [
+      "Adds no semantics of its own; give images alt text and embeds a title as usual.",
+    ],
+    props: [
+      { name: "ratio", type: "number", defaultValue: "16 / 9", description: "Width divided by height, e.g. 1 for square or 4 / 3." },
+    ],
+    defaultUsage: `<DxAspectRatio :ratio="16 / 9">
+  <img src="/cover.jpg" alt="Dashboard preview" />
+</DxAspectRatio>`,
+    vueSource: "",
+    reactSource: "",
   },
 ];
 

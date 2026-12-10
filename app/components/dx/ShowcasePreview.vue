@@ -24,6 +24,7 @@ import DxMenubarReka from "~~/registry/vue/menubar.vue";
 import DxCollapsibleReka from "~~/registry/vue/collapsible.vue";
 import DxToastReka from "~~/registry/vue/toast.vue";
 import DxDatePickerReka from "~~/registry/vue/date-picker.vue";
+import DxDateRangePickerReka, { type DxDateRange } from "~~/registry/vue/date-range-picker.vue";
 import DxInputReka from "~~/registry/vue/input.vue";
 import DxTextareaReka from "~~/registry/vue/textarea.vue";
 import DxTokenInputReka from "~~/registry/vue/token-input.vue";
@@ -45,6 +46,11 @@ import DxCalloutReka from "~~/registry/vue/callout.vue";
 import DxKbdReka from "~~/registry/vue/kbd.vue";
 import DxProgressReka from "~~/registry/vue/progress.vue";
 import DxSkeletonReka from "~~/registry/vue/skeleton.vue";
+import DxTableReka, { type DxTableColumn, type DxTableSort } from "~~/registry/vue/table.vue";
+import DxScrollAreaReka from "~~/registry/vue/scroll-area.vue";
+import DxSeparatorReka from "~~/registry/vue/separator.vue";
+import DxResizableReka from "~~/registry/vue/resizable.vue";
+import DxAspectRatioReka from "~~/registry/vue/aspect-ratio.vue";
 
 withDefaults(
   defineProps<{
@@ -98,6 +104,7 @@ const demoIsoDay = (offset: number) => {
   d.setDate(d.getDate() + offset);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+const demoRange = ref<DxDateRange | null>(null);
 const demoDatePresets = [
   { label: "Today", value: demoIsoDay(0) },
   { label: "+7 days", value: demoIsoDay(7) },
@@ -191,6 +198,24 @@ const demoNavChose = ref("");
 const demoShowLogs = ref(true);
 const demoMenubarAction = ref("");
 const demoAdvanced = ref(false);
+const demoTableColumns: DxTableColumn[] = [
+  { key: "name", label: "Worker", sortable: true },
+  { key: "status", label: "Status" },
+  { key: "requests", label: "Requests", numeric: true, sortable: true, format: (v) => Number(v).toLocaleString("en-US") },
+  { key: "p99", label: "p99", numeric: true, sortable: true, format: (v) => `${v} ms` },
+];
+const demoTableRows = [
+  { id: "w1", name: "api-gateway", status: "Healthy", requests: 184200, p99: 14 },
+  { id: "w2", name: "image-resizer", status: "Degraded", requests: 52310, p99: 96 },
+  { id: "w3", name: "auth-edge", status: "Healthy", requests: 98044, p99: 9 },
+  { id: "w4", name: "cron-digest", status: "Paused", requests: 0, p99: "" },
+];
+const demoTableSort = ref<DxTableSort>({ key: "requests", direction: "desc" });
+const demoReleaseNotes = Array.from({ length: 14 }, (_, i) => `v2.${14 - i}.0 · ${["Faster cold starts", "New KV bindings", "Smaller bundles", "Region pinning", "Log streaming", "Cron triggers", "Queue retries"][i % 7]}`);
+const demoPaneSizes = ref<number[]>([32, 68]);
+const demoRatio = ref<number>(16 / 9);
+// Per-instance id: the preview can render more than once on a page.
+const demoGradientId = `dx-ar-${useId()}`;
 const demoProjectName = ref("edge-gateway");
 const demoProjectError = computed(() =>
   /^[a-z0-9-]+$/.test(demoProjectName.value) ? "" : "Use lowercase letters, numbers and dashes.",
@@ -424,6 +449,13 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
         :min="demoDatePresets[0]!.value"
         :presets="demoDatePresets"
       />
+    </div>
+
+    <div v-else-if="slug === 'date-range-picker'" style="width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 8px">
+      <DxDateRangePickerReka v-model="demoRange" label="Reporting period" />
+      <span class="dx-date-range-status" style="font-size: 11.5px; color: var(--dx-muted); font-family: var(--dx-mono)">
+        {{ demoRange ? `${demoRange.start} → ${demoRange.end}` : "No range yet" }}
+      </span>
     </div>
 
     <!-- 16. File Upload (registry component) -->
@@ -816,6 +848,100 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
       aria-busy="true"
     >
       <DxSkeletonReka :lines="3" />
+    </div>
+
+    <div v-else-if="slug === 'table'" style="width: 100%; max-width: 460px">
+      <DxTableReka v-model:sort="demoTableSort" caption="Workers" :columns="demoTableColumns" :rows="demoTableRows" density="compact">
+        <template #cell-status="{ value }">
+          <span style="display: inline-flex; align-items: center; gap: 6px">
+            <span
+              aria-hidden="true"
+              :style="{ width: '7px', height: '7px', borderRadius: '50%', background: value === 'Healthy' ? 'var(--dx-success)' : value === 'Degraded' ? 'var(--dx-warning)' : 'var(--dx-border-strong)' }"
+            />
+            {{ value }}
+          </span>
+        </template>
+      </DxTableReka>
+    </div>
+
+    <div v-else-if="slug === 'scroll-area'" style="width: 100%; max-width: 260px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper)">
+      <DxScrollAreaReka max-height="168px" label="Release notes" style="border-radius: inherit">
+        <ul style="margin: 0; padding: 6px 14px 6px 12px; list-style: none; font-size: 12.5px">
+          <li v-for="note in demoReleaseNotes" :key="note" style="padding: 6px 0; border-bottom: 1px solid var(--dx-line)">{{ note }}</li>
+        </ul>
+      </DxScrollAreaReka>
+    </div>
+
+    <div v-else-if="slug === 'separator'" style="width: 100%; max-width: 260px; display: flex; flex-direction: column; gap: 14px">
+      <DxButton variant="secondary" size="sm" style="width: 100%">Continue with SSO</DxButton>
+      <DxSeparatorReka label="or" />
+      <DxButton variant="primary" size="sm" style="width: 100%">Email me a link</DxButton>
+      <DxSeparatorReka />
+      <nav aria-label="Footer" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 18px; font-size: 12px">
+        <a href="#docs" style="color: var(--dx-muted)">Docs</a>
+        <DxSeparatorReka orientation="vertical" />
+        <a href="#changelog" style="color: var(--dx-muted)">Changelog</a>
+        <DxSeparatorReka orientation="vertical" />
+        <a href="#status" style="color: var(--dx-muted)">Status</a>
+      </nav>
+    </div>
+
+    <div v-else-if="slug === 'resizable'" style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px">
+      <DxResizableReka
+        height="190px"
+        :panels="[
+          { id: 'files', label: 'Files', defaultSize: 32, minSize: 20, maxSize: 60 },
+          { id: 'editor', label: 'Editor', minSize: 30 },
+        ]"
+        @layout="demoPaneSizes = $event"
+      >
+        <template #files>
+          <ul style="margin: 0; padding: 10px 12px; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-family: var(--dx-mono)">
+            <li>src/</li>
+            <li style="padding-left: 10px">index.ts</li>
+            <li style="padding-left: 10px">router.ts</li>
+            <li>wrangler.jsonc</li>
+          </ul>
+        </template>
+        <template #editor>
+          <pre style="margin: 0; padding: 10px 12px; font-size: 12px; line-height: 1.6; font-family: var(--dx-mono); color: var(--dx-ink)">export default {
+  fetch(req) {
+    return router.handle(req);
+  },
+};</pre>
+        </template>
+      </DxResizableReka>
+      <span class="dx-resizable-status" style="font-size: 11.5px; color: var(--dx-muted); font-family: var(--dx-mono)">
+        {{ demoPaneSizes.map((n) => `${Math.round(n)}%`).join(" / ") }}
+      </span>
+    </div>
+
+    <div v-else-if="slug === 'aspect-ratio'" style="width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 10px">
+      <div role="group" aria-label="Ratio" style="display: flex; gap: 6px">
+        <DxButton
+          v-for="r in [{ label: '16:9', value: 16 / 9 }, { label: '4:3', value: 4 / 3 }, { label: '1:1', value: 1 }]"
+          :key="r.label"
+          variant="secondary"
+          size="sm"
+          :pressed="demoRatio === r.value"
+          @click="demoRatio = r.value"
+        >
+          {{ r.label }}
+        </DxButton>
+      </div>
+      <DxAspectRatioReka :ratio="demoRatio">
+        <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract cover art in warm orange">
+          <defs>
+            <linearGradient :id="demoGradientId" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffe2d2" />
+              <stop offset="1" stop-color="#ff9254" />
+            </linearGradient>
+          </defs>
+          <rect width="160" height="90" :fill="`url(#${demoGradientId})`" />
+          <circle cx="118" cy="30" r="18" fill="#ff5722" opacity="0.85" />
+          <path d="M0 70 Q40 50 80 66 T160 58 V90 H0Z" fill="#bd380f" opacity="0.55" />
+        </svg>
+      </DxAspectRatioReka>
     </div>
 
     <!-- ================= CHARTS (12) ================= -->
