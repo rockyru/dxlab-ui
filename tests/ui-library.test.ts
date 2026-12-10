@@ -14,6 +14,11 @@ import {
   uiComponents,
   uiPillars,
 } from "../app/data/uiLibrary.ts";
+import { blockAndTemplateComponents } from "../app/data/ui/blocks.ts";
+import { chartComponents } from "../app/data/ui/charts.ts";
+
+const composedSlugs = new Set([...chartComponents, ...blockAndTemplateComponents].map((c) => c.slug));
+const composedItems = () => uiComponents.filter((c) => composedSlugs.has(c.slug));
 
 test("DXLAB UI registry covers all 4 BoardUI pillars across 85 unique items", () => {
   assert.equal(uiComponents.length, 85);
@@ -157,7 +162,8 @@ test("every registry slug is wired: primitives fileName and ShowcasePreview impo
   const slugs = fs
     .readdirSync(path.resolve(root, "registry/vue"))
     .filter((f) => f.endsWith(".vue"))
-    .map((f) => f.replace(/\.vue$/, ""));
+    .map((f) => f.replace(/\.vue$/, ""))
+    .filter((slug) => !composedSlugs.has(slug));
   assert.equal(slugs.length, 52);
   const primitives = fs.readFileSync(path.resolve(root, "app/data/ui/primitives.ts"), "utf8");
   const preview = fs.readFileSync(path.resolve(root, "app/components/dx/ShowcasePreview.vue"), "utf8");
@@ -256,6 +262,35 @@ test("every registry item depends on dx-tokens (and on any registry file it impo
         item.registryDependencies?.includes(registryItemUrl(target, framework, origin)),
         `${framework} ${slug} imports ${spec} but does not depend on ${target}`,
       );
+    }
+  }
+});
+
+test("every chart, block and template is a real file in registry/vue and registry/react", () => {
+  const root = process.cwd();
+  const items = composedItems();
+  assert.equal(items.length, 31);
+  for (const { slug, vueSource, reactSource } of items) {
+    const vue = path.resolve(root, `registry/vue/${slug}.vue`);
+    const react = path.resolve(root, `registry/react/${slug}.tsx`);
+    assert.ok(fs.existsSync(vue), `registry/vue/${slug}.vue is missing`);
+    assert.ok(fs.existsSync(react), `registry/react/${slug}.tsx is missing`);
+    assert.equal(vueSource, fs.readFileSync(vue, "utf8"), `${slug} Vue source must come from registry/vue`);
+    assert.equal(reactSource, fs.readFileSync(react, "utf8"), `${slug} React source must come from registry/react`);
+  }
+});
+
+test("Vue blocks import what they use, so they work outside Nuxt", () => {
+  for (const c of composedItems()) {
+    const src = c.vueSource;
+    assert.ok(!/<NuxtLink\b/.test(src), `${c.slug} uses NuxtLink`);
+    for (const tag of new Set([...src.matchAll(/<(Dx[A-Z]\w*)/g)].map((m) => m[1]!))) {
+      assert.match(src, new RegExp(`import ${tag} from "\\./`), `${c.slug} uses <${tag}> without importing it`);
+    }
+    for (const api of ["ref", "computed", "watch"]) {
+      if (new RegExp(`\\b${api}\\(`).test(src)) {
+        assert.match(src, new RegExp(`import \\{[^}]*\\b${api}\\b[^}]*\\} from "vue"`), `${c.slug} calls ${api}() without importing it`);
+      }
     }
   }
 });

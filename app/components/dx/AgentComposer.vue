@@ -9,7 +9,7 @@ const props = withDefaults(
   }>(),
   {
     placeholder: "Ask the agent to inspect routes, generate SQL, or refactor UI...",
-    modelName: "Claude 4.6 Sonnet",
+    modelName: "Claude Sonnet",
     contextChips: () => ["AGENTS.md", "app/pages/ui"],
     loading: false,
   },

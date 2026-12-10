@@ -168,7 +168,7 @@ const tokenRevealed = ref(false);
 
         <DxAgentComposer
           v-model="promptDraft"
-          model-name="Claude 4.6 Sonnet"
+          model-name="Claude Sonnet"
           :context-chips="[activeFile]"
           @submit="executeAgentTask"
         />
