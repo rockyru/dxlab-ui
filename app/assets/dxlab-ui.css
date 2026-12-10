@@ -113,7 +113,7 @@
 .dx-docs-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 48;
   background: color-mix(in srgb, var(--dx-paper) 94%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--dx-line);
@@ -2702,6 +2702,12 @@
   .dx-os-pane {
     border-right: 0;
     border-bottom: 1px solid var(--dx-line);
+  }
+  /* On small screens the footer wraps to several lines; pinned, it eats the
+     viewport. Let it sit at the end of the page instead. */
+  .dx-docs-footer {
+    position: static;
+    z-index: 1;
   }
 }
 
