@@ -1,5 +1,7 @@
-<script setup lang="ts">
+<script lang="ts">
+import { defineComponent, h, mergeProps, type Component, type PropType } from "vue";
 import {
+  PopoverAnchor,
   PopoverArrow,
   PopoverClose,
   PopoverContent,
@@ -8,6 +10,53 @@ import {
   PopoverTrigger,
 } from "reka-ui";
 
+/** Root part: holds the open state (v-model:open). */
+export const DxPopoverRoot = PopoverRoot;
+/** The element that opens the popover. Use `as-child` to render your own button. */
+export const DxPopoverTrigger = PopoverTrigger;
+/** Positions the panel against another element than the trigger. */
+export const DxPopoverAnchor = PopoverAnchor;
+/** Any element that closes the popover. Use `as-child` to render your own button. */
+export const DxPopoverClose = PopoverClose;
+
+/** The floating panel, rendered in a portal next to the trigger. */
+export const DxPopoverContent = defineComponent({
+  name: "DxPopoverContent",
+  inheritAttrs: false,
+  props: {
+    side: { type: String as PropType<"top" | "right" | "bottom" | "left">, default: "bottom" },
+    align: { type: String as PropType<"start" | "center" | "end">, default: "center" },
+    sideOffset: { type: Number, default: 8 },
+    collisionPadding: { type: Number, default: 8 },
+    /** Draw a small arrow pointing at the trigger. */
+    arrow: { type: Boolean, default: false },
+    /** Pad the panel. Turn off to lay out your own header and body. */
+    padded: { type: Boolean, default: true },
+  },
+  setup(props, { attrs, slots }) {
+    return () => {
+      const { arrow, padded, ...position } = props;
+      return h(PopoverPortal, null, {
+        default: () =>
+          h(
+            PopoverContent as Component,
+            mergeProps(attrs, { ...position, class: "dx-popover", "data-padded": padded ? "" : undefined }),
+            {
+              default: () => [
+                slots.default?.(),
+                arrow ? h(PopoverArrow, { class: "dx-popover__arrow", width: 12, height: 6 }) : null,
+              ],
+            },
+          ),
+      });
+    };
+  },
+});
+</script>
+
+<script setup lang="ts">
+// Ready-made popover with a title and close button. For any other layout,
+// compose DxPopoverRoot, DxPopoverTrigger and DxPopoverContent instead.
 const props = withDefaults(
   defineProps<{
     /** Heading shown at the top of the panel. Screen readers name the panel after its trigger. */
@@ -42,33 +91,30 @@ function close() {
 </script>
 
 <template>
-  <PopoverRoot v-model:open="open" :modal="props.modal">
-    <PopoverTrigger as-child>
+  <DxPopoverRoot v-model:open="open" :modal="props.modal">
+    <DxPopoverTrigger as-child>
       <slot name="trigger" :open="open" />
-    </PopoverTrigger>
-    <PopoverPortal>
-      <PopoverContent
-        :side="props.side"
-        :align="props.align"
-        :side-offset="props.sideOffset"
-        :collision-padding="8"
-        class="dx-popover"
-      >
-        <header v-if="props.title || props.closeButton" class="dx-popover__head">
-          <p v-if="props.title" class="dx-popover__title">{{ props.title }}</p>
-          <PopoverClose v-if="props.closeButton" class="dx-popover__close" :aria-label="props.closeLabel">
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-          </PopoverClose>
-        </header>
-        <div class="dx-popover__body">
-          <slot :close="close" />
-        </div>
-        <PopoverArrow v-if="props.arrow" class="dx-popover__arrow" :width="12" :height="6" />
-      </PopoverContent>
-    </PopoverPortal>
-  </PopoverRoot>
+    </DxPopoverTrigger>
+    <DxPopoverContent
+      :side="props.side"
+      :align="props.align"
+      :side-offset="props.sideOffset"
+      :arrow="props.arrow"
+      :padded="false"
+    >
+      <header v-if="props.title || props.closeButton" class="dx-popover__head">
+        <p v-if="props.title" class="dx-popover__title">{{ props.title }}</p>
+        <DxPopoverClose v-if="props.closeButton" class="dx-popover__close" :aria-label="props.closeLabel">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </DxPopoverClose>
+      </header>
+      <div class="dx-popover__body">
+        <slot :close="close" />
+      </div>
+    </DxPopoverContent>
+  </DxPopoverRoot>
 </template>
 
 <style>
@@ -84,6 +130,9 @@ function close() {
   font-size: 13px;
   box-shadow: 0 12px 28px rgba(33, 28, 25, 0.14);
   transform-origin: var(--reka-popover-content-transform-origin);
+}
+.dx-popover[data-padded] {
+  padding: 14px;
 }
 .dx-popover:focus {
   outline: none;

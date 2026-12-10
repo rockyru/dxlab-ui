@@ -1,7 +1,9 @@
-<script setup lang="ts">
+<script lang="ts">
+import { defineComponent, h, mergeProps, type Component, type PropType } from "vue";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuItemIndicator,
   DropdownMenuLabel,
@@ -40,6 +42,115 @@ export type DxDropdownMenuEntry =
   | DxDropdownMenuSeparator
   | DxDropdownMenuLabel;
 
+/** Root part: holds the open state (v-model:open). */
+export const DxDropdownMenuRoot = DropdownMenuRoot;
+/** The element that opens the menu. Use `as-child` to render your own button. */
+export const DxDropdownMenuTrigger = DropdownMenuTrigger;
+/** Groups related items (give it an aria-label or a DxDropdownMenuLabel). */
+export const DxDropdownMenuGroup = DropdownMenuGroup;
+
+/** The menu panel, rendered in a portal next to the trigger. */
+export const DxDropdownMenuContent = defineComponent({
+  name: "DxDropdownMenuContent",
+  inheritAttrs: false,
+  props: {
+    side: { type: String as PropType<"top" | "right" | "bottom" | "left">, default: "bottom" },
+    align: { type: String as PropType<"start" | "center" | "end">, default: "start" },
+    sideOffset: { type: Number, default: 6 },
+    collisionPadding: { type: Number, default: 8 },
+    loop: { type: Boolean, default: true },
+  },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(DropdownMenuPortal, null, {
+        default: () =>
+          h(DropdownMenuContent as Component, mergeProps(attrs, { ...props, class: "dx-dropdown" }), slots),
+      });
+  },
+});
+
+/** An action. Listen to @select; put a DxDropdownMenuShortcut last for a key hint. */
+export const DxDropdownMenuItem = defineComponent({
+  name: "DxDropdownMenuItem",
+  inheritAttrs: false,
+  props: {
+    /** Red text for destructive actions. */
+    danger: { type: Boolean, default: false },
+  },
+  setup(props, { attrs, slots }) {
+    return () =>
+      h(
+        DropdownMenuItem as Component,
+        mergeProps(attrs, { class: "dx-dropdown__item", "data-danger": props.danger ? "" : undefined }),
+        slots,
+      );
+  },
+});
+
+/** A toggle item (v-model) with a check mark. */
+export const DxDropdownMenuCheckboxItem = defineComponent({
+  name: "DxDropdownMenuCheckboxItem",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    return () =>
+      h(
+        DropdownMenuCheckboxItem as Component,
+        mergeProps(attrs, { class: "dx-dropdown__item dx-dropdown__item--check" }),
+        {
+          default: () => [
+            h("span", { class: "dx-dropdown__check", "aria-hidden": "true" }, [
+              h(DropdownMenuItemIndicator, null, {
+                default: () =>
+                  h(
+                    "svg",
+                    {
+                      width: 12,
+                      height: 12,
+                      viewBox: "0 0 24 24",
+                      fill: "none",
+                      stroke: "currentColor",
+                      "stroke-width": 3,
+                      "stroke-linecap": "round",
+                      "stroke-linejoin": "round",
+                    },
+                    [h("path", { d: "M20 6 9 17l-5-5" })],
+                  ),
+              }),
+            ]),
+            slots.default?.(),
+          ],
+        },
+      );
+  },
+});
+
+/** Small uppercase heading above a group of items. */
+export const DxDropdownMenuLabel = defineComponent({
+  name: "DxDropdownMenuLabel",
+  setup(_, { slots }) {
+    return () => h(DropdownMenuLabel, { class: "dx-dropdown__label" }, slots);
+  },
+});
+
+export const DxDropdownMenuSeparator = defineComponent({
+  name: "DxDropdownMenuSeparator",
+  setup() {
+    return () => h(DropdownMenuSeparator, { class: "dx-dropdown__separator" });
+  },
+});
+
+/** Key hint at the end of an item. */
+export const DxDropdownMenuShortcut = defineComponent({
+  name: "DxDropdownMenuShortcut",
+  setup(_, { slots }) {
+    return () => h("kbd", { class: "dx-dropdown__shortcut" }, slots.default?.());
+  },
+});
+</script>
+
+<script setup lang="ts">
+// Ready-made menu from an `items` array. For custom items, groups or
+// trigger markup, compose the DxDropdownMenu* parts instead.
 const props = withDefaults(
   defineProps<{
     items: DxDropdownMenuEntry[];
@@ -65,8 +176,8 @@ const asLabel = (e: DxDropdownMenuEntry) => e as DxDropdownMenuLabel;
 </script>
 
 <template>
-  <DropdownMenuRoot v-model:open="open">
-    <DropdownMenuTrigger as-child :disabled="props.disabled">
+  <DxDropdownMenuRoot v-model:open="open">
+    <DxDropdownMenuTrigger as-child :disabled="props.disabled">
       <slot name="trigger" :open="open">
         <button type="button" class="dx-dropdown__trigger">
           <span>{{ props.label }}</span>
@@ -86,52 +197,32 @@ const asLabel = (e: DxDropdownMenuEntry) => e as DxDropdownMenuLabel;
           </svg>
         </button>
       </slot>
-    </DropdownMenuTrigger>
-    <DropdownMenuPortal>
-      <DropdownMenuContent
-        :side="props.side"
-        :align="props.align"
-        :side-offset="props.sideOffset"
-        :collision-padding="8"
-        loop
-        class="dx-dropdown"
-      >
-        <template v-for="(entry, i) in props.items" :key="i">
-          <DropdownMenuSeparator v-if="entry.type === 'separator'" class="dx-dropdown__separator" />
-          <DropdownMenuLabel v-else-if="entry.type === 'label'" class="dx-dropdown__label">
-            {{ asLabel(entry).label }}
-          </DropdownMenuLabel>
-          <DropdownMenuCheckboxItem
-            v-else-if="entry.type === 'checkbox'"
-            :model-value="asCheckbox(entry).checked"
-            :disabled="asCheckbox(entry).disabled"
-            class="dx-dropdown__item dx-dropdown__item--check"
-            @update:model-value="(v: boolean | 'indeterminate') => emit('update:checked', asCheckbox(entry), v === true)"
-          >
-            <span class="dx-dropdown__check" aria-hidden="true">
-              <DropdownMenuItemIndicator>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-              </DropdownMenuItemIndicator>
-            </span>
-            <span class="dx-dropdown__text">{{ asCheckbox(entry).label }}</span>
-            <kbd v-if="asCheckbox(entry).shortcut" class="dx-dropdown__shortcut">{{ asCheckbox(entry).shortcut }}</kbd>
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuItem
-            v-else
-            :disabled="asAction(entry).disabled"
-            :data-danger="asAction(entry).danger ? '' : undefined"
-            class="dx-dropdown__item"
-            @select="(event: Event) => emit('select', asAction(entry), event)"
-          >
-            <span class="dx-dropdown__text">{{ asAction(entry).label }}</span>
-            <kbd v-if="asAction(entry).shortcut" class="dx-dropdown__shortcut">{{ asAction(entry).shortcut }}</kbd>
-          </DropdownMenuItem>
-        </template>
-      </DropdownMenuContent>
-    </DropdownMenuPortal>
-  </DropdownMenuRoot>
+    </DxDropdownMenuTrigger>
+    <DxDropdownMenuContent :side="props.side" :align="props.align" :side-offset="props.sideOffset">
+      <template v-for="(entry, i) in props.items" :key="i">
+        <DxDropdownMenuSeparator v-if="entry.type === 'separator'" />
+        <DxDropdownMenuLabel v-else-if="entry.type === 'label'">{{ asLabel(entry).label }}</DxDropdownMenuLabel>
+        <DxDropdownMenuCheckboxItem
+          v-else-if="entry.type === 'checkbox'"
+          :model-value="asCheckbox(entry).checked"
+          :disabled="asCheckbox(entry).disabled"
+          @update:model-value="(v: boolean | 'indeterminate') => emit('update:checked', asCheckbox(entry), v === true)"
+        >
+          <span class="dx-dropdown__text">{{ asCheckbox(entry).label }}</span>
+          <DxDropdownMenuShortcut v-if="asCheckbox(entry).shortcut">{{ asCheckbox(entry).shortcut }}</DxDropdownMenuShortcut>
+        </DxDropdownMenuCheckboxItem>
+        <DxDropdownMenuItem
+          v-else
+          :disabled="asAction(entry).disabled"
+          :danger="asAction(entry).danger"
+          @select="(event: Event) => emit('select', asAction(entry), event)"
+        >
+          <span class="dx-dropdown__text">{{ asAction(entry).label }}</span>
+          <DxDropdownMenuShortcut v-if="asAction(entry).shortcut">{{ asAction(entry).shortcut }}</DxDropdownMenuShortcut>
+        </DxDropdownMenuItem>
+      </template>
+    </DxDropdownMenuContent>
+  </DxDropdownMenuRoot>
 </template>
 
 <style>
@@ -254,6 +345,7 @@ const asLabel = (e: DxDropdownMenuEntry) => e as DxDropdownMenuLabel;
   min-width: 0;
 }
 .dx-dropdown__shortcut {
+  margin-left: auto;
   color: var(--dx-muted, #665b54);
   font-family: var(--dx-mono, ui-monospace, monospace);
   font-size: 11px;
