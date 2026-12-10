@@ -1,0 +1,555 @@
+<script setup lang="ts">
+import type { DxSidebarGroup } from "~/components/dx/Sidebar.vue";
+import type { DxIconName } from "~/data/ui/icons";
+import {
+  UI_RADIUS_PRESETS,
+  type UiRadiusPreset,
+} from "~/composables/useUiHost";
+import { uiCategories, uiComponents } from "~/data/uiLibrary";
+
+const route = useRoute();
+const router = useRouter();
+const {
+  mainSiteOrigin,
+  theme,
+  radiusPreset,
+  preferredFramework,
+  tocItems,
+  activeTocId,
+  pageContextMeta,
+  calibrationVars,
+  exportCalibratedCss,
+  cmdOpen,
+  mobileRailOpen,
+} = useUiHost();
+
+const cmdQuery = ref("");
+const cmdIndex = ref(0);
+const cmdInputEl = ref<HTMLInputElement>();
+const cssModalOpen = ref(false);
+const copiedPrompt = ref(false);
+
+const homeHref = computed(() => ("/"));
+
+watch(
+  () => route.fullPath,
+  () => {
+    mobileRailOpen.value = false;
+    cmdOpen.value = false;
+  },
+);
+
+const sidebarGroups = computed<DxSidebarGroup[]>(() => [
+  {
+    title: "Getting started",
+    items: [
+      {
+        key: "introduction",
+        label: "Introduction",
+        icon: "book",
+        to: homeHref.value,
+        active:
+          route.path === "/" &&
+          !route.query.pillar,
+      },
+      {
+        key: "cli",
+        label: "Installation & CLI",
+        icon: "terminal",
+        to: "/cli",
+        active: route.path === "/cli",
+      },
+      {
+        key: "tokens",
+        label: "Design tokens",
+        icon: "palette",
+        to: "/tokens",
+        active: route.path === "/tokens",
+      },
+    ],
+  },
+  ...uiCategories.map((category) => {
+    const items = uiComponents.filter((c) => c.category === category);
+    return {
+      title: category,
+      count: items.length,
+      items: items.map((item) => ({
+        key: item.slug,
+        label: item.title,
+        icon: item.icon,
+        to: `/${item.slug}`,
+        active: route.path === `/${item.slug}`,
+      })),
+    };
+  }),
+]);
+
+const commandItems = computed(() => {
+  const staticPages: {
+    label: string;
+    hint: string;
+    tag: string;
+    icon: DxIconName;
+    to: string;
+  }[] = [
+    {
+      label: "Introduction & Overview",
+      hint: "Getting Started",
+      tag: "Docs",
+      icon: "book",
+      to: homeHref.value,
+    },
+    {
+      label: "Installation & Shadcn CLI",
+      hint: "Getting Started",
+      tag: "CLI",
+      icon: "terminal",
+      to: "/cli",
+    },
+    {
+      label: "Design Tokens & CSS Variables",
+      hint: "Getting Started",
+      tag: "Tokens",
+      icon: "palette",
+      to: "/tokens",
+    },
+  ];
+  const compItems = uiComponents.map((c) => ({
+    label: c.title,
+    hint: c.category,
+    tag: `<${c.tag}>`,
+    icon: c.icon,
+    to: `/${c.slug}`,
+  }));
+  const all = [...staticPages, ...compItems];
+  const q = cmdQuery.value.trim().toLowerCase();
+  if (!q) return all;
+  return all.filter(
+    (item) =>
+      item.label.toLowerCase().includes(q) ||
+      item.hint.toLowerCase().includes(q) ||
+      item.tag.toLowerCase().includes(q),
+  );
+});
+
+watch(commandItems, () => {
+  cmdIndex.value = 0;
+});
+
+function openCommandPalette() {
+  cmdOpen.value = true;
+  cmdQuery.value = "";
+  cmdIndex.value = 0;
+  nextTick(() => cmdInputEl.value?.focus());
+}
+
+function runCommandSelection(target?: { to: string }) {
+  const chosen = target ?? commandItems.value[cmdIndex.value];
+  if (!chosen) return;
+  cmdOpen.value = false;
+  router.push(chosen.to);
+}
+
+async function copyPagePrompt() {
+  if (!pageContextMeta.value.aiPrompt) return;
+  try {
+    await navigator.clipboard.writeText(pageContextMeta.value.aiPrompt);
+    copiedPrompt.value = true;
+    setTimeout(() => (copiedPrompt.value = false), 1500);
+  } catch {
+    copiedPrompt.value = false;
+  }
+}
+
+function onGlobalKeydown(e: KeyboardEvent) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (cmdOpen.value) {
+      cmdOpen.value = false;
+    } else {
+      openCommandPalette();
+    }
+  } else if (e.key === "Escape" && cmdOpen.value) {
+    cmdOpen.value = false;
+  }
+}
+
+function onCmdInputKeydown(e: KeyboardEvent) {
+  if (!commandItems.value.length) return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    cmdIndex.value = (cmdIndex.value + 1) % commandItems.value.length;
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    cmdIndex.value =
+      (cmdIndex.value - 1 + commandItems.value.length) %
+      commandItems.value.length;
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    runCommandSelection();
+  }
+}
+
+onMounted(() => document.addEventListener("keydown", onGlobalKeydown));
+onBeforeUnmount(() => document.removeEventListener("keydown", onGlobalKeydown));
+
+const surfaceAttr = computed(() =>
+  theme.value === "dark" ? "dark" : theme.value === "warm" ? "wash" : "paper",
+);
+
+const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
+</script>
+
+<template>
+  <DxAppShell
+    :surface="surfaceAttr"
+    :sidebar-open="mobileRailOpen"
+    main-id="ui-main"
+    skip-label="Skip to documentation"
+    sidebar-label="Component directory"
+    aside-label="On this page and preferences"
+    :style="calibrationVars"
+  >
+    <template #header>
+      <DxTopbar nav-label="Documentation sections">
+        <template #leading>
+          <button
+            type="button"
+            class="dx-docs-burger"
+            :aria-expanded="mobileRailOpen"
+            aria-label="Toggle documentation navigation"
+            @click="mobileRailOpen = !mobileRailOpen"
+          >
+            <UiIcon :name="mobileRailOpen ? 'close' : 'menu'" :size="16" />
+          </button>
+        </template>
+
+        <template #brand>
+          <NuxtLink :to="homeHref" class="dx-docs-brand">
+            <img
+              src="/images/brand/dx.svg"
+              width="42"
+              height="26"
+              alt="DX"
+              class="dx-shell-logo"
+            >
+            <span>LAB</span>
+            <span class="dx-docs-brand-sep" aria-hidden="true">/</span>
+            <span class="dx-docs-brand-sub">UI</span>
+          </NuxtLink>
+        </template>
+
+        <template #nav>
+          <NuxtLink
+            :to="homeHref"
+            :class="{
+              'is-active':
+                route.path === '/' &&
+                !route.query.pillar,
+            }"
+          >
+            Overview
+          </NuxtLink>
+          <NuxtLink
+            :to="{ path: homeHref, query: { pillar: 'Primitives' } }"
+            :class="{ 'is-active': route.query.pillar === 'Primitives' }"
+          >
+            Primitives
+          </NuxtLink>
+          <NuxtLink
+            :to="{ path: homeHref, query: { pillar: 'Charts' } }"
+            :class="{ 'is-active': route.query.pillar === 'Charts' }"
+          >
+            Charts
+          </NuxtLink>
+          <NuxtLink
+            :to="{ path: homeHref, query: { pillar: 'Blocks' } }"
+            :class="{ 'is-active': route.query.pillar === 'Blocks' }"
+          >
+            Agentic &amp; Blocks
+          </NuxtLink>
+          <NuxtLink
+            :to="{ path: homeHref, query: { pillar: 'Templates' } }"
+            :class="{ 'is-active': route.query.pillar === 'Templates' }"
+          >
+            Shells &amp; Templates
+          </NuxtLink>
+          <NuxtLink
+            to="/tokens"
+            :class="{ 'is-active': route.path === '/tokens' }"
+          >
+            Tokens
+          </NuxtLink>
+          <NuxtLink
+            to="/cli"
+            :class="{ 'is-active': route.path === '/cli' }"
+          >
+            CLI
+          </NuxtLink>
+        </template>
+
+        <template #actions>
+          <button
+            type="button"
+            class="dx-docs-search-trigger"
+            @click="openCommandPalette"
+          >
+            <UiIcon name="search" :size="14" />
+            <span style="margin-right: auto">Search docs...</span>
+            <DxKbd :keys="['⌘', 'K']" />
+          </button>
+
+          <a
+            :href="mainSiteOrigin"
+            class="dx-docs-extlink"
+            title="Back to dxlab.cloud"
+          >
+            <span>dxlab.cloud</span>
+            <UiIcon name="arrow-up-right" :size="13" />
+          </a>
+        </template>
+      </DxTopbar>
+    </template>
+
+    <template #sidebar>
+      <DxSidebar :groups="sidebarGroups" label="Component directory" />
+    </template>
+
+    <div
+      v-if="mobileRailOpen"
+      class="dx-mobile-backdrop"
+      aria-hidden="true"
+      @click="mobileRailOpen = false"
+    />
+
+    <slot />
+
+    <template #aside>
+        <div v-if="tocItems.length" class="dx-toc-block">
+          <div class="dx-rail-title">
+            <UiIcon name="menu" :size="13" />
+            <span>On this page</span>
+          </div>
+          <ol class="dx-toc-list">
+            <li
+              v-for="h in tocItems"
+              :key="h.id"
+              :class="[
+                h.depth === 3 ? 'is-depth-3' : '',
+                { 'is-active': activeTocId === h.id },
+              ]"
+            >
+              <a :href="`#${h.id}`" @click="activeTocId = h.id">{{ h.text }}</a>
+            </li>
+          </ol>
+        </div>
+
+        <hr v-if="tocItems.length" class="dx-right-divider" >
+
+        <div class="dx-toc-block">
+          <div class="dx-rail-title">Preferences</div>
+
+          <div class="dx-studio-control">
+            <span class="dx-studio-label">Code target</span>
+            <div class="dx-mini-pills" role="radiogroup" aria-label="Code framework">
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="preferredFramework === 'react'"
+                :class="[
+                  'dx-mini-pill',
+                  { 'is-active': preferredFramework === 'react' },
+                ]"
+                @click="preferredFramework = 'react'"
+              >
+                React
+              </button>
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="preferredFramework === 'vue'"
+                :class="[
+                  'dx-mini-pill',
+                  { 'is-active': preferredFramework === 'vue' },
+                ]"
+                @click="preferredFramework = 'vue'"
+              >
+                Vue 3
+              </button>
+            </div>
+          </div>
+
+          <div class="dx-studio-control">
+            <span class="dx-studio-label">Surface</span>
+            <div class="dx-mini-pills" role="radiogroup" aria-label="Surface theme">
+              <button
+                v-for="m in (['light', 'warm', 'dark'] as const)"
+                :key="m"
+                type="button"
+                role="radio"
+                :aria-checked="theme === m"
+                :class="['dx-mini-pill', { 'is-active': theme === m }]"
+                @click="theme = m"
+              >
+                {{ m === "light" ? "Light" : m === "warm" ? "Warm" : "Dark" }}
+              </button>
+            </div>
+          </div>
+
+          <div class="dx-studio-control">
+            <span class="dx-studio-label">Radius</span>
+            <div class="dx-mini-pills" role="radiogroup" aria-label="Corner radius">
+              <button
+                v-for="rKey in radiusKeys"
+                :key="rKey"
+                type="button"
+                role="radio"
+                :aria-checked="radiusPreset === rKey"
+                :class="[
+                  'dx-mini-pill',
+                  { 'is-active': radiusPreset === rKey },
+                ]"
+                @click="radiusPreset = rKey"
+              >
+                {{ UI_RADIUS_PRESETS[rKey].label }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="dx-right-divider" >
+
+        <div class="dx-meta-links">
+          <button
+            v-if="pageContextMeta.aiPrompt"
+            type="button"
+            class="dx-meta-action"
+            @click="copyPagePrompt"
+          >
+            <UiIcon :name="copiedPrompt ? 'check' : 'spark'" :size="13" />
+            <span>
+              {{ copiedPrompt ? "AI prompt copied" : "Copy AI prompt" }}
+            </span>
+          </button>
+
+          <a
+            v-if="pageContextMeta.slug"
+            :href="
+              preferredFramework === 'vue'
+                ? `/r/vue/${pageContextMeta.slug}.json`
+                : `/r/${pageContextMeta.slug}.json`
+            "
+            target="_blank"
+            class="dx-meta-action"
+          >
+            <UiIcon name="code" :size="13" />
+            <span>Open registry JSON</span>
+            <UiIcon name="arrow-up-right" :size="12" />
+          </a>
+
+          <button
+            type="button"
+            class="dx-meta-action"
+            @click="cssModalOpen = true"
+          >
+            <UiIcon name="layers" :size="13" />
+            <span>Export theme CSS</span>
+          </button>
+
+          <a
+            href="/r/registry.json"
+            target="_blank"
+            class="dx-meta-action"
+          >
+            <UiIcon name="terminal" :size="13" />
+            <span>Full registry.json</span>
+            <UiIcon name="arrow-up-right" :size="12" />
+          </a>
+        </div>
+    </template>
+
+    <template #footer>
+      <span>
+        <strong>DXLAB UI</strong> · Independently built in the Philippines.
+        Open-source under MIT.
+      </span>
+      <div class="dx-docs-footer-links">
+        <NuxtLink to="/cli">CLI Setup</NuxtLink>
+        <NuxtLink to="/tokens">Tokens</NuxtLink>
+        <a href="/r/registry.json" target="_blank">Registry JSON</a>
+        <a :href="mainSiteOrigin">dxlab.cloud</a>
+      </div>
+    </template>
+
+    <!-- Global ⌘K Search Modal -->
+    <Teleport to="body">
+      <div
+        v-if="cmdOpen"
+        class="dx-modal-backdrop"
+        @click.self="cmdOpen = false"
+      >
+        <div
+          class="dx-cmd-dialog"
+          :data-dx-surface="surfaceAttr"
+          :style="calibrationVars"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search DXLAB UI documentation"
+        >
+          <div class="dx-cmd-input-row">
+            <UiIcon name="search" :size="15" />
+            <input
+              ref="cmdInputEl"
+              v-model="cmdQuery"
+              type="text"
+              :placeholder="`Search ${uiComponents.length} components, layouts, charts, or guides...`"
+              class="dx-cmd-input"
+              @keydown="onCmdInputKeydown"
+            >
+            <DxKbd keys="Esc" />
+          </div>
+
+          <ul class="dx-cmd-list" role="listbox">
+            <li
+              v-for="(item, idx) in commandItems.slice(0, 18)"
+              :key="item.to + item.label"
+              role="option"
+              :aria-selected="idx === cmdIndex"
+              :class="['dx-cmd-item', { 'is-active': idx === cmdIndex }]"
+              @mouseenter="cmdIndex = idx"
+              @click="runCommandSelection(item)"
+            >
+              <div class="dx-cmd-item-main">
+                <DxIcon :name="item.icon" :size="15" class="dx-cmd-icon" />
+                <div>
+                  <strong>{{ item.label }}</strong>
+                  <small>{{ item.hint }}</small>
+                </div>
+              </div>
+              <code class="dx-cmd-tag">{{ item.tag }}</code>
+            </li>
+            <li v-if="!commandItems.length" class="dx-cmd-empty">
+              No matching documentation for "{{ cmdQuery }}".
+            </li>
+          </ul>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Export Theme CSS Modal -->
+    <DxModal
+      v-model:open="cssModalOpen"
+      title="Export theme CSS"
+      description="Copy your calibrated DXLAB UI variables into your global stylesheet."
+    >
+      <DxCodeBlock
+        language="css"
+        filename="dxlab-tokens.css"
+        :code="exportCalibratedCss()"
+      />
+      <template #footer="{ close }">
+        <DxButton variant="secondary" size="sm" @click="close">Done</DxButton>
+      </template>
+    </DxModal>
+  </DxAppShell>
+</template>

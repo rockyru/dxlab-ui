@@ -1,0 +1,17 @@
+{
+  "name": "DXLAB UI — Themed shadcn registry for Vue and React",
+  "short_name": "DXLAB UI",
+  "description": "A themed shadcn registry for Vue 3 and React: components, charts, agentic blocks and one signal-orange token theme.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff5722",
+  "icons": [
+    {
+      "src": "/images/brand/dx.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

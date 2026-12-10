@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dxlab-ui",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-11-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    {
+      "pattern": "ui.dxlab.cloud",
+      "custom_domain": true
+    }
+  ]
+}

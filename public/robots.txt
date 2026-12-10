@@ -1,0 +1,9 @@
+# DXLAB UI — https://ui.dxlab.cloud
+# LLM indices:
+#   https://ui.dxlab.cloud/llms.txt
+#   https://ui.dxlab.cloud/llms-full.txt
+
+User-agent: *
+Allow: /
+
+Sitemap: https://ui.dxlab.cloud/sitemap.xml

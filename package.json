@@ -1,0 +1,45 @@
+{
+  "name": "dxlab-ui",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "registry:build": "node scripts/build-registry.mjs",
+    "predev": "node scripts/build-registry.mjs",
+    "dev": "nuxt dev",
+    "prebuild": "node scripts/build-registry.mjs",
+    "build": "nuxt build",
+    "typecheck:registry": "tsc -p registry/react/tsconfig.json",
+    "typecheck": "nuxt typecheck",
+    "lint": "eslint .",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:a11y": "playwright test e2e/a11y.spec.ts",
+    "test:install": "node scripts/check-install.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@internationalized/date": "^3.12.4",
+    "nuxt": "^4.2.0",
+    "reka-ui": "^2.12.0",
+    "vue": "^3.5.0",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@nuxt/eslint": "^1.0.0",
+    "@playwright/test": "^1.55.0",
+    "@types/react": "^19.3.3",
+    "eslint": "^9.0.0",
+    "radix-ui": "^1.8.4",
+    "react": "^19.3.1",
+    "typescript": "~5.9.0",
+    "vue-tsc": "^3.1.0"
+  },
+  "description": "A themed shadcn registry for Vue 3 (Reka UI) and React (Radix), with one signal-orange token theme.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rockyru/dxlab-ui.git"
+  },
+  "homepage": "https://ui.dxlab.cloud"
+}

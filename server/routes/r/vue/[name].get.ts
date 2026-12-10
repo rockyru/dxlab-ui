@@ -1,0 +1,33 @@
+import {
+  DX_TOKENS_ITEM,
+  buildDxTokensRegistryItem,
+  buildShadcnRegistryItem,
+  uiComponents,
+} from "../../../../app/data/uiLibrary";
+
+export default defineEventHandler((event) => {
+  const raw = String(getRouterParam(event, "name") || "");
+  const slug = raw.replace(/\.json$/i, "");
+
+  if (slug === DX_TOKENS_ITEM) {
+    setHeader(event, "Content-Type", "application/json; charset=utf-8");
+    setHeader(event, "Access-Control-Allow-Origin", "*");
+    setHeader(event, "Cache-Control", "public, max-age=3600");
+    return buildDxTokensRegistryItem();
+  }
+
+  const comp = uiComponents.find((c) => c.slug === slug);
+
+  if (!comp) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: `Vue registry component '${slug}' not found`,
+    });
+  }
+
+  setHeader(event, "Content-Type", "application/json; charset=utf-8");
+  setHeader(event, "Access-Control-Allow-Origin", "*");
+  setHeader(event, "Cache-Control", "public, max-age=3600");
+
+  return buildShadcnRegistryItem(comp, "vue", getRequestURL(event).origin);
+});

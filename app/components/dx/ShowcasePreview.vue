@@ -1,0 +1,1184 @@
+<script setup lang="ts">
+import type { DxIconName } from "~/data/ui/icons";
+import DxRadioCards from "~~/registry/vue/radio-card.vue";
+import DxSwitchReka from "~~/registry/vue/switch.vue";
+import DxCheckboxCard from "~~/registry/vue/checkbox.vue";
+import DxSegmentedReka from "~~/registry/vue/segmented.vue";
+import DxTabsReka from "~~/registry/vue/tabs.vue";
+import DxAccordionReka from "~~/registry/vue/accordion.vue";
+import DxSliderReka from "~~/registry/vue/slider.vue";
+import DxSelectReka from "~~/registry/vue/select.vue";
+import DxInputOtpReka from "~~/registry/vue/input-otp.vue";
+import DxTooltipReka from "~~/registry/vue/tooltip.vue";
+import DxDropdownMenuReka from "~~/registry/vue/dropdown-menu.vue";
+import DxThemeToggleReka from "~~/registry/vue/theme-toggle.vue";
+import DxModalReka from "~~/registry/vue/modal.vue";
+import DxDrawerReka from "~~/registry/vue/drawer.vue";
+import DxToastReka from "~~/registry/vue/toast.vue";
+import DxDatePickerReka from "~~/registry/vue/date-picker.vue";
+import DxInputReka from "~~/registry/vue/input.vue";
+import DxTextareaReka from "~~/registry/vue/textarea.vue";
+import DxTokenInputReka from "~~/registry/vue/token-input.vue";
+import DxFileUploadReka from "~~/registry/vue/file-upload.vue";
+import DxIconButtonReka from "~~/registry/vue/icon-button.vue";
+import DxButtonGroupReka from "~~/registry/vue/button-group.vue";
+import DxBreadcrumbReka from "~~/registry/vue/breadcrumb.vue";
+import DxPaginationReka from "~~/registry/vue/pagination.vue";
+import DxTreeViewReka from "~~/registry/vue/tree-view.vue";
+import DxBadgeReka from "~~/registry/vue/badge.vue";
+import DxAvatarReka from "~~/registry/vue/avatar.vue";
+import DxCardReka from "~~/registry/vue/card.vue";
+import DxCalloutReka from "~~/registry/vue/callout.vue";
+import DxKbdReka from "~~/registry/vue/kbd.vue";
+import DxProgressReka from "~~/registry/vue/progress.vue";
+import DxSkeletonReka from "~~/registry/vue/skeleton.vue";
+
+withDefaults(
+  defineProps<{
+    slug: string;
+    mode?: "card" | "stage";
+  }>(),
+  {
+    mode: "card",
+  },
+);
+
+const { theme, cmdOpen } = useUiHost();
+
+// Interactive local demo states across all 66 items
+const btnGroupVal = ref("preview");
+const demoIconPick = ref<DxIconName>("app-shell");
+const shellNav = ref("overview");
+const shellTopTab = ref("docs");
+const layoutWidth = ref<"narrow" | "default" | "wide">("default");
+const layoutAside = ref(true);
+const shellSurface = computed<"paper" | "wash" | "dark">(() =>
+  theme.value === "dark" ? "dark" : theme.value === "warm" ? "wash" : "paper",
+);
+const shellSidebarGroups = computed(() => [
+  {
+    title: "Workspace",
+    count: 3,
+    items: [
+      { key: "overview", label: "Overview", icon: "template-analytics" as DxIconName, active: shellNav.value === "overview" },
+      { key: "deployments", label: "Deployments", icon: "app-shell" as DxIconName, active: shellNav.value === "deployments" },
+      { key: "keys", label: "API Keys", icon: "auth-card" as DxIconName, active: shellNav.value === "keys" },
+    ],
+  },
+  {
+    title: "Settings",
+    count: 2,
+    items: [
+      { key: "domains", label: "Custom domains", icon: "topbar" as DxIconName, active: shellNav.value === "domains" },
+      { key: "billing", label: "Usage & quotas", icon: "template-billing" as DxIconName, active: shellNav.value === "billing" },
+    ],
+  },
+]);
+const demoInput = ref("api.dxlab.cloud/v1/hooks");
+const demoNotes = ref("Always verify SQL migrations on an isolated branch before production.");
+const demoRegion = ref("mnl");
+const demoOtp = ref("482910");
+const demoSlider = ref(72);
+const demoTokens = ref(["dxlab.cloud", "ui.dxlab.cloud"]);
+const demoIsoDay = (offset: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const demoDatePresets = [
+  { label: "Today", value: demoIsoDay(0) },
+  { label: "+7 days", value: demoIsoDay(7) },
+  { label: "+30 days", value: demoIsoDay(30) },
+];
+// Set after mount so the server and client agree on "today" (avoids hydration mismatch).
+const demoDueDate = ref<string | null>(null);
+onMounted(() => {
+  demoDueDate.value = demoDatePresets[1]!.value;
+});
+const demoFiles = ref<File[]>([]);
+const demoFilterOn = ref(false);
+const demoTreeOpen = ref(["app", "app/components"]);
+const demoTreeNodes = [
+  {
+    id: "app",
+    label: "app",
+    children: [
+      { id: "app/layouts/ui.vue", label: "layouts/ui.vue" },
+      {
+        id: "app/components",
+        label: "components",
+        children: [
+          { id: "app/components/dx/", label: "dx/", badge: "36" },
+          { id: "app/components/UiIcon.vue", label: "UiIcon.vue" },
+        ],
+      },
+    ],
+  },
+  { id: "registry", label: "registry", children: [{ id: "registry/vue", label: "vue" }, { id: "registry/react", label: "react" }] },
+  { id: "server/routes/r/", label: "server/routes/r/" },
+];
+const demoSwitch = ref(true);
+const demoCheck1 = ref(true);
+const demoCheck2 = ref(false);
+const demoTier = ref("pro");
+const demoSegment = ref("7d");
+const demoTab = ref("preview");
+const demoPage = ref(2);
+const demoThemeChoice = ref<"light" | "dark" | "system">("system");
+const demoAccordion = ref<string | undefined>("1");
+const demoModal = ref(false);
+const demoDrawer = ref(false);
+const toastVisible = ref(true);
+const activeTreeFile = ref("app/components/dx/");
+const demoPrompt = ref("Add /r/metric-card.json Shadcn endpoint and run tests");
+const secretRevealed = ref(false);
+const notifs = ref([
+  { id: "1", title: "ui.dxlab.cloud deployed to Manila edge", time: "2m ago", unread: true },
+  { id: "2", title: "66 registry JSON schemas validated", time: "14m ago", unread: true },
+  { id: "3", title: "Zero security warnings on Worker bundle", time: "1h ago", unread: false },
+]);
+const authEmail = ref("builder@dxlab.cloud");
+
+
+
+// SVG Chart Computations
+const areaPts = [28, 36, 33, 49, 54, 66, 74, 92];
+const areaLine = areaPts
+  .map(
+    (v, i) =>
+      `${i === 0 ? "M" : "L"}${Math.round((i / (areaPts.length - 1)) * 260)},${Math.round(88 - (v / 96) * 72)}`,
+  )
+  .join(" ");
+const areaFill = `${areaLine} L260,96 L0,96 Z`;
+
+const linePrimary = [36, 48, 55, 68, 74, 86, 94];
+const lineSecondary = [24, 22, 19, 18, 15, 14, 11];
+function buildLine(arr: number[]) {
+  return arr
+    .map(
+      (v, i) =>
+        `${i === 0 ? "M" : "L"}${Math.round((i / (arr.length - 1)) * 260)},${Math.round(88 - (v / 100) * 72)}`,
+    )
+    .join(" ");
+}
+
+const heatCells = [
+  0, 1, 2, 3, 4, 2, 1, 3, 4, 4, 2, 1,
+  1, 2, 4, 3, 2, 0, 2, 3, 4, 3, 2, 4,
+  0, 1, 1, 2, 4, 4, 3, 1, 2, 4, 4, 3,
+];
+
+const radarAxes = [
+  { label: "Code", score: 95 },
+  { label: "Speed", score: 89 },
+  { label: "Cost", score: 84 },
+  { label: "Context", score: 92 },
+  { label: "Safety", score: 96 },
+];
+const radarPoints = radarAxes
+  .map((a, i) => {
+    const angle = (Math.PI * 2 * i) / radarAxes.length - Math.PI / 2;
+    const r = (a.score / 100) * 40;
+    return `${(60 + Math.cos(angle) * r).toFixed(1)},${(60 + Math.sin(angle) * r).toFixed(1)}`;
+  })
+  .join(" ");
+
+const comboBars = [38, 62, 50, 78, 72, 94];
+const comboTrend = [35, 48, 52, 65, 70, 86];
+
+const uptimeDays = Array.from({ length: 28 }, (_, i) =>
+  i === 11 || i === 19 ? "warn" : "ok",
+);
+</script>
+
+<template>
+  <div class="ui-tile-stage-inner">
+    <!-- 1. Button -->
+    <div
+      v-if="slug === 'button'"
+      style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center"
+    >
+      <DxButton variant="primary" size="sm">
+        Deploy
+        <template #trailing><UiIcon name="arrow-right" :size="12" /></template>
+      </DxButton>
+      <DxButton variant="dark" size="sm">Inspect</DxButton>
+      <DxButton variant="secondary" size="sm">Secondary</DxButton>
+      <DxButton v-if="mode === 'stage'" variant="danger" size="sm">Revoke</DxButton>
+    </div>
+
+    <!-- 2. Icon Button (registry component) -->
+    <div v-else-if="slug === 'icon-button'" style="display: flex; gap: 8px; align-items: center">
+      <DxIconButtonReka ariaLabel="Copy source"><UiIcon name="copy" :size="15" /></DxIconButtonReka>
+      <DxIconButtonReka ariaLabel="Filter settings" :active="demoFilterOn" @click="demoFilterOn = !demoFilterOn">
+        <UiIcon name="sliders" :size="15" />
+      </DxIconButtonReka>
+      <DxIconButtonReka ariaLabel="Open terminal"><UiIcon name="terminal" :size="15" /></DxIconButtonReka>
+      <DxIconButtonReka ariaLabel="Run AI prompt" dot dot-label="New suggestion"><UiIcon name="spark" :size="15" /></DxIconButtonReka>
+    </div>
+
+    <!-- 3. Button Group (registry component) -->
+    <DxButtonGroupReka
+      v-else-if="slug === 'button-group'"
+      v-model="btnGroupVal"
+      ariaLabel="Preview mode"
+      :items="[
+        { value: 'preview', label: 'Preview' },
+        { value: 'diff', label: 'Diff' },
+        { value: 'raw', label: 'Raw' },
+      ]"
+    />
+
+    <!-- 4. Segmented -->
+    <div v-else-if="slug === 'segmented'">
+      <DxSegmentedReka
+        v-model="demoSegment"
+        :items="[
+          { value: '24h', label: '24h' },
+          { value: '7d', label: '7d', count: 14 },
+          { value: '30d', label: '30d' },
+        ]"
+      />
+    </div>
+
+    <!-- 5. Switch -->
+    <div v-else-if="slug === 'switch'" style="width: 100%; max-width: 280px">
+      <DxSwitchReka
+        v-model="demoSwitch"
+        label="Browser-only execution"
+        description="Zero server payload retention"
+      />
+    </div>
+
+    <!-- 6. Checkbox -->
+    <div
+      v-else-if="slug === 'checkbox'"
+      style="display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px"
+    >
+      <DxCheckboxCard
+        v-model="demoCheck1"
+        title="Cloudflare Edge Cache"
+        description="Stale-while-revalidate 60s"
+      />
+      <DxCheckboxCard
+        v-if="mode === 'stage'"
+        v-model="demoCheck2"
+        title="Strict Turnstile Gate"
+        description="Verify POST /api/contribute"
+      />
+    </div>
+
+    <!-- 7. Radio Card (real registry component, Reka UI) -->
+    <div v-else-if="slug === 'radio-card'" style="width: 100%; max-width: 285px">
+      <DxRadioCards
+        v-model="demoTier"
+        aria-label="Plan"
+        :options="[
+          { value: 'starter', title: 'Hobby Edge', meta: '$0', description: '100k requests/day' },
+          { value: 'pro', title: 'DXLAB Pro', meta: '$24', description: '10M requests + Swarm AI' },
+          { value: 'team', title: 'Team', meta: '$79', description: 'Seats, SSO, audit log' },
+        ]"
+      />
+    </div>
+
+    <!-- 8. Theme Toggle -->
+    <div v-else-if="slug === 'theme-toggle'">
+      <DxThemeToggleReka v-model="demoThemeChoice" show-labels />
+    </div>
+
+    <!-- 9. Input (registry component) -->
+    <div v-else-if="slug === 'input'" style="width: 100%; max-width: 280px">
+      <DxInputReka
+        v-model="demoInput"
+        label="Endpoint"
+        prefix="https://"
+        description="Public hostname only."
+        mono
+        clearable
+      />
+    </div>
+
+    <!-- 10. Textarea (registry component) -->
+    <div v-else-if="slug === 'textarea'" style="width: 100%; max-width: 290px">
+      <DxTextareaReka v-model="demoNotes" label="Guardrails" :max-length="200" :rows="2" />
+    </div>
+
+    <!-- 11. Select -->
+    <div v-else-if="slug === 'select'" style="width: 100%; max-width: 260px">
+      <DxSelectReka
+        v-model="demoRegion"
+        :options="[
+          { value: 'mnl', label: 'Manila (MNL)', hint: '4ms' },
+          { value: 'sin', label: 'Singapore (SIN)', hint: '24ms' },
+          { value: 'nrt', label: 'Tokyo (NRT)', hint: '42ms' },
+        ]"
+        aria-label="Edge region"
+      />
+    </div>
+
+    <!-- 12. Input OTP -->
+    <div v-else-if="slug === 'input-otp'">
+      <DxInputOtpReka v-model="demoOtp" :length="6" aria-label="Verification code" />
+    </div>
+
+    <!-- 13. Slider -->
+    <div v-else-if="slug === 'slider'" style="width: 100%; max-width: 260px">
+      <DxSliderReka
+        v-model="demoSlider"
+        label="Billable utilization"
+        unit="%"
+        :min="10"
+        :max="100"
+      />
+    </div>
+
+    <!-- 14. Token Input (registry component) -->
+    <div v-else-if="slug === 'token-input'" style="width: 100%; max-width: 290px">
+      <DxTokenInputReka v-model="demoTokens" label="Allowed origins" placeholder="Add host..." />
+    </div>
+
+    <!-- 15. Date Picker (real registry component, Reka UI) -->
+    <div v-else-if="slug === 'date-picker'" style="width: 100%; max-width: 260px">
+      <DxDatePickerReka
+        v-model="demoDueDate"
+        label="Invoice due"
+        :min="demoDatePresets[0]!.value"
+        :presets="demoDatePresets"
+      />
+    </div>
+
+    <!-- 16. File Upload (registry component) -->
+    <div v-else-if="slug === 'file-upload'" style="width: 100%; max-width: 280px">
+      <DxFileUploadReka v-model="demoFiles" accept=".sql,.json,.md" :max-size-mb="10" multiple aria-label="Upload schema files" />
+    </div>
+
+    <!-- 17. Tabs -->
+    <div v-else-if="slug === 'tabs'" style="width: 100%; max-width: 280px">
+      <DxTabsReka
+        v-model="demoTab"
+        :items="[
+          { value: 'preview', label: 'Preview' },
+          { value: 'vue', label: 'Vue', badge: '3.5' },
+          { value: 'react', label: 'React' },
+        ]"
+      />
+    </div>
+
+    <!-- 18. Breadcrumb (registry component) -->
+    <DxBreadcrumbReka
+      v-else-if="slug === 'breadcrumb'"
+      :items="[
+        { label: 'ui.dxlab.cloud', href: '/' },
+        { label: 'Primitives', href: '/' },
+        { label: 'Breadcrumb' },
+      ]"
+    />
+
+    <!-- 19. Pagination (registry component) -->
+    <DxPaginationReka v-else-if="slug === 'pagination'" v-model:page="demoPage" :total-pages="12" />
+
+    <!-- 20. Dropdown Menu -->
+    <div v-else-if="slug === 'dropdown-menu'">
+      <DxDropdownMenuReka
+        label="Export component"
+        :items="[
+          { label: 'Copy Vue SFC', shortcut: '⌘C' },
+          { label: 'Copy React TSX', shortcut: '⇧⌘C' },
+          { label: 'npx shadcn add', shortcut: '⌘I' },
+        ]"
+      />
+    </div>
+
+    <!-- 21. Tooltip -->
+    <div v-else-if="slug === 'tooltip'" style="display: inline-flex">
+      <DxTooltipReka content="0ms cold start · Manila PoP">
+        <DxBadge tone="accent" dot pulse tabindex="0">Cloudflare Worker PoP</DxBadge>
+      </DxTooltipReka>
+    </div>
+
+    <!-- 22. Modal -->
+    <div v-else-if="slug === 'modal'">
+      <DxButton variant="secondary" size="sm" @click="demoModal = true">
+        Open dialog preview
+      </DxButton>
+      <DxModalReka
+        v-model:open="demoModal"
+        title="Publish to ui.dxlab.cloud"
+        description="66 Shadcn registry endpoints passed schema checks."
+      >
+        <p style="margin: 0">Deploy production bundle to Cloudflare Workers now?</p>
+        <template #footer="{ close }">
+          <DxButton variant="ghost" size="sm" @click="close">Cancel</DxButton>
+          <DxButton variant="primary" size="sm" @click="close">Confirm deploy</DxButton>
+        </template>
+      </DxModalReka>
+    </div>
+
+    <!-- 23. Drawer -->
+    <div v-else-if="slug === 'drawer'">
+      <DxButton variant="secondary" size="sm" @click="demoDrawer = true">
+        Inspect trace drawer
+      </DxButton>
+      <DxDrawerReka v-model:open="demoDrawer" title="Request Trace #9841" side="right">
+        <DxCodeBlock
+          language="json"
+          filename="headers.json"
+          :code='`{\n  "cf-ray": "9841mnl-SIN",\n  "status": 200,\n  "edge_ms": 4.2\n}`'
+        />
+      </DxDrawerReka>
+    </div>
+
+    <!-- 24. Icon Primitive -->
+    <div
+      v-else-if="slug === 'icon'"
+      style="display: flex; flex-direction: column; align-items: center; gap: 10px"
+    >
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+        <button
+          v-for="name in (['app-shell', 'button', 'metric-card', 'agent-trace', 'terminal', 'palette'] as DxIconName[])"
+          :key="name"
+          type="button"
+          :title="name"
+          :class="['dx-icon-tile', { 'is-copied': demoIconPick === name }]"
+          style="padding: 9px"
+          @click="demoIconPick = name"
+        >
+          <DxIcon :name="name" :size="18" />
+        </button>
+      </div>
+      <DxBadge mono>&lt;DxIcon name="{{ demoIconPick }}" /&gt;</DxBadge>
+    </div>
+
+    <!-- 25. Icon Set -->
+    <div v-else-if="slug === 'icon-set'" style="width: 100%">
+      <DxIconGallery :compact="mode === 'card'" />
+    </div>
+
+    <!-- 26. Badge -->
+    <div
+      v-else-if="slug === 'badge'"
+      style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center"
+    >
+      <DxBadgeReka tone="success" dot pulse>Healthy</DxBadgeReka>
+      <DxBadgeReka tone="accent">Signal</DxBadgeReka>
+      <DxBadgeReka tone="ink" mono>v1.0.0</DxBadgeReka>
+      <DxBadgeReka tone="warning">Degraded</DxBadgeReka>
+    </div>
+
+    <!-- 25. Avatar -->
+    <div
+      v-else-if="slug === 'avatar'"
+      style="display: flex; align-items: center; gap: 10px"
+    >
+      <div class="dx-avatar-group">
+        <DxAvatarReka name="Ruther Bergonia" />
+        <DxAvatarReka name="Coordinator Agent" initials="AI" tone="ink" />
+        <DxAvatarReka name="Verifier Agent" initials="QA" />
+        <DxAvatarReka name="4 more collaborators" initials="+4" tone="neutral" />
+      </div>
+    </div>
+
+    <!-- 26. Card -->
+    <div v-else-if="slug === 'card'" style="width: 100%; max-width: 280px">
+      <DxCardReka
+        kicker="Edge runtime"
+        title="Zero cold start"
+        footer="Cloudflare Workers · Manila"
+      >
+        <p style="margin: 0; font-size: 12.5px">
+          Isolated V8 execution with zero server retention.
+        </p>
+      </DxCardReka>
+    </div>
+
+    <!-- 27. Callout -->
+    <div v-else-if="slug === 'callout'" style="width: 100%; max-width: 340px">
+      <DxCalloutReka
+        variant="tip"
+        title="Server boundary check"
+        description="Store private API keys in Worker runtime secrets."
+      />
+    </div>
+
+    <!-- 28. Toast -->
+    <div v-else-if="slug === 'toast'" style="width: 100%; max-width: 285px">
+      <DxButton size="sm" @click="toastVisible = true">Trigger toast</DxButton>
+      <DxToastReka
+        v-model:open="toastVisible"
+        title="Registry URL copied"
+        action-label="Ack"
+        @action="toastVisible = false"
+      />
+    </div>
+
+    <!-- 29. Accordion -->
+    <div v-else-if="slug === 'accordion'" style="width: 100%; max-width: 340px">
+      <DxAccordionReka
+        v-model="demoAccordion"
+        :items="[
+          { title: 'Works with npx shadcn?', body: 'Yes — serves /r/[name].json directly.' },
+          { title: 'Zero runtime npm lock-in?', body: 'You own the copied source files in your repo.' },
+          { title: 'Vue and React parity?', body: 'Every item ships both variants from one registry.' },
+        ]"
+      />
+    </div>
+
+    <!-- 30. Tree View (registry component) -->
+    <div v-else-if="slug === 'tree-view'" style="width: 100%; max-width: 270px">
+      <DxTreeViewReka
+        v-model="activeTreeFile"
+        v-model:expanded="demoTreeOpen"
+        :nodes="demoTreeNodes"
+        aria-label="Repository files"
+      />
+    </div>
+
+    <!-- 31. Kbd -->
+    <div
+      v-else-if="slug === 'kbd'"
+      style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"
+    >
+      <DxKbdReka :keys="['⌘', 'K']" />
+      <DxKbdReka :keys="['⇧', '⌘', 'P']" />
+      <DxKbdReka keys="Esc" />
+    </div>
+
+    <!-- 32. Progress -->
+    <div v-else-if="slug === 'progress'" style="width: 100%; max-width: 265px">
+      <DxProgressReka label="Context window budget" :model-value="72" tone="accent" />
+    </div>
+
+    <!-- 33. Skeleton -->
+    <div
+      v-else-if="slug === 'skeleton'"
+      style="width: 100%; max-width: 265px"
+      aria-busy="true"
+    >
+      <DxSkeletonReka :lines="3" />
+    </div>
+
+    <!-- ================= CHARTS (12) ================= -->
+    <!-- 34. Metric Card -->
+    <div v-else-if="slug === 'metric-card'" style="width: 100%; max-width: 275px">
+      <DxMetricCard label="Edge Requests" value="142.8k" delta="+18.4%" trend="up" caption="p99 14ms" />
+    </div>
+
+    <!-- 35. Area Chart -->
+    <div v-else-if="slug === 'area-chart'" style="width: 100%; max-width: 285px">
+      <div class="dx-chart-card" style="padding: 13px">
+        <div class="dx-chart-head">
+          <span class="dx-chart-title" style="font-size: 13px">Monthly Revenue</span>
+          <strong style="font-family: var(--dx-mono); font-size: 13.5px">$18,420</strong>
+        </div>
+        <svg viewBox="0 0 260 96" style="width: 100%; height: 84px">
+          <defs>
+            <linearGradient id="dxPrevArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--dx-accent)" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="var(--dx-accent)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path :d="areaFill" fill="url(#dxPrevArea)" />
+          <path :d="areaLine" fill="none" stroke="var(--dx-accent)" stroke-width="2" stroke-linecap="square" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- 36. Bar / Column Chart -->
+    <div v-else-if="slug === 'chart-card'" style="width: 100%; max-width: 285px">
+      <DxChartCard
+        title="Weekly CLI Adds"
+        subtitle="Hover bars"
+        :series="[
+          { label: 'M', value: 38 },
+          { label: 'T', value: 62 },
+          { label: 'W', value: 54 },
+          { label: 'T', value: 84 },
+          { label: 'F', value: 96 },
+        ]"
+      />
+    </div>
+
+    <!-- 37. Line Chart -->
+    <div v-else-if="slug === 'line-chart'" style="width: 100%; max-width: 285px">
+      <div class="dx-chart-card" style="padding: 13px">
+        <div class="dx-chart-head">
+          <span class="dx-chart-title" style="font-size: 13px">Edge Hits vs Origin</span>
+          <DxBadge tone="accent" mono>94% hit</DxBadge>
+        </div>
+        <svg viewBox="0 0 260 94" style="width: 100%; height: 84px">
+          <path :d="buildLine(lineSecondary)" fill="none" stroke="var(--dx-muted)" stroke-width="1.6" stroke-dasharray="4 4" />
+          <path :d="buildLine(linePrimary)" fill="none" stroke="var(--dx-accent)" stroke-width="2" stroke-linecap="square" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- 38. Bar List -->
+    <div v-else-if="slug === 'bar-list'" class="dx-barlist" style="max-width: 280px">
+      <div
+        v-for="row in [
+          { label: '/r/button.json', pct: 100, val: '4.8k' },
+          { label: '/r/metric-card.json', pct: 76, val: '3.6k' },
+          { label: '/r/agent-composer.json', pct: 58, val: '2.7k' },
+        ]"
+        :key="row.label"
+        class="dx-barlist-row"
+      >
+        <span class="dx-barlist-fill" :style="{ width: `${row.pct}%` }" />
+        <span style="font-family: var(--dx-mono); font-size: 11.5px">{{ row.label }}</span>
+        <strong style="font-family: var(--dx-mono); font-size: 11.5px">{{ row.val }}</strong>
+      </div>
+    </div>
+
+    <!-- 39. Activity Rings -->
+    <div
+      v-else-if="slug === 'activity-rings'"
+      style="display: flex; align-items: center; gap: 16px"
+    >
+      <svg width="88" height="88" viewBox="0 0 96 96">
+        <circle cx="48" cy="48" r="38" fill="none" stroke="var(--dx-line)" stroke-width="6" />
+        <circle cx="48" cy="48" r="38" fill="none" stroke="var(--dx-accent)" stroke-width="6" stroke-dasharray="238.7" stroke-dashoffset="42" transform="rotate(-90 48 48)" />
+        <circle cx="48" cy="48" r="27" fill="none" stroke="var(--dx-line)" stroke-width="6" />
+        <circle cx="48" cy="48" r="27" fill="none" stroke="var(--dx-ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="54" transform="rotate(-90 48 48)" />
+      </svg>
+      <div style="font-size: 12px; display: flex; flex-direction: column; gap: 4px">
+        <div><strong style="color: var(--dx-accent-ink)">82%</strong> Worker CPU</div>
+        <div><strong>68%</strong> Token Quota</div>
+      </div>
+    </div>
+
+    <!-- 40. Heatmap Chart -->
+    <div v-else-if="slug === 'heatmap-chart'" style="width: 100%; max-width: 260px">
+      <div class="dx-heatmap">
+        <span
+          v-for="(lvl, idx) in heatCells"
+          :key="idx"
+          :class="['dx-heat-cell', lvl > 0 ? `dx-heat-${lvl}` : '']"
+        />
+      </div>
+    </div>
+
+    <!-- 41. Funnel Chart -->
+    <div
+      v-else-if="slug === 'funnel-chart'"
+      style="width: 100%; max-width: 270px; display: flex; flex-direction: column; gap: 7px"
+    >
+      <div
+        v-for="st in [
+          { label: 'Docs Visits', pct: 100 },
+          { label: 'Playground Edits', pct: 64 },
+          { label: 'npx shadcn Installs', pct: 38 },
+        ]"
+        :key="st.label"
+      >
+        <div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px">
+          <span>{{ st.label }}</span>
+          <code style="color: var(--dx-accent-ink)">{{ st.pct }}%</code>
+        </div>
+        <div class="dx-progress-track">
+          <div class="dx-progress-fill" :style="{ width: `${st.pct}%` }" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 42. Radar Chart -->
+    <div
+      v-else-if="slug === 'radar-chart'"
+      style="display: flex; align-items: center; gap: 14px"
+    >
+      <svg width="108" height="108" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="42" fill="none" stroke="var(--dx-line)" />
+        <circle cx="60" cy="60" r="24" fill="none" stroke="var(--dx-line)" stroke-dasharray="2 2" />
+        <polygon :points="radarPoints" fill="var(--dx-accent-soft)" stroke="var(--dx-accent)" stroke-width="2" />
+      </svg>
+      <div style="font-size: 11.5px; display: flex; flex-direction: column; gap: 3px">
+        <span v-for="a in radarAxes.slice(0, 3)" :key="a.label">
+          <strong>{{ a.score }}</strong> {{ a.label }}
+        </span>
+      </div>
+    </div>
+
+    <!-- 43. Combo Chart -->
+    <div v-else-if="slug === 'combo-chart'" style="width: 100%; max-width: 275px">
+      <svg viewBox="0 0 240 94" style="width: 100%; height: 92px">
+        <rect
+          v-for="(b, i) in comboBars"
+          :key="i"
+          :x="i * 39 + 6"
+          :y="88 - (b / 100) * 74"
+          width="24"
+          :height="(b / 100) * 74"
+          rx="4"
+          fill="var(--dx-accent-soft)"
+        />
+        <polyline
+          :points="comboTrend.map((v, i) => `${i * 39 + 18},${88 - (v / 100) * 74}`).join(' ')"
+          fill="none"
+          stroke="var(--dx-ink)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+
+    <!-- 44. Stage Bars -->
+    <div
+      v-else-if="slug === 'stage-bars'"
+      style="width: 100%; max-width: 275px; display: flex; flex-direction: column; gap: 8px"
+    >
+      <div class="dx-stage-bar">
+        <span style="width: 28%; background: var(--dx-ink)" />
+        <span style="width: 46%; background: var(--dx-accent)" />
+        <span style="width: 26%; background: var(--dx-accent-secondary)" />
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--dx-muted)">
+        <span>System 28%</span>
+        <span>Repo 46%</span>
+        <span>Free 26%</span>
+      </div>
+    </div>
+
+    <!-- 45. Uptime Strip -->
+    <div
+      v-else-if="slug === 'uptime-strip'"
+      style="width: 100%; max-width: 275px; display: flex; flex-direction: column; gap: 7px"
+    >
+      <div style="display: flex; justify-content: space-between; font-size: 12px">
+        <strong>ui.dxlab.cloud</strong>
+        <code style="color: var(--dx-success)">99.98% SLA</code>
+      </div>
+      <div class="dx-uptime-strip">
+        <span
+          v-for="(st, i) in uptimeDays"
+          :key="i"
+          :class="['dx-uptime-tick', { 'is-warn': st === 'warn' }]"
+        />
+      </div>
+    </div>
+
+    <!-- ================= AGENTIC BLOCKS (10) ================= -->
+    <!-- 46. Agent Composer -->
+    <div v-else-if="slug === 'agent-composer'" style="width: 100%; max-width: 295px">
+      <DxAgentComposer v-model="demoPrompt" model-name="Claude 4.6" :context-chips="['AGENTS.md']" />
+    </div>
+
+    <!-- 47. Agent Thinking -->
+    <div v-else-if="slug === 'agent-thinking'" class="dx-thinking-pill">
+      <span class="dx-wave-dots" aria-hidden="true"><i /><i /><i /></span>
+      <span>Synthesizing Shadcn registry...</span>
+      <code style="font-size: 11px; color: var(--dx-muted)">412 tok</code>
+    </div>
+
+    <!-- 48. Agent Trace -->
+    <div v-else-if="slug === 'agent-trace'" style="width: 100%; max-width: 290px">
+      <DxAgentTrace
+        title="Agent run"
+        elapsed="1.1s"
+        :steps="[
+          { label: 'Read dxlab-ui.css tokens', detail: '15 vars', status: 'done' },
+          { label: 'Emit /r/button.json', detail: 'active', status: 'running' },
+        ]"
+      />
+    </div>
+
+    <!-- 49. Multi-Agent Panel -->
+    <div
+      v-else-if="slug === 'multi-agent-panel'"
+      style="width: 100%; max-width: 290px; display: flex; flex-direction: column; gap: 7px"
+    >
+      <div
+        v-for="ag in [
+          { role: 'UI Architect', task: 'App Shell & Rail', state: 'done' },
+          { role: 'Registry Builder', task: '66 JSON endpoints', state: 'working' },
+        ]"
+        :key="ag.role"
+        style="display: flex; align-items: center; justify-content: space-between; padding: 8px 11px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-sm); background: var(--dx-paper)"
+      >
+        <div>
+          <strong style="font-size: 12px; display: block">{{ ag.role }}</strong>
+          <small style="font-size: 11px; color: var(--dx-muted)">{{ ag.task }}</small>
+        </div>
+        <DxBadge :tone="ag.state === 'working' ? 'accent' : 'success'" dot :pulse="ag.state === 'working'">
+          {{ ag.state }}
+        </DxBadge>
+      </div>
+    </div>
+
+    <!-- 50. Code Block -->
+    <div v-else-if="slug === 'code-block'" style="width: 100%; max-width: 295px">
+      <DxCodeBlock
+        language="bash"
+        filename="shadcn"
+        code="npx shadcn@latest add https://ui.dxlab.cloud/r/button.json"
+      />
+    </div>
+
+    <!-- 51. Data Table -->
+    <div v-else-if="slug === 'data-table'" style="width: 100%; max-width: 560px">
+      <DxDataTable
+        :columns="[
+          { key: 'route', label: 'Endpoint', sortable: true },
+          { key: 'region', label: 'Region' },
+          { key: 'req', label: 'Requests', align: 'right', sortable: true },
+          { key: 'ms', label: 'p95', align: 'right', sortable: true },
+        ]"
+        :rows="[
+          { route: '/r/button.json', region: 'SIN', req: '48,210', ms: '3ms' },
+          { route: '/r/registry.json', region: 'FRA', req: '31,904', ms: '5ms' },
+          { route: '/r/vue/card.json', region: 'IAD', req: '12,377', ms: '4ms' },
+          { route: '/tokens', region: 'SIN', req: '9,842', ms: '11ms' },
+        ]"
+      />
+    </div>
+
+    <!-- 52. Command Palette -->
+    <div v-else-if="slug === 'command-palette'">
+      <DxButton variant="secondary" size="sm" @click="cmdOpen = true">
+        <template #leading><UiIcon name="search" :size="13" /></template>
+        Launch ⌘K Palette
+      </DxButton>
+    </div>
+
+    <!-- 53. Notification Center -->
+    <div
+      v-else-if="slug === 'notification-center'"
+      style="width: 100%; max-width: 290px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 11px 13px"
+    >
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px">
+        <strong>Notifications</strong>
+        <button
+          type="button"
+          style="color: var(--dx-accent-ink); font-size: 11.5px; font-weight: 600"
+          @click="notifs = notifs.map((n) => ({ ...n, unread: false }))"
+        >
+          Mark read
+        </button>
+      </div>
+      <div
+        v-for="n in notifs.slice(0, 2)"
+        :key="n.id"
+        style="font-size: 11.8px; padding-block: 4px; display: flex; justify-content: space-between; gap: 8px"
+      >
+        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
+          <b v-if="n.unread" style="color: var(--dx-accent)">● </b>{{ n.title }}
+        </span>
+        <small style="color: var(--dx-muted); flex-shrink: 0">{{ n.time }}</small>
+      </div>
+    </div>
+
+    <!-- 54. Auth Card -->
+    <div
+      v-else-if="slug === 'auth-card'"
+      style="width: 100%; max-width: 280px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 13px; display: flex; flex-direction: column; gap: 8px"
+    >
+      <strong style="font-size: 13.5px">Sign in to DXLAB</strong>
+      <DxInput v-model="authEmail" placeholder="you@dxlab.cloud" />
+      <DxButton variant="primary" size="sm" block>Send magic link</DxButton>
+    </div>
+
+    <!-- 55. Settings Panel -->
+    <div
+      v-else-if="slug === 'settings-panel'"
+      style="width: 100%; max-width: 285px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 12px; display: flex; flex-direction: column; gap: 8px"
+    >
+      <span style="font-size: 11px; font-weight: 660; color: var(--dx-accent-ink); text-transform: uppercase">
+        Edge Secret
+      </span>
+      <div style="display: flex; justify-content: space-between; font-family: var(--dx-mono); font-size: 11.5px">
+        <span>{{ secretRevealed ? "dx_live_98a4c210f19c" : "dx_live_••••••••f19c" }}</span>
+        <button
+          type="button"
+          style="color: var(--dx-accent-ink); font-family: inherit; font-weight: 650"
+          @click="secretRevealed = !secretRevealed"
+        >
+          {{ secretRevealed ? "Hide" : "Reveal" }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= LAYOUTS & APP SHELLS (5) ================= -->
+    <!-- 56. App Shell -->
+    <div v-else-if="slug === 'app-shell'" style="width: 100%">
+      <DxAppShell contained :surface="shellSurface">
+        <template #header>
+          <DxTopbar :sticky="false" nav-label="Shell preview navigation">
+            <template #brand>
+              <span class="dx-docs-brand" style="font-size: 14px">
+                <strong>DXLAB</strong>
+                <span class="dx-docs-brand-sep">/</span>
+                <span class="dx-docs-brand-sub" style="font-size: 12px">Cloud</span>
+              </span>
+            </template>
+            <template #nav>
+              <button
+                v-for="tab in [
+                  { k: 'docs', label: 'Overview' },
+                  { k: 'workers', label: 'Workers' },
+                  { k: 'logs', label: 'Logs' },
+                ]"
+                :key="tab.k"
+                type="button"
+                style="background: transparent; border: 0; font: inherit; cursor: pointer; padding-block: 2px"
+                :style="{
+                  color: shellTopTab === tab.k ? 'var(--dx-accent-ink)' : 'var(--dx-muted)',
+                  fontWeight: shellTopTab === tab.k ? 600 : 400,
+                }"
+                @click="shellTopTab = tab.k"
+              >
+                {{ tab.label }}
+              </button>
+            </template>
+            <template #actions>
+              <DxBadge tone="accent" dot>Live</DxBadge>
+            </template>
+          </DxTopbar>
+        </template>
+
+        <template #sidebar>
+          <DxSidebar
+            :groups="shellSidebarGroups.slice(0, 1)"
+            label="Shell preview sidebar"
+            @select="shellNav = $event"
+          />
+        </template>
+
+        <DxPageHeader
+          :title="shellNav === 'deployments' ? 'Edge Deployments' : shellNav === 'keys' ? 'Workspace API Keys' : 'Worker Overview'"
+          :description="
+            shellNav === 'deployments'
+              ? 'Zero-downtime rollouts across 310+ edge locations.'
+              : shellNav === 'keys'
+                ? 'Scoped runtime tokens with automatic 90-day rotation.'
+                : 'Real-time request telemetry and registry health.'
+          "
+          :crumbs="[{ label: 'Console' }, { label: shellNav }]"
+        />
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <DxMetricCard label="Requests / 24h" value="1.42M" delta="+18%" trend="up" caption="" />
+          <DxMetricCard label="Edge p99" value="4.2ms" delta="-12%" trend="up" caption="" />
+        </div>
+
+        <template v-if="mode === 'stage'" #aside>
+          <div class="dx-rail-title">Status</div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--dx-muted)">
+            <span>Active view: <strong style="color: var(--dx-ink)">{{ shellNav }}</strong></span>
+            <span>Tab: <strong style="color: var(--dx-ink)">{{ shellTopTab }}</strong></span>
+          </div>
+        </template>
+
+        <template #footer>
+          <span><strong>DXLAB Shell</strong> · 3-column grid</span>
+          <span>MIT</span>
+        </template>
+      </DxAppShell>
+    </div>
+
+    <!-- 57. Topbar -->
+    <div
+      v-else-if="slug === 'topbar'"
+      style="width: 100%; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); overflow: hidden; background: var(--dx-paper)"
+    >
+      <DxTopbar :sticky="false" nav-label="Topbar preview navigation">
+        <template #brand>
+          <span class="dx-docs-brand" style="font-size: 15px">
+            <strong>DXLAB</strong>
+            <span class="dx-docs-brand-sep">/</span>
+            <span class="dx-docs-brand-sub" style="font-size: 13px">UI</span>
+          </span>
+        </template>
+        <template #nav>
+          <button
+            v-for="tab in [
+              { k: 'docs', label: 'Overview' },
+              { k: 'primitives', label: 'Components' },
+              { k: 'tokens', label: 'Tokens' },
+            ]"
+            :key="tab.k"
+            type="button"
+            style="background: transparent; border: 0; font: inherit; cursor: pointer; padding-block: 4px"
+            :style="{
+              color: shellTopTab === tab.k ? 'var(--dx-accent-ink)' : 'var(--dx-muted)',
+              fontWeight: shellTopTab === tab.k ? 600 : 400,
+            }"
+            @click="shellTopTab = tab.k"
+          >
+            {{ tab.label }}
+          </button>
+        </template>
+        <template #actions>
+          <DxKbd v-if="mode === 'stage'" :keys="['⌘', 'K']" />
+          <DxButton variant="primary" size="sm">Deploy</DxButton>
+        </template>
+      </DxTopbar>
+    </div>
+
+    <!-- 58. Sidebar -->
+    <div
+      v-else-if="slug === 'sidebar'"
+      style="width: 100%; max-width: 440px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 14px; text-align: left"
+    >
+      <DxSidebar :groups="shellSidebarGroups" label="Demo workspace rail" @select="shellNav = $event" />
+      <div style="border-left: 1px solid var(--dx-line); padding-left: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+        <div>
+          <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dx-accent-ink); font-weight: 640">
+            Selected route
+          </span>
+          <strong style="display: block; font-size: 14px; margin-top: 2px">{{ shellNav }}</strong>
+        </div>
+        <DxBadge tone="neutral" mono>/console/{{ shellNav }}</DxBadge>
+      </div>
+    </div>
+
+    <!-- 59. Page Header -->
+    <div
+      v-else-if="slug === 'page-header'"
+      style="width: 100%; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 16px"
+    >
+      <DxPageHeader
+        eyebrow="Workspace · Production"
+        title="Edge Routing & KV"
+        description="Bind subdomains and inspect worker cache rules with zero-downtime deploys."
+        :crumbs="[{ label: 'Docs' }, { label: 'Shells' }, { label: 'Page Header' }]"
+        :rule="mode === 'stage'"
+      >
+        <template #actions>
+          <DxButton variant="secondary" size="sm">Export</DxButton>
+          <DxButton variant="primary" size="sm">Publish</DxButton>
+        </template>
+      </DxPageHeader>
+    </div>
+
+    <!-- 60. Page Layout -->
+    <div
+      v-else-if="slug === 'page-layout'"
+      style="width: 100%; border: 1px solid var(--dx-line); border-radius: var(--dx-radius-md); background: var(--dx-paper); padding: 14px"
+    >
+      <DxPageLayout :width="layoutWidth" :sticky-aside="false">
+        <template #header>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--dx-line); padding-bottom: 10px">
+            <strong style="font-size: 14px">Workspace Quota</strong>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <DxTabs
+                v-if="mode === 'stage'"
+                v-model="layoutWidth"
+                inline
+                size="sm"
+                aria-label="Page layout width"
+                :items="[
+                  { value: 'narrow', label: 'Narrow' },
+                  { value: 'default', label: 'Default' },
+                  { value: 'wide', label: 'Wide' },
+                ]"
+              />
+              <DxSwitch v-model="layoutAside" size="sm" label="Aside" />
+            </div>
+          </div>
+        </template>
+
+        <DxCard title="Monthly Build Minutes" description="Distributed across Workers & static assets.">
+          <DxProgress label="740 / 1,000 mins" :value="74" />
+        </DxCard>
+
+        <template v-if="layoutAside" #aside>
+          <DxCallout tone="tip" title="Aside rail" description="Sticks on scroll in full-page views." />
+        </template>
+
+        <template #footer>
+          <small style="color: var(--dx-muted)">Width: <code>{{ layoutWidth }}</code> · Aside: <code>{{ layoutAside ? 'visible' : 'hidden' }}</code></small>
+        </template>
+      </DxPageLayout>
+    </div>
+
+    <!-- ================= FULL-PAGE TEMPLATES (4) ================= -->
+    <!-- 61. AI Workspace Template -->
+    <DxAppShell
+      v-else-if="slug === 'template-ai-workspace'"
+      contained
+      :surface="shellSurface"
+    >
+      <template v-if="mode === 'stage'" #header>
+        <DxTopbar :sticky="false" nav-label="AI Workspace navigation">
+          <template #brand>
+            <strong style="font-size: 13px">dxlab-cloud · IDE</strong>
+          </template>
+          <template #actions>
+            <DxBadge tone="accent" dot pulse>Swarm active</DxBadge>
+          </template>
+        </DxTopbar>
+      </template>
+      <template v-if="mode === 'stage'" #sidebar>
+        <div class="dx-tree">
+          <div class="dx-tree-row is-active">app/layouts/ui.vue</div>
+          <div class="dx-tree-row">server/routes/r/</div>
+          <div class="dx-tree-row">wrangler.jsonc</div>
+        </div>
+      </template>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <DxAgentTrace
+          title="Swarm Coordinator"
+          elapsed="1.4s"
+          :steps="[
+            { label: 'Mount ui.dxlab.cloud shell', status: 'done' },
+            { label: 'Serve 66 Shadcn JSON files', status: 'running' },
+          ]"
+        />
+        <DxAgentComposer v-if="mode === 'stage'" v-model="demoPrompt" />
+      </div>
+    </DxAppShell>
+
+    <!-- 62. Analytics Dashboard Template -->
+    <DxAppShell
+      v-else-if="slug === 'template-analytics'"
+      contained
+      :surface="shellSurface"
+    >
+      <template v-if="mode === 'stage'" #header>
+        <DxTopbar :sticky="false" nav-label="Telemetry navigation">
+          <template #brand>
+            <strong style="font-size: 13px">Edge Telemetry</strong>
+          </template>
+          <template #actions>
+            <DxBadge tone="success" dot>Healthy</DxBadge>
+          </template>
+        </DxTopbar>
+      </template>
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <DxMetricCard label="Registry Pulls" value="38.9k" delta="+41%" trend="up" caption="" />
+          <DxMetricCard label="Edge p99" value="11ms" delta="-24%" trend="up" caption="" />
+        </div>
+        <DxChartCard
+          v-if="mode === 'stage'"
+          title="Daily CLI Installs"
+          unit="installs"
+        />
+      </div>
+    </DxAppShell>
+
+    <!-- 63. Billing Portal Template -->
+    <div
+      v-else-if="slug === 'template-billing'"
+      style="width: 100%; max-width: 440px"
+    >
+      <DxCard
+        kicker="Active Subscription"
+        title="DXLAB Pro · $24/mo"
+        footer="Renews Jan 1, 2027"
+      >
+        <DxProgress label="Monthly Swarm Tokens (3.4M / 5M)" :value="68" />
+      </DxCard>
+    </div>
+
+    <!-- 64. Organization Settings Template -->
+    <div
+      v-else-if="slug === 'template-settings'"
+      style="width: 100%; max-width: 440px"
+    >
+      <DxCard kicker="Organization" title="Registry & Hostname Security">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <DxInput v-model="demoInput" label="Registry Host" prefix="https://" mono />
+          <DxSwitch v-model="demoSwitch" label="Require signed registry manifests" />
+        </div>
+      </DxCard>
+    </div>
+  </div>
+</template>

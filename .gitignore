@@ -1,0 +1,14 @@
+node_modules
+.nuxt
+.output
+.env
+.DS_Store
+dist
+.cloudflare/
+
+# playwright
+/test-results/
+/playwright-report/
+
+# local screenshot verification
+/verification/
