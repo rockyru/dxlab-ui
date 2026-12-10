@@ -515,7 +515,7 @@ export function DxDateRangePicker({
                       type="button"
                       disabled={!start || !end}
                       onClick={apply}
-                      className={`${btnClass} border-[var(--dx-accent,#ff5722)] bg-[var(--dx-accent,#ff5722)] text-[var(--dx-on-accent,#211c19)] enabled:hover:border-[var(--dx-accent-ink,#bd380f)] enabled:hover:bg-[var(--dx-accent-ink,#bd380f)]`}
+                      className={`${btnClass} border-[var(--dx-accent,#ff5722)] bg-[var(--dx-accent,#ff5722)] text-[var(--dx-on-accent,#211c19)] enabled:hover:border-[color-mix(in_oklab,var(--dx-accent,#ff5722),white_14%)] enabled:hover:bg-[color-mix(in_oklab,var(--dx-accent,#ff5722),white_14%)]`}
                     >
                       Apply
                     </button>

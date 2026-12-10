@@ -604,9 +604,10 @@ const summary = computed(() => {
   background: var(--dx-accent, #ff5722);
   color: var(--dx-on-accent, #211c19);
 }
+/* Lighten on hover: the label is dark (--dx-on-accent), so a darker fill would lose contrast. */
 .dx-date-range__btn--primary:hover:not(:disabled) {
-  border-color: var(--dx-accent-ink, #bd380f);
-  background: var(--dx-accent-ink, #bd380f);
+  border-color: color-mix(in oklab, var(--dx-accent, #ff5722), white 14%);
+  background: color-mix(in oklab, var(--dx-accent, #ff5722), white 14%);
 }
 .dx-date-range__btn:disabled {
   cursor: not-allowed;
