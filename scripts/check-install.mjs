@@ -15,7 +15,7 @@ const baseURL = (process.env.DX_UI_URL || "http://localhost:3000").replace(/\/$/
 
 // One primitive, one chart, and blocks that pull in other items, so transitive
 // registryDependencies and cross-file imports are exercised.
-const ITEMS = ["button", "metric-card", "template-analytics", "auth-card", "code-block"];
+const ITEMS = ["button", "metric-card", "template-analytics", "auth-card", "code-block", "carousel", "calendar", "toggle-group"];
 
 const TOKENS = ["--dx-accent", "--dx-ink", "--dx-paper"];
 

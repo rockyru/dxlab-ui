@@ -51,6 +51,14 @@ import DxScrollAreaReka from "~~/registry/vue/scroll-area.vue";
 import DxSeparatorReka from "~~/registry/vue/separator.vue";
 import DxResizableReka from "~~/registry/vue/resizable.vue";
 import DxAspectRatioReka from "~~/registry/vue/aspect-ratio.vue";
+import DxToggleReka from "~~/registry/vue/toggle.vue";
+import DxToggleGroupReka from "~~/registry/vue/toggle-group.vue";
+import DxSpinnerReka from "~~/registry/vue/spinner.vue";
+import DxEmptyReka from "~~/registry/vue/empty.vue";
+import DxItemReka from "~~/registry/vue/item.vue";
+import DxCalendarReka from "~~/registry/vue/calendar.vue";
+import DxNativeSelectReka from "~~/registry/vue/native-select.vue";
+import DxCarouselReka from "~~/registry/vue/carousel.vue";
 
 withDefaults(
   defineProps<{
@@ -68,6 +76,13 @@ const { theme, cmdOpen } = useUiHost();
 const btnGroupVal = ref("preview");
 const demoIconPick = ref<DxIconName>("app-shell");
 const shellNav = ref("overview");
+const demoBold = ref(true);
+const demoItalic = ref(false);
+const demoAlign = ref("left");
+const demoFormats = ref<string[]>(["bold"]);
+const demoDate = ref<string | null>("2026-12-10");
+const demoEdgeRegion = ref("");
+const demoSlide = ref(0);
 const shellTopTab = ref("docs");
 const layoutWidth = ref<"narrow" | "default" | "wide">("default");
 const layoutAside = ref(true);
@@ -1566,6 +1581,90 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
           <DxSwitch v-model="demoSwitch" label="Require signed registry manifests" />
         </div>
       </DxCard>
+    </div>
+
+    <!-- Toggle -->
+    <div v-else-if="slug === 'toggle'" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <DxToggleReka v-model:pressed="demoBold" aria-label="Bold"><strong>B</strong></DxToggleReka>
+      <DxToggleReka v-model:pressed="demoItalic" variant="outline" aria-label="Italic"><em>I</em></DxToggleReka>
+      <DxToggleReka size="sm">Mute alerts</DxToggleReka>
+      <DxToggleReka disabled>Disabled</DxToggleReka>
+    </div>
+
+    <!-- Toggle Group -->
+    <div v-else-if="slug === 'toggle-group'" style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+      <DxToggleGroupReka
+        v-model="demoAlign"
+        aria-label="Text alignment"
+        variant="outline"
+        :items="[{ value: 'left', label: 'Left' }, { value: 'center', label: 'Center' }, { value: 'right', label: 'Right' }]"
+      />
+      <DxToggleGroupReka
+        v-model="demoFormats"
+        type="multiple"
+        aria-label="Formatting"
+        :items="[{ value: 'bold', label: 'Bold' }, { value: 'italic', label: 'Italic' }, { value: 'underline', label: 'Underline', disabled: true }]"
+      />
+    </div>
+
+    <!-- Spinner -->
+    <div v-else-if="slug === 'spinner'" style="display: flex; align-items: center; gap: 18px; color: var(--dx-accent-ink)">
+      <DxSpinnerReka size="sm" />
+      <DxSpinnerReka />
+      <DxSpinnerReka size="lg" label="Deploying to edge" />
+      <span style="display: inline-flex; align-items: center; gap: 8px; color: var(--dx-muted); font-size: 13px">
+        <DxSpinnerReka size="sm" label="Syncing registry" /> Syncing registry…
+      </span>
+    </div>
+
+    <!-- Empty -->
+    <div v-else-if="slug === 'empty'" style="width: 100%; max-width: 440px">
+      <DxEmptyReka title="No deployments yet" description="Push to main or run a preview build to see it here." variant="dashed">
+        <template #icon>
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l3-3h6l2 3" /></svg>
+        </template>
+        <DxButton size="sm">New deployment</DxButton>
+      </DxEmptyReka>
+    </div>
+
+    <!-- Item -->
+    <div v-else-if="slug === 'item'" style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px">
+      <DxItemReka title="Cloudflare Workers" description="Deploys on every push to main" variant="outline">
+        <template #media><DxAvatarReka name="Cloudflare Workers" size="sm" /></template>
+        <template #actions><DxButton size="sm" variant="secondary">Configure</DxButton></template>
+      </DxItemReka>
+      <DxItemReka title="Registry docs" description="ui.dxlab.cloud/cli" variant="muted" href="#item-demo" />
+    </div>
+
+    <!-- Calendar -->
+    <div v-else-if="slug === 'calendar'">
+      <DxCalendarReka v-model="demoDate" min="2026-12-01" :week-starts-on="1" aria-label="Release date" />
+    </div>
+
+    <!-- Native Select -->
+    <div v-else-if="slug === 'native-select'" style="width: 100%; max-width: 300px">
+      <DxNativeSelectReka
+        v-model="demoEdgeRegion"
+        aria-label="Edge region"
+        placeholder="Choose a region"
+        :options="[
+          { value: 'mnl', label: 'Manila' },
+          { label: 'Europe', options: [{ value: 'fra', label: 'Frankfurt' }, { value: 'ams', label: 'Amsterdam' }] },
+        ]"
+      />
+    </div>
+
+    <!-- Carousel -->
+    <div v-else-if="slug === 'carousel'" style="width: 100%; max-width: 480px">
+      <DxCarouselReka v-model:index="demoSlide" aria-label="Release highlights" :slides-per-view="2" show-dots>
+        <div
+          v-for="n in 5"
+          :key="n"
+          style="display: flex; align-items: center; justify-content: center; height: 120px; border: 1px solid var(--dx-line); border-radius: 10px; background: var(--dx-wash); color: var(--dx-ink); font-weight: 600"
+        >
+          Release {{ n }}
+        </div>
+      </DxCarouselReka>
     </div>
   </div>
 </template>

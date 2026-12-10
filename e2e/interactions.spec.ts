@@ -445,3 +445,70 @@ test("docs search: ⌘K opens a centred overlay above the page", async ({ page }
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("toggle: click and Space flip aria-pressed", async ({ page }) => {
+  await open(page, "toggle");
+  const bold = stage(page).getByRole("button", { name: "Bold" });
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+});
+
+test("toggle-group: arrow keys move focus, multiple mode toggles independently", async ({ page }) => {
+  await open(page, "toggle-group");
+  const align = stage(page).getByRole("group", { name: "Text alignment" });
+  await align.getByText("Left").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(align.getByText("Center")).toBeFocused();
+  const formats = stage(page).getByRole("group", { name: "Formatting" });
+  const italic = formats.getByRole("button", { name: "Italic" });
+  await expect(formats.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  await italic.click();
+  await expect(italic).toHaveAttribute("aria-pressed", "true");
+  await expect(formats.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  await expect(formats.getByRole("button", { name: "Underline" })).toBeDisabled();
+});
+
+test("calendar: arrow keys move the focused day and Enter selects it", async ({ page }) => {
+  await open(page, "calendar");
+  const selected = stage(page).locator('[data-selected]');
+  await expect(selected).toHaveText("10");
+  await selected.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(stage(page).locator("[data-selected]")).toHaveText("11");
+  await expect(stage(page).locator('[aria-current="date"], [data-today]').first()).toBeVisible();
+});
+
+test("native-select: a real select with optgroups changes value", async ({ page }) => {
+  await open(page, "native-select");
+  const select = stage(page).getByRole("combobox", { name: "Edge region" });
+  await select.selectOption("fra");
+  await expect(select).toHaveValue("fra");
+  await expect(select.locator("optgroup[label='Europe'] option")).toHaveCount(2);
+});
+
+test("carousel: the track is focusable, arrows and buttons move slides", async ({ page }) => {
+  await open(page, "carousel");
+  const region = stage(page).getByRole("region", { name: "Release highlights" });
+  const prev = region.getByRole("button", { name: "Previous slide" });
+  const next = region.getByRole("button", { name: "Next slide" });
+  await expect(prev).toBeDisabled();
+  await expect(region.getByRole("group", { name: "1 of 5" })).toBeVisible();
+  await region.locator(".dx-carousel__track").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(prev).toBeEnabled();
+  for (let i = 0; i < 5; i++) if (await next.isEnabled()) await next.click();
+  await expect(next).toBeDisabled();
+});
+
+test("spinner, empty and item: status role, heading and link row", async ({ page }) => {
+  await open(page, "spinner");
+  await expect(stage(page).getByRole("status").filter({ hasText: "Deploying to edge" })).toHaveCount(1);
+  await open(page, "empty");
+  await expect(stage(page).getByRole("heading", { name: "No deployments yet" })).toBeVisible();
+  await open(page, "item");
+  await expect(stage(page).getByRole("link", { name: /Registry docs/ })).toHaveAttribute("href", "#item-demo");
+});
