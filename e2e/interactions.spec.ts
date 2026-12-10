@@ -115,3 +115,63 @@ test("field: label focuses the control and errors are announced", async ({ page 
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(stage(page).getByRole("alert")).toHaveText(/lowercase/i);
 });
+
+test("popover: opens as a named dialog, Escape closes and returns focus", async ({ page }) => {
+  await open(page, "popover");
+  const trigger = stage(page).getByRole("button", { name: "Cache settings" });
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "Cache settings" });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("switch", { name: "Cache HTML at the edge" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("alert-dialog: Cancel has focus, backdrop click does not close, action runs", async ({ page }) => {
+  await open(page, "alert-dialog");
+  const trigger = stage(page).getByRole("button", { name: "Delete Worker" });
+  await trigger.click();
+  const dialog = page.getByRole("alertdialog", { name: "Delete edge-gateway?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await dialog.getByRole("button", { name: "Delete Worker" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(stage(page).getByRole("status")).toHaveText("edge-gateway deleted");
+});
+
+test("hover-card: opens on hover and on keyboard focus", async ({ page }) => {
+  await open(page, "hover-card");
+  const link = stage(page).getByRole("link", { name: "@mara" });
+  await link.hover();
+  await expect(page.getByText("Mara Santos")).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("Mara Santos")).toBeHidden();
+  await link.focus();
+  await expect(page.getByText("Mara Santos")).toBeVisible();
+});
+
+test("context-menu: right-click opens, click and keyboard pick items", async ({ page }) => {
+  await open(page, "context-menu");
+  const area = stage(page).getByText("Right-click worker.ts");
+  await area.click({ button: "right" });
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  await menu.getByRole("menuitem", { name: /Rename/ }).click();
+  await expect(menu).toBeHidden();
+  await expect(stage(page).getByRole("status")).toHaveText("Chose: Rename");
+
+  await area.click({ button: "right" });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(menu).toBeHidden();
+  await expect(stage(page).getByRole("status")).toHaveText("Chose: Open");
+});

@@ -1074,7 +1074,7 @@ defineProps<{ accept?: string; maxSizeMb?: number }>();
     reactSource: "",
   },
 
-  // ================= NAVIGATION & OVERLAYS (7) =================
+  // ================= NAVIGATION & OVERLAYS (11) =================
   {
     slug: "tabs",
     tag: "DxTabs",
@@ -1436,16 +1436,16 @@ export function DxModal({ open, onClose, title, description, children, footer }:
     title: "Slide-Over Drawer",
     seoTitle: "DxDrawer — Right-Hand Inspector Sheet",
     category: "Navigation & Overlays",
-    summary: "Edge-pinned slide-over sheet for trace details, SQL row inspection, and settings.",
+    summary: "Edge-pinned slide-over sheet (shadcn Sheet) for trace details, SQL row inspection, and settings.",
     description:
-      "Right-anchored inspector drawer preserving background context while viewing trace payloads, webhook headers, or mobile filter panels.",
+      "Slide-over sheet (the shadcn Sheet) that opens from any edge, keeping background context while viewing trace payloads, webhook headers, or mobile filter panels.",
     variantsCount: 2,
     a11yNotes: ["Built on Reka UI Dialog: role='dialog' with aria-modal, labelled by the title, focus trap, focus return to the trigger, and Escape/backdrop dismissal (disable with dismissible=false)."],
     props: [
       { name: "v-model:open", type: "boolean", defaultValue: "false", description: "Open state." },
       { name: "title", type: "string", defaultValue: "required", description: "Sheet header title." },
       { name: "description", type: "string", defaultValue: "''", description: "Optional subtitle." },
-      { name: "side", type: "'right' | 'left' | 'bottom'", defaultValue: "'right'", description: "Edge the sheet slides from." },
+      { name: "side", type: "'right' | 'left' | 'bottom' | 'top'", defaultValue: "'right'", description: "Edge the sheet slides from." },
       { name: "dismissible", type: "boolean", defaultValue: "true", description: "Close on backdrop click or Escape." },
       { name: "closeLabel", type: "string", defaultValue: "'Close drawer'", description: "Accessible label of the close button." },
       { name: "default slot", type: "{ close }", defaultValue: "—", description: "Sheet body." },
@@ -1486,6 +1486,133 @@ export function DxDrawer({ open, onClose, title, children }: { open: boolean; on
     </div>
   );
 }`,
+  },
+
+  // Sources for the entries below come from registry/ (see withRegistrySource).
+  {
+    slug: "popover",
+    tag: "DxPopover",
+    fileName: "registry/vue/popover.vue",
+    title: "Popover",
+    seoTitle: "DxPopover — Click-Triggered Floating Panel",
+    category: "Navigation & Overlays",
+    summary: "Floating panel anchored to a button, for quick settings, filters and inline forms.",
+    description:
+      "Accessible Vue 3 and React popover built on Reka UI / Radix Popover. It holds any content, flips to stay on screen, and closes on Escape or an outside click.",
+    variantsCount: 2,
+    a11yNotes: [
+      "The trigger gets aria-expanded and aria-controls; the panel is role='dialog'. In React it is named by its title (or ariaLabel); Reka UI names it after the trigger, so give the trigger clear text.",
+      "Focus moves into the panel on open and back to the trigger on close; Escape and outside clicks close it.",
+    ],
+    props: [
+      { name: "v-model:open / open", type: "boolean", defaultValue: "false", description: "Open state (v-model in Vue, open + onOpenChange in React)." },
+      { name: "#trigger / trigger", type: "slot | ReactElement", defaultValue: "required", description: "The button that opens the popover." },
+      { name: "title", type: "string", defaultValue: "''", description: "Panel heading (in React also its accessible name)." },
+      { name: "ariaLabel (React)", type: "string", defaultValue: "undefined", description: "Accessible name when there is no title." },
+      { name: "side / align", type: "'top' | 'right' | 'bottom' | 'left' / 'start' | 'center' | 'end'", defaultValue: "'bottom' / 'center'", description: "Placement relative to the trigger." },
+      { name: "arrow", type: "boolean", defaultValue: "false", description: "Show an arrow pointing at the trigger." },
+      { name: "closeButton", type: "boolean", defaultValue: "true", description: "Show an × button." },
+    ],
+    defaultUsage: `<DxPopover title="Cache rules">
+  <template #trigger><DxButton variant="secondary">Cache</DxButton></template>
+  <p>Edge TTL: 4 hours</p>
+</DxPopover>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "alert-dialog",
+    tag: "DxAlertDialog",
+    fileName: "registry/vue/alert-dialog.vue",
+    title: "Alert Dialog",
+    seoTitle: "DxAlertDialog — Confirm Destructive Actions",
+    category: "Navigation & Overlays",
+    summary: "Confirm step for destructive or irreversible actions, with Cancel and a primary action.",
+    description:
+      "Accessible confirm dialog built on Reka UI / Radix AlertDialog. It interrupts the user until they choose: outside clicks do not close it, and Cancel gets focus first so Enter never confirms by accident.",
+    variantsCount: 2,
+    a11yNotes: [
+      "role='alertdialog' with aria-modal, labelled by the title and described by the description; focus is trapped inside.",
+      "Cancel is focused on open; Escape cancels; clicking the backdrop does nothing; focus returns to the trigger on close.",
+    ],
+    props: [
+      { name: "v-model:open / open", type: "boolean", defaultValue: "false", description: "Open state (v-model in Vue, open + onOpenChange in React)." },
+      { name: "title", type: "string", defaultValue: "required", description: "The question being asked." },
+      { name: "description", type: "string", defaultValue: "''", description: "What will happen, and whether it can be undone." },
+      { name: "actionLabel / cancelLabel", type: "string", defaultValue: "'Continue' / 'Cancel'", description: "Button text." },
+      { name: "tone", type: "'default' | 'danger'", defaultValue: "'default'", description: "danger shows a warning icon and a red action." },
+      { name: "@action / onAction", type: "() => void", defaultValue: "—", description: "Runs when the action is chosen; the dialog then closes." },
+      { name: "@cancel / onCancel", type: "() => void", defaultValue: "—", description: "Runs when Cancel is clicked." },
+      { name: "#trigger / trigger", type: "slot | ReactElement", defaultValue: "undefined", description: "Optional element that opens the dialog." },
+    ],
+    defaultUsage: `<DxAlertDialog
+  title="Delete edge-gateway?"
+  description="This removes the Worker and its routes. You can't undo this."
+  action-label="Delete"
+  tone="danger"
+  @action="remove"
+>
+  <template #trigger><DxButton variant="ghost">Delete</DxButton></template>
+</DxAlertDialog>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "hover-card",
+    tag: "DxHoverCard",
+    fileName: "registry/vue/hover-card.vue",
+    title: "Hover Card",
+    seoTitle: "DxHoverCard — Rich Link Preview on Hover",
+    category: "Navigation & Overlays",
+    summary: "Rich preview card that opens when a pointer rests on a link or the link gets focus.",
+    description:
+      "Vue 3 and React hover card built on Reka UI / Radix HoverCard, for previewing a user, repo or deployment behind a link without leaving the page. Open and close delays are adjustable.",
+    variantsCount: 2,
+    a11yNotes: [
+      "Opens on hover and on keyboard focus of the trigger; Escape closes it.",
+      "Screen readers skip the card, so the trigger must still make sense alone. Put essential actions elsewhere.",
+    ],
+    props: [
+      { name: "default slot / children", type: "slot | ReactElement", defaultValue: "required", description: "The link or element that opens the card." },
+      { name: "#content / content", type: "slot | ReactNode", defaultValue: "required", description: "Card content." },
+      { name: "openDelay / closeDelay", type: "number", defaultValue: "500 / 200", description: "Delays in milliseconds." },
+      { name: "side / align", type: "'top' | 'right' | 'bottom' | 'left' / 'start' | 'center' | 'end'", defaultValue: "'bottom' / 'center'", description: "Placement relative to the trigger." },
+      { name: "arrow", type: "boolean", defaultValue: "true", description: "Show an arrow pointing at the trigger." },
+    ],
+    defaultUsage: `<DxHoverCard>
+  <a href="/deployments/9841">edge-gateway</a>
+  <template #content>Deployed 4 min ago · 12 PoPs</template>
+</DxHoverCard>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
+    slug: "context-menu",
+    tag: "DxContextMenu",
+    fileName: "registry/vue/context-menu.vue",
+    title: "Context Menu",
+    seoTitle: "DxContextMenu — Right-Click Menu",
+    category: "Navigation & Overlays",
+    summary: "Right-click menu for rows, files and canvas items, with shortcuts, checkboxes and danger items.",
+    description:
+      "Accessible Vue 3 and React context menu built on Reka UI / Radix ContextMenu. It opens at the pointer and takes the same item list as Dropdown Menu: actions, checkboxes, labels and separators.",
+    variantsCount: 2,
+    a11yNotes: [
+      "role='menu' with menuitem / menuitemcheckbox items; arrow keys move, Enter selects, Escape closes, and focus returns to the trigger.",
+      "Right-click has no keyboard equivalent on every platform (Shift+F10 and the Menu key work only where the OS sends a contextmenu event), so offer the same actions in a visible menu or toolbar too.",
+    ],
+    props: [
+      { name: "items", type: "DxContextMenuEntry[]", defaultValue: "required", description: "Actions, checkboxes, labels and separators (same shape as Dropdown Menu)." },
+      { name: "default slot / children", type: "slot | ReactElement", defaultValue: "required", description: "The area that opens the menu on right-click." },
+      { name: "@select / onSelect", type: "(item, event) => void", defaultValue: "—", description: "Runs when an action is chosen." },
+      { name: "@update:checked / onCheckedChange", type: "(item, checked) => void", defaultValue: "—", description: "Runs when a checkbox item is toggled." },
+      { name: "disabled", type: "boolean", defaultValue: "false", description: "Let the browser's own menu open instead." },
+    ],
+    defaultUsage: `<DxContextMenu :items="[{ label: 'Rename', shortcut: 'F2' }, { type: 'separator' }, { label: 'Delete', danger: true }]" @select="run">
+  <div class="file-row">worker.ts</div>
+</DxContextMenu>`,
+    vueSource: "",
+    reactSource: "",
   },
 
   // ================= DATA DISPLAY & FEEDBACK (12) =================

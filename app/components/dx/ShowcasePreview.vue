@@ -14,6 +14,10 @@ import DxDropdownMenuReka from "~~/registry/vue/dropdown-menu.vue";
 import DxThemeToggleReka from "~~/registry/vue/theme-toggle.vue";
 import DxModalReka from "~~/registry/vue/modal.vue";
 import DxDrawerReka from "~~/registry/vue/drawer.vue";
+import DxPopoverReka from "~~/registry/vue/popover.vue";
+import DxAlertDialogReka from "~~/registry/vue/alert-dialog.vue";
+import DxHoverCardReka from "~~/registry/vue/hover-card.vue";
+import DxContextMenuReka from "~~/registry/vue/context-menu.vue";
 import DxToastReka from "~~/registry/vue/toast.vue";
 import DxDatePickerReka from "~~/registry/vue/date-picker.vue";
 import DxInputReka from "~~/registry/vue/input.vue";
@@ -133,6 +137,11 @@ const demoThemeChoice = ref<"light" | "dark" | "system">("system");
 const demoAccordion = ref<string | undefined>("1");
 const demoModal = ref(false);
 const demoDrawer = ref(false);
+const demoCacheBypass = ref(false);
+const demoCacheHtml = ref(true);
+const demoDeleted = ref(false);
+const demoShowHidden = ref(false);
+const demoLastAction = ref("");
 const demoProjectName = ref("edge-gateway");
 const demoProjectError = computed(() =>
   /^[a-z0-9-]+$/.test(demoProjectName.value) ? "" : "Use lowercase letters, numbers and dashes.",
@@ -506,6 +515,78 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
           :code='`{\n  "cf-ray": "9841mnl-SIN",\n  "status": 200,\n  "edge_ms": 4.2\n}`'
         />
       </DxDrawerReka>
+    </div>
+
+    <!-- Popover (registry component) -->
+    <div v-else-if="slug === 'popover'">
+      <DxPopoverReka title="Cache rules" arrow>
+        <template #trigger>
+          <DxButton variant="secondary" size="sm">Cache settings</DxButton>
+        </template>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <DxSwitchReka v-model="demoCacheHtml" size="sm" label="Cache HTML at the edge" />
+          <DxSwitchReka v-model="demoCacheBypass" size="sm" label="Bypass for signed-in users" />
+        </div>
+      </DxPopoverReka>
+    </div>
+
+    <!-- Alert Dialog (registry component) -->
+    <div v-else-if="slug === 'alert-dialog'" style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <DxAlertDialogReka
+        title="Delete edge-gateway?"
+        description="This removes the Worker, its routes and 30 days of logs. You can't undo this."
+        action-label="Delete Worker"
+        tone="danger"
+        @action="demoDeleted = true"
+        @cancel="demoDeleted = false"
+      >
+        <template #trigger>
+          <DxButton variant="secondary" size="sm">Delete Worker</DxButton>
+        </template>
+      </DxAlertDialogReka>
+      <span role="status" style="font-size: 12px; color: var(--dx-muted)">{{ demoDeleted ? "edge-gateway deleted" : "" }}</span>
+    </div>
+
+    <!-- Hover Card (registry component) -->
+    <div v-else-if="slug === 'hover-card'" style="font-size: 13px">
+      Last deploy by
+      <DxHoverCardReka :open-delay="200">
+        <a href="#mara" style="color: var(--dx-accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px" @click.prevent>@mara</a>
+        <template #content>
+          <div style="display: flex; gap: 10px">
+            <span aria-hidden="true" style="display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: var(--dx-accent-soft); color: var(--dx-accent-ink); font-weight: 650">MS</span>
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <strong style="font-size: 13px">Mara Santos</strong>
+              <span style="color: var(--dx-muted); font-size: 12px">Platform team · Manila</span>
+              <span style="font-size: 12px">42 deploys this month, 0 rollbacks</span>
+            </div>
+          </div>
+        </template>
+      </DxHoverCardReka>
+    </div>
+
+    <!-- Context Menu (registry component) -->
+    <div v-else-if="slug === 'context-menu'" style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 300px">
+      <DxContextMenuReka
+        :items="[
+          { type: 'label', label: 'worker.ts' },
+          { label: 'Open', shortcut: '↵' },
+          { label: 'Rename', shortcut: 'F2' },
+          { label: 'Copy path', shortcut: '⌥⌘C' },
+          { type: 'checkbox', label: 'Show hidden files', checked: demoShowHidden },
+          { type: 'separator' },
+          { label: 'Delete', danger: true, shortcut: '⌫' },
+        ]"
+        @select="(item) => (demoLastAction = item.label)"
+        @update:checked="(_, v) => (demoShowHidden = v)"
+      >
+        <div
+          style="display: flex; align-items: center; justify-content: center; width: 100%; height: 110px; border: 1.5px dashed var(--dx-border-strong); border-radius: var(--dx-radius-md); color: var(--dx-muted); font-size: 12.5px; user-select: none"
+        >
+          Right-click worker.ts
+        </div>
+      </DxContextMenuReka>
+      <span role="status" style="font-size: 12px; color: var(--dx-muted)">{{ demoLastAction ? `Chose: ${demoLastAction}` : "" }}</span>
     </div>
 
     <!-- 24. Icon Primitive -->

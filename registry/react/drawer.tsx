@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog } from "radix-ui";
 
-export type DxDrawerSide = "right" | "left" | "bottom";
+export type DxDrawerSide = "right" | "left" | "bottom" | "top";
 
 const MOTION_CSS = `
 @keyframes dx-drawer-fade-in { from { opacity: 0; } }
@@ -14,6 +14,8 @@ const MOTION_CSS = `
 @keyframes dx-drawer-out-left { to { transform: translateX(-100%); } }
 @keyframes dx-drawer-in-bottom { from { transform: translateY(100%); } }
 @keyframes dx-drawer-out-bottom { to { transform: translateY(100%); } }
+@keyframes dx-drawer-in-top { from { transform: translateY(-100%); } }
+@keyframes dx-drawer-out-top { to { transform: translateY(-100%); } }
 `;
 
 const SIDE_CLASSES: Record<DxDrawerSide, string> = {
@@ -23,6 +25,8 @@ const SIDE_CLASSES: Record<DxDrawerSide, string> = {
     "inset-y-0 left-0 w-[min(400px,100%)] border-r data-[state=open]:animate-[dx-drawer-in-left_280ms_cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:animate-[dx-drawer-out-left_200ms_ease-in]",
   bottom:
     "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[var(--dx-radius-lg,10px)] border-t data-[state=open]:animate-[dx-drawer-in-bottom_280ms_cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:animate-[dx-drawer-out-bottom_200ms_ease-in]",
+  top:
+    "inset-x-0 top-0 max-h-[85dvh] rounded-b-[var(--dx-radius-lg,10px)] border-b data-[state=open]:animate-[dx-drawer-in-top_280ms_cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:animate-[dx-drawer-out-top_200ms_ease-in]",
 };
 
 export interface DxDrawerProps {
