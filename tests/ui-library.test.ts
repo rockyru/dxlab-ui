@@ -20,8 +20,8 @@ import { chartComponents } from "../app/data/ui/charts.ts";
 const composedSlugs = new Set([...chartComponents, ...blockAndTemplateComponents].map((c) => c.slug));
 const composedItems = () => uiComponents.filter((c) => composedSlugs.has(c.slug));
 
-test("DXLAB UI registry covers all 4 BoardUI pillars across 85 unique items", () => {
-  assert.equal(uiComponents.length, 85);
+test("DXLAB UI registry covers all 4 BoardUI pillars across 93 unique items", () => {
+  assert.equal(uiComponents.length, 93);
   assert.equal(dxIcons.length, 74);
   for (const iconDef of dxIcons) {
     assert.ok(iconDef.paths.length >= 1, `Icon ${iconDef.name} missing SVG paths`);
@@ -164,7 +164,7 @@ test("every registry slug is wired: primitives fileName and ShowcasePreview impo
     .filter((f) => f.endsWith(".vue"))
     .map((f) => f.replace(/\.vue$/, ""))
     .filter((slug) => !composedSlugs.has(slug));
-  assert.equal(slugs.length, 52);
+  assert.equal(slugs.length, 60);
   const primitives = fs.readFileSync(path.resolve(root, "app/data/ui/primitives.ts"), "utf8");
   const preview = fs.readFileSync(path.resolve(root, "app/components/dx/ShowcasePreview.vue"), "utf8");
   for (const slug of slugs) {
@@ -292,6 +292,15 @@ test("Vue blocks import what they use, so they work outside Nuxt", () => {
         assert.match(src, new RegExp(`import \\{[^}]*\\b${api}\\b[^}]*\\} from "vue"`), `${c.slug} calls ${api}() without importing it`);
       }
     }
+  }
+});
+
+test("registry files avoid `typeof window` / `typeof document`", () => {
+  // The server build textually replaces these with "undefined", which also hits
+  // the component source stored as strings in registrySources.generated.ts and
+  // breaks the build. Use globalThis.matchMedia?.(...) or similar instead.
+  for (const { file, source } of registryFiles()) {
+    assert.ok(!/typeof\s+(window|document)\b/.test(source), `${file} uses typeof window/document`);
   }
 });
 
