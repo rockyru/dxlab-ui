@@ -8,6 +8,19 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   telemetry: false,
   devtools: { enabled: false },
+  // Worker-rendered pages don't get public/_headers, so set the same headers here.
+  routeRules: {
+    "/**": {
+      headers: {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Content-Security-Policy":
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+      },
+    },
+  },
   modules: ["@nuxt/eslint"],
   css: [
     "@fontsource-variable/plus-jakarta-sans",

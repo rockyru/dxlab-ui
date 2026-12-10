@@ -52,17 +52,6 @@ export function resolveSocialImage(key: string): ResolvedSocialImage {
   return { url: `${SITE_URL}/images/${file}`, type, ...size };
 }
 
-export function resolveToolSocialImage(slug: string): string {
-  const socialMap: Record<string, string> = {
-    "ai-context-builder": "tools/social/ai-context-builder",
-    "project-quotation-generator": "tools/social/project-quotation-generator",
-    "developer-rate-calculator": "tools/social/developer-rate-calculator",
-    "database-schema-designer": "tools/social/database-schema-visualizer",
-    "http-curl-studio": "tools/social/api-playground",
-  };
-  return socialMap[slug] ?? "tools/workbench";
-}
-
 export function usePageMeta(
   title: string,
   description: string,
