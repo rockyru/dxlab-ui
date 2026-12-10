@@ -121,7 +121,7 @@ const seeds: BlockSeed[] = [
     slug: "data-table",
     tag: "DxDataTable",
     fileName: "app/components/dx/DataTable.vue",
-    title: "Table",
+    title: "Data Table",
     seoTitle: "DxDataTable — Sortable Dashboard Data Table",
     pillar: "Primitives",
     category: "Data Display & Feedback",

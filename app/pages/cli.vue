@@ -24,7 +24,8 @@ useUiToc([
   { id: "react-install", text: "React & Next.js" },
   { id: "vue-install", text: "Vue 3 & Nuxt 4" },
   { id: "namespace", text: "Custom @dxlab namespace" },
-  { id: "ai-agents", text: "AI coding agents" },
+  { id: "mcp", text: "MCP server" },
+  { id: "ai-prompts", text: "AI prompts" },
 ]);
 
 const reactInstallCmd = computed(
@@ -43,6 +44,14 @@ const namespaceConfig = computed(
 );
 
 const namespaceUsage = `npx shadcn@latest add @dxlab/button @dxlab/area-chart @dxlab/agent-trace`;
+
+const mcpInit = `npx shadcn@latest mcp init --client claude
+# or: --client cursor | vscode | codex | opencode`;
+
+const examplePrompts = `Show me the components in the @dxlab registry.
+Add @dxlab/dialog and @dxlab/field, then build a "Rename project" dialog.
+Build a settings page with @dxlab/tabs, @dxlab/switch and @dxlab/button.
+Install @dxlab/dx-shadcn so my existing shadcn components use the DXLAB theme.`;
 </script>
 
 <template>
@@ -113,18 +122,38 @@ const namespaceUsage = `npx shadcn@latest add @dxlab/button @dxlab/area-chart @d
       </div>
     </section>
 
-    <section class="dx-doc-section" aria-labelledby="ai-agents">
-      <h2 id="ai-agents">AI coding agents</h2>
+    <section class="dx-doc-section" aria-labelledby="mcp">
+      <h2 id="mcp">MCP server</h2>
       <p>
-        Point Claude Code, Cursor, Windsurf, or Antigravity at our
-        machine-readable registry index, or use <strong>Copy AI prompt</strong>
-        in the right-hand rail on any component page.
+        The shadcn MCP server lets an AI coding agent search, read and install
+        items from any registry in <code>components.json</code>. Add the
+        <code>@dxlab</code> namespace above, then set it up for your agent:
       </p>
-      <DxCallout
-        tone="tip"
-        title="Machine-readable feeds"
-        :description="`Registry JSON: ${registryOrigin}/r/registry.json · LLM index: https://dxlab.cloud/llms.txt`"
-      />
+      <div class="dx-col-stack" style="gap: 12px">
+        <DxCodeBlock language="bash" filename="Terminal" :code="mcpInit" />
+        <p>
+          Restart the agent and ask for DXLAB items by name. The server reads
+          the same registry the CLI does, so it installs the same files.
+        </p>
+      </div>
+    </section>
+
+    <section class="dx-doc-section" aria-labelledby="ai-prompts">
+      <h2 id="ai-prompts">AI prompts</h2>
+      <p>
+        Every component page has <strong>Copy AI prompt</strong> in the right
+        rail. It gives an agent the install command, the accessibility notes,
+        the contrast rules and the full source for your code target. With the
+        MCP server set up, plain requests work too:
+      </p>
+      <div class="dx-col-stack" style="gap: 12px">
+        <DxCodeBlock language="text" filename="Prompts" :code="examplePrompts" />
+        <DxCallout
+          tone="tip"
+          title="Machine-readable feeds"
+          :description="`Registry index: ${registryOrigin}/r/registry.json · LLM index: ${registryOrigin}/llms.txt · Full corpus: ${registryOrigin}/llms-full.txt`"
+        />
+      </div>
     </section>
 
       <template #footer>

@@ -31,6 +31,8 @@ const cmdIndex = ref(0);
 const cmdInputEl = ref<HTMLInputElement>();
 const cssModalOpen = ref(false);
 const copiedPrompt = ref(false);
+const copiedMcp = ref(false);
+const MCP_SETUP_COMMAND = "npx shadcn@latest mcp init --client claude";
 
 const homeHref = computed(() => ("/"));
 
@@ -161,6 +163,16 @@ async function copyPagePrompt() {
     setTimeout(() => (copiedPrompt.value = false), 1500);
   } catch {
     copiedPrompt.value = false;
+  }
+}
+
+async function copyMcpSetup() {
+  try {
+    await navigator.clipboard.writeText(MCP_SETUP_COMMAND);
+    copiedMcp.value = true;
+    setTimeout(() => (copiedMcp.value = false), 1500);
+  } catch {
+    copiedMcp.value = false;
   }
 }
 
@@ -452,52 +464,103 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
 
         <hr class="dx-right-divider" >
 
-        <div class="dx-meta-links">
-          <button
-            v-if="pageContextMeta.aiPrompt"
-            type="button"
-            class="dx-meta-action"
-            @click="copyPagePrompt"
-          >
-            <UiIcon :name="copiedPrompt ? 'check' : 'spark'" :size="13" />
-            <span>
-              {{ copiedPrompt ? "AI prompt copied" : "Copy AI prompt" }}
-            </span>
-          </button>
+        <div class="dx-toc-block">
+          <div class="dx-rail-title">
+            <UiIcon name="spark" :size="13" />
+            <span>Use with AI</span>
+          </div>
+          <div class="dx-meta-links">
+            <button
+              v-if="pageContextMeta.aiPrompt"
+              type="button"
+              class="dx-meta-action"
+              @click="copyPagePrompt"
+            >
+              <span class="dx-meta-icon">
+                <UiIcon :name="copiedPrompt ? 'check' : 'copy'" :size="13" />
+              </span>
+              <span class="dx-meta-text">
+                <strong>{{ copiedPrompt ? "Prompt copied" : "Copy AI prompt" }}</strong>
+                <small>Install and use this item</small>
+              </span>
+            </button>
 
-          <a
-            v-if="pageContextMeta.slug"
-            :href="
-              preferredFramework === 'vue'
-                ? `/r/vue/${pageContextMeta.slug}.json`
-                : `/r/${pageContextMeta.slug}.json`
-            "
-            target="_blank"
-            class="dx-meta-action"
-          >
+            <button type="button" class="dx-meta-action" @click="copyMcpSetup">
+              <span class="dx-meta-icon">
+                <UiIcon :name="copiedMcp ? 'check' : 'terminal'" :size="13" />
+              </span>
+              <span class="dx-meta-text">
+                <strong>{{ copiedMcp ? "Command copied" : "Copy MCP setup" }}</strong>
+                <small>shadcn MCP server</small>
+              </span>
+            </button>
+
+            <a href="/llms.txt" target="_blank" class="dx-meta-action">
+              <span class="dx-meta-icon">
+                <UiIcon name="info" :size="13" />
+              </span>
+              <span class="dx-meta-text">
+                <strong>llms.txt</strong>
+                <small>Index for AI agents</small>
+              </span>
+              <UiIcon class="dx-meta-out" name="arrow-up-right" :size="12" />
+            </a>
+          </div>
+        </div>
+
+        <hr class="dx-right-divider" >
+
+        <div class="dx-toc-block">
+          <div class="dx-rail-title">
             <UiIcon name="code" :size="13" />
-            <span>Open registry JSON</span>
-            <UiIcon name="arrow-up-right" :size="12" />
-          </a>
+            <span>Resources</span>
+          </div>
+          <div class="dx-meta-links">
+            <a
+              v-if="pageContextMeta.slug"
+              :href="
+                preferredFramework === 'vue'
+                  ? `/r/vue/${pageContextMeta.slug}.json`
+                  : `/r/${pageContextMeta.slug}.json`
+              "
+              target="_blank"
+              class="dx-meta-action"
+            >
+              <span class="dx-meta-icon">
+                <UiIcon name="code" :size="13" />
+              </span>
+              <span class="dx-meta-text">
+                <strong>Registry JSON</strong>
+                <small>This item, {{ preferredFramework === "vue" ? "Vue" : "React" }}</small>
+              </span>
+              <UiIcon class="dx-meta-out" name="arrow-up-right" :size="12" />
+            </a>
 
-          <button
-            type="button"
-            class="dx-meta-action"
-            @click="cssModalOpen = true"
-          >
-            <UiIcon name="layers" :size="13" />
-            <span>Export theme CSS</span>
-          </button>
+            <button
+              type="button"
+              class="dx-meta-action"
+              @click="cssModalOpen = true"
+            >
+              <span class="dx-meta-icon">
+                <UiIcon name="layers" :size="13" />
+              </span>
+              <span class="dx-meta-text">
+                <strong>Export theme CSS</strong>
+                <small>Your current tokens</small>
+              </span>
+            </button>
 
-          <a
-            href="/r/registry.json"
-            target="_blank"
-            class="dx-meta-action"
-          >
-            <UiIcon name="terminal" :size="13" />
-            <span>Full registry.json</span>
-            <UiIcon name="arrow-up-right" :size="12" />
-          </a>
+            <a href="/r/registry.json" target="_blank" class="dx-meta-action">
+              <span class="dx-meta-icon">
+                <UiIcon name="terminal" :size="13" />
+              </span>
+              <span class="dx-meta-text">
+                <strong>registry.json</strong>
+                <small>Every item</small>
+              </span>
+              <UiIcon class="dx-meta-out" name="arrow-up-right" :size="12" />
+            </a>
+          </div>
         </div>
     </template>
 
