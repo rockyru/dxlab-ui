@@ -1397,7 +1397,7 @@ export function DxTooltip({ content, children }: { content: string; children: Re
     category: "Navigation & Overlays",
     summary: "Backdrop-blurred dialog modal with Escape key dismissal and structured action footer.",
     description:
-      "Accessible Vue 3 and React modal dialog supporting Escape dismissal, outside click close, ARIA dialog semantics, and confirmation action slots.",
+      "Accessible Vue 3 and React modal dialog supporting Escape dismissal, outside click close, ARIA dialog semantics, and confirmation action slots. A ready-made layout over the Dialog parts: compose those directly for anything the props don't cover.",
     variantsCount: 2,
     a11yNotes: ["Built on Reka UI Dialog: role='dialog' with aria-modal, labelled by the title and described by the description, focus trap, focus return to the trigger, and Escape/backdrop dismissal (disable with dismissible=false)."],
     props: [
@@ -1459,6 +1459,46 @@ export function DxModal({ open, onClose, title, description, children, footer }:
     </div>
   );
 }`,
+  },
+  {
+    slug: "dialog",
+    tag: "DxDialog",
+    fileName: "registry/vue/dialog.vue",
+    title: "Dialog",
+    seoTitle: "DxDialog — Composable Dialog Parts",
+    category: "Navigation & Overlays",
+    summary: "Composable dialog (the shadcn Dialog): trigger, content, header, title, description, body, footer and close as separate parts.",
+    description:
+      "The parts DxModal is built from, for layouts its props don't cover: put any element in the trigger, drop the header, add several footers or a form. Built on Reka UI Dialog in Vue and Radix Dialog in React.",
+    variantsCount: 2,
+    a11yNotes: [
+      "role='dialog' with aria-modal, labelled by DxDialogTitle and described by DxDialogDescription; focus is trapped inside and returns to the trigger on close.",
+      "Always render a DxDialogTitle (visually hidden if you must). Without a DxDialogDescription, pass aria-describedby=\"undefined\" to DxDialogContent.",
+    ],
+    props: [
+      { name: "DxDialog v-model:open / open", type: "boolean", defaultValue: "false", description: "Open state (React: open, defaultOpen, onOpenChange). The default slot gets { close }." },
+      { name: "DxDialogTrigger / DxDialogClose", type: "asChild", defaultValue: "—", description: "Open or close the dialog; as-child renders your own button." },
+      { name: "DxDialogContent dismissible", type: "boolean", defaultValue: "true", description: "Close on backdrop click or Escape." },
+      { name: "DxDialogContent showClose", type: "boolean", defaultValue: "true", description: "Show the × button in the corner." },
+      { name: "DxDialogContent closeLabel", type: "string", defaultValue: "'Close dialog'", description: "Accessible label of the × button." },
+      { name: "DxDialogHeader / Title / Description / Body / Footer", type: "parts", defaultValue: "—", description: "Layout parts; each takes class (React: className)." },
+    ],
+    defaultUsage: `<DxDialog v-slot="{ close }">
+  <DxDialogTrigger as-child><DxButton>Rename project</DxButton></DxDialogTrigger>
+  <DxDialogContent>
+    <DxDialogHeader>
+      <DxDialogTitle>Rename project</DxDialogTitle>
+      <DxDialogDescription>The URL changes too.</DxDialogDescription>
+    </DxDialogHeader>
+    <DxDialogBody><input v-model="name" /></DxDialogBody>
+    <DxDialogFooter>
+      <DxDialogClose as-child><DxButton variant="ghost">Cancel</DxButton></DxDialogClose>
+      <DxButton @click="save(); close()">Save</DxButton>
+    </DxDialogFooter>
+  </DxDialogContent>
+</DxDialog>`,
+    vueSource: "",
+    reactSource: "",
   },
   {
     slug: "drawer",

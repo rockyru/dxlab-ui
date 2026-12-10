@@ -13,6 +13,16 @@ import DxTooltipReka from "~~/registry/vue/tooltip.vue";
 import DxDropdownMenuReka from "~~/registry/vue/dropdown-menu.vue";
 import DxThemeToggleReka from "~~/registry/vue/theme-toggle.vue";
 import DxModalReka from "~~/registry/vue/modal.vue";
+import DxDialogReka, {
+  DxDialogBody,
+  DxDialogClose,
+  DxDialogContent,
+  DxDialogDescription,
+  DxDialogFooter,
+  DxDialogHeader,
+  DxDialogTitle,
+  DxDialogTrigger,
+} from "~~/registry/vue/dialog.vue";
 import DxDrawerReka from "~~/registry/vue/drawer.vue";
 import DxPopoverReka from "~~/registry/vue/popover.vue";
 import DxAlertDialogReka from "~~/registry/vue/alert-dialog.vue";
@@ -162,6 +172,7 @@ const demoPage = ref(2);
 const demoThemeChoice = ref<"light" | "dark" | "system">("system");
 const demoAccordion = ref<string | undefined>("1");
 const demoModal = ref(false);
+const demoDialogName = ref("edge-gateway");
 const demoDrawer = ref(false);
 const demoCacheBypass = ref(false);
 const demoCacheHtml = ref(true);
@@ -597,6 +608,31 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
           <DxButton variant="primary" size="sm" @click="close">Confirm deploy</DxButton>
         </template>
       </DxModalReka>
+    </div>
+
+    <!-- 22b. Dialog (composable parts) -->
+    <div v-else-if="slug === 'dialog'">
+      <DxDialogReka v-slot="{ close }">
+        <DxDialogTrigger as-child>
+          <DxButton variant="secondary" size="sm">Rename project</DxButton>
+        </DxDialogTrigger>
+        <DxDialogContent>
+          <DxDialogHeader>
+            <DxDialogTitle>Rename project</DxDialogTitle>
+            <DxDialogDescription>The project URL changes too.</DxDialogDescription>
+          </DxDialogHeader>
+          <DxDialogBody>
+            <label for="demo-dialog-name" style="display: block; margin-bottom: 6px; font-weight: 550">Project name</label>
+            <input id="demo-dialog-name" v-model="demoDialogName" class="dx-field__control" />
+          </DxDialogBody>
+          <DxDialogFooter>
+            <DxDialogClose as-child>
+              <DxButton variant="ghost" size="sm">Cancel</DxButton>
+            </DxDialogClose>
+            <DxButton variant="primary" size="sm" @click="close">Save</DxButton>
+          </DxDialogFooter>
+        </DxDialogContent>
+      </DxDialogReka>
     </div>
 
     <!-- 23. Drawer -->

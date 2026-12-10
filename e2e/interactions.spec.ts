@@ -22,6 +22,24 @@ test("modal: focus moves in, Escape closes, focus returns to trigger", async ({ 
   await expect(trigger).toBeFocused();
 });
 
+test("dialog: composed parts open, label the dialog, and Cancel and Save both close it", async ({ page }) => {
+  await open(page, "dialog");
+  const trigger = stage(page).getByRole("button", { name: "Rename project" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Rename project" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription("The project URL changes too.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await trigger.click();
+  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test("select: open, choose with keyboard, value shows", async ({ page }) => {
   await open(page, "select");
   const trigger = stage(page).getByRole("combobox", { name: "Edge region" });
