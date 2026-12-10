@@ -428,3 +428,20 @@ test("date-range-picker: fits a phone screen", async ({ page }) => {
   const box = await dialog.boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= 375).toBe(true);
 });
+
+test("docs search: ⌘K opens a centred overlay above the page", async ({ page }) => {
+  await page.goto("/tokens", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Search docs/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Search DXLAB UI documentation" });
+  await expect(dialog).toBeVisible();
+  const overlay = page.locator(".dx-modal-backdrop");
+  await expect(overlay).toHaveCSS("position", "fixed");
+  // The page header stays where it was instead of being pushed down.
+  const header = await page.locator(".dx-docs-brand").boundingBox();
+  expect(header && header.y).toBeLessThan(60);
+  const box = await dialog.boundingBox();
+  const vw = page.viewportSize()!.width;
+  expect(box && Math.abs(box.x + box.width / 2 - vw / 2)).toBeLessThan(4);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

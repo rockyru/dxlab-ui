@@ -1384,8 +1384,22 @@
   color: var(--dx-muted);
 }
 
+/* Overlay for the docs ⌘K search: fixed over the page, dialog near the top. */
+.dx-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+  background: rgba(33, 28, 25, 0.42);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
 .dx-cmd-dialog {
-  width: min(500px, 100%);
+  width: min(560px, 100%);
   border-radius: var(--dx-radius-lg);
   border: 1px solid var(--dx-line);
   background: var(--dx-paper);
