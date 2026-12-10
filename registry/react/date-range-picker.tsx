@@ -357,7 +357,7 @@ export function DxDateRangePicker({
           data-placeholder={display ? undefined : ""}
           aria-labelledby={label ? `${triggerId}-label ${triggerId}` : undefined}
           aria-label={label ? undefined : ariaLabel}
-          className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex w-full cursor-pointer items-center gap-2 rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-paper,#fff)] px-[11px] py-2 text-left text-[13.5px] text-[var(--dx-ink,#211c19)] outline-none transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed data-[placeholder]:text-[var(--dx-muted,#665b54)] data-[state=open]:border-[var(--dx-accent,#ff5722)] data-[state=open]:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] motion-reduce:transition-none"
+          className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex w-full cursor-pointer items-center gap-2 rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] px-[11px] py-2 text-left text-[13.5px] text-[var(--dx-ink,#211c19)] outline-none transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed data-[placeholder]:text-[var(--dx-muted,#665b54)] data-[state=open]:border-[var(--dx-accent,#ff5722)] data-[state=open]:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] motion-reduce:transition-none"
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" className="shrink-0 text-[var(--dx-muted,#665b54)]">
             <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -469,7 +469,7 @@ export function DxDateRangePicker({
                                 const tabbable = visible(focused) ? sameDay(d, focused) : sameDay(d, view);
                                 const tone =
                                   isStart || isEnd
-                                    ? `bg-[var(--dx-accent,#ff5722)] font-semibold text-[var(--dx-on-accent,#fff)] ${isStart && isEnd ? "rounded-[var(--dx-radius-sm,5px)]" : isStart ? "rounded-l-[var(--dx-radius-sm,5px)]" : "rounded-r-[var(--dx-radius-sm,5px)]"}`
+                                    ? `bg-[var(--dx-accent,#ff5722)] font-semibold text-[var(--dx-on-accent,#211c19)] ${isStart && isEnd ? "rounded-[var(--dx-radius-sm,5px)]" : isStart ? "rounded-l-[var(--dx-radius-sm,5px)]" : "rounded-r-[var(--dx-radius-sm,5px)]"}`
                                     : inRange
                                       ? "bg-[var(--dx-accent-soft,#ffe2d2)] text-[var(--dx-accent-ink,#bd380f)]"
                                       : `rounded-[var(--dx-radius-sm,5px)] hover:bg-[var(--dx-wash,#fff9f5)] hover:text-[var(--dx-accent-ink,#bd380f)] ${isToday ? "font-bold text-[var(--dx-accent-ink,#bd380f)]" : "text-[var(--dx-ink,#211c19)]"}`;
@@ -515,7 +515,7 @@ export function DxDateRangePicker({
                       type="button"
                       disabled={!start || !end}
                       onClick={apply}
-                      className={`${btnClass} border-[var(--dx-accent,#ff5722)] bg-[var(--dx-accent,#ff5722)] text-[var(--dx-on-accent,#fff)] enabled:hover:border-[var(--dx-accent-ink,#bd380f)] enabled:hover:bg-[var(--dx-accent-ink,#bd380f)]`}
+                      className={`${btnClass} border-[var(--dx-accent,#ff5722)] bg-[var(--dx-accent,#ff5722)] text-[var(--dx-on-accent,#211c19)] enabled:hover:border-[color-mix(in_oklab,var(--dx-accent,#ff5722),white_14%)] enabled:hover:bg-[color-mix(in_oklab,var(--dx-accent,#ff5722),white_14%)]`}
                     >
                       Apply
                     </button>

@@ -117,7 +117,15 @@ export const dxDesignTokens: DxTokenItem[] = [
     cssVar: "--dx-border-strong",
     value: "#D9CCC3",
     darkValue: "#413834",
-    role: "Form inputs, secondary buttons & keycaps",
+    role: "Secondary buttons, keycaps & hover outlines",
+    group: "Surfaces & Lines",
+  },
+  {
+    name: "Input Border",
+    cssVar: "--dx-border-input",
+    value: "#8F8178",
+    darkValue: "#75695F",
+    role: "Form-control boundaries (3:1 on every surface, WCAG 1.4.11)",
     group: "Surfaces & Lines",
   },
   {

@@ -93,7 +93,7 @@ export function DxTokenInput({
         role="group"
         aria-label={label ? undefined : ariaLabel}
         onClick={() => inputRef.current?.focus()}
-        className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex cursor-text flex-wrap items-center gap-1.5 rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-paper,#fff)] px-2 py-1.5 transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-within:border-[var(--dx-accent,#ff5722)] focus-within:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] motion-reduce:transition-none"
+        className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex cursor-text flex-wrap items-center gap-1.5 rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] px-2 py-1.5 transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-within:border-[var(--dx-accent,#ff5722)] focus-within:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] motion-reduce:transition-none"
       >
         {value.length ? (
           <ul aria-label={label ? `${label} tokens` : "Tokens"} className="contents">

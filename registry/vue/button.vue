@@ -109,7 +109,7 @@ const props = withDefaults(
     color-mix(in oklab, var(--_base), black var(--_g))
   );
   border-color: color-mix(in oklab, var(--_base), black 24%);
-  --_fg: var(--dx-on-accent, #ffffff);
+  --_fg: var(--dx-on-accent, #211c19);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / var(--_hl)),
     var(--_drop),
@@ -127,7 +127,7 @@ const props = withDefaults(
     color-mix(in oklab, var(--dx-charcoal, #211c19), black var(--_g))
   );
   border-color: var(--dx-charcoal-edge, #0f0d0c);
-  --_fg: var(--dx-on-accent, #ffffff);
+  --_fg: var(--dx-inverse-ink, #ffffff);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(var(--_hl) * 0.7)), var(--_drop);
 }
 .dx-button--dark:hover:not(:disabled) {
@@ -177,7 +177,7 @@ const props = withDefaults(
 .dx-button--danger:hover:not(:disabled) {
   background: var(--dx-danger, #c2271a);
   border-color: color-mix(in oklab, var(--dx-danger, #c2271a), black 20%);
-  --_fg: var(--dx-on-accent, #ffffff);
+  --_fg: var(--dx-inverse-ink, #ffffff);
 }
 
 .dx-button[aria-pressed="true"] {

@@ -12,6 +12,8 @@
   --dx-surface-subtle: #faf8f6;
   --dx-line: #ede4dd;
   --dx-border-strong: #d9ccc3;
+  /* Form-control boundaries: 3:1 on every surface (WCAG 1.4.11). */
+  --dx-border-input: #8f8178;
   --dx-accent: #ff5722;
   --dx-accent-hover: #e64a19;
   --dx-accent-ink: #bd380f;
@@ -31,7 +33,7 @@
   --dx-warning-solid: #f59e0b;
   --dx-danger-solid: #ef4444;
   /* Text on solid accent / charcoal / danger fills. */
-  --dx-on-accent: #ffffff;
+  --dx-on-accent: #211c19;
   /* Fixed charcoal for the dark button, independent of the surface theme. */
   --dx-charcoal: #211c19;
   --dx-charcoal-edge: #0f0d0c;
@@ -71,6 +73,7 @@
   --dx-surface-subtle: #1b1715;
   --dx-line: #2b2522;
   --dx-border-strong: #3e3632;
+  --dx-border-input: #75695f;
   --dx-accent-soft: rgba(255, 87, 34, 0.18);
   --dx-accent-ink: #ff8a65;
   --dx-success: #4ade80;

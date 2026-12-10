@@ -87,7 +87,7 @@ const describedBy = computed(() => {
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--dx-border-strong, #d9ccc3);
+  border: 1px solid var(--dx-border-input, #8f8178);
   border-radius: var(--dx-radius-sm, 5px);
   background: var(--dx-paper, #ffffff);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;

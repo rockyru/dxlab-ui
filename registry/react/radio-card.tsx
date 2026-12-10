@@ -46,7 +46,7 @@ export function DxRadioCards({
         >
           <span
             aria-hidden="true"
-            className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-paper,#fff)] group-data-[state=checked]:border-[var(--dx-accent,#ff5722)]"
+            className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] group-data-[state=checked]:border-[var(--dx-accent,#ff5722)]"
           >
             <RadioGroup.Indicator className="size-2 rounded-full bg-[var(--dx-accent,#ff5722)]" />
           </span>

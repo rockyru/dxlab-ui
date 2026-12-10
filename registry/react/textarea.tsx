@@ -76,7 +76,7 @@ export function DxTextarea(
         className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] block max-h-[16em] min-h-[4.5em] w-full resize-none rounded-[var(--dx-radius-sm,5px)] border bg-[var(--dx-paper,#fff)] px-[11px] py-[9px] text-[13.5px] leading-normal text-[var(--dx-ink,#211c19)] outline-none transition-[border-color,box-shadow] [field-sizing:content] placeholder:text-[var(--dx-muted,#665b54)] placeholder:opacity-80 focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed motion-reduce:transition-none ${
           error
             ? "border-[var(--dx-danger,#c2271a)]"
-            : "border-[var(--dx-border-strong,#d9ccc3)] hover:border-[var(--dx-accent-secondary,#ff9254)]"
+            : "border-[var(--dx-border-input,#8f8178)] hover:border-[var(--dx-accent-secondary,#ff9254)]"
         } ${mono ? "font-mono !text-[12.5px]" : ""}`}
         {...props}
       />

@@ -54,7 +54,7 @@ export function DxRadioGroup({
                 value={o.value}
                 disabled={o.disabled}
                 aria-describedby={o.description ? `${itemId}-desc` : undefined}
-                className="mt-px inline-flex size-4 data-[disabled]:opacity-55 shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-paper,#fff)] p-0 outline-none transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] data-[disabled]:cursor-not-allowed data-[state=checked]:border-[var(--dx-accent,#ff5722)] motion-reduce:transition-none"
+                className="mt-px inline-flex size-4 data-[disabled]:opacity-55 shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] p-0 outline-none transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] data-[disabled]:cursor-not-allowed data-[state=checked]:border-[var(--dx-accent,#ff5722)] motion-reduce:transition-none"
               >
                 <RadioGroup.Indicator className="size-2 rounded-full bg-[var(--dx-accent,#ff5722)]" />
               </RadioGroup.Item>

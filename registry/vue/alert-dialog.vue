@@ -181,7 +181,7 @@ const open = defineModel<boolean>("open", { default: false });
   --_base: var(--dx-accent, #ff5722);
   border-color: transparent;
   background: color-mix(in oklab, var(--_base), black 30%);
-  color: var(--dx-on-accent, #ffffff);
+  color: var(--dx-inverse-ink, #ffffff);
 }
 .dx-alert-dialog[data-tone="danger"] .dx-alert-dialog__btn--action {
   --_base: var(--dx-danger-solid, #ef4444);

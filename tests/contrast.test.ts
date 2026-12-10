@@ -96,8 +96,18 @@ test("pairs in a colour syntax the scorer cannot read are reported, not silently
   assert.deepEqual(unscoredContrastPairs(registryTokens), []);
 });
 
+test("every shipped token pair meets its WCAG ratio, so the prompt lists no gaps", () => {
+  const failing = scoreTokenSet(registryTokens).filter((s) => !s.pass);
+  assert.deepEqual(failing.map((s) => `${s.fg} on ${s.bg} (${s.mode}) ${s.ratio}`), []);
+  assert.ok(!buildContrastPromptSection().includes("Known gaps"));
+});
+
 test("the AI prompt names the mode of each known gap", () => {
-  const gaps = buildContrastPromptSection().split("\n").pop()!;
+  const scores = scoreTokenSet({
+    light: { ...registryTokens.light, "dx-on-accent": "#ffffff" },
+    dark: registryTokens.dark,
+  });
+  const gaps = buildContrastPromptSection(scores).split("\n").pop()!;
   assert.ok(gaps.includes("dx-on-accent on dx-accent (light)"));
   assert.ok(gaps.includes("dx-on-accent on dx-accent (dark)"));
 });

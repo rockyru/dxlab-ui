@@ -39,13 +39,13 @@ const variantStyle: Record<DxButtonVariant, React.CSSProperties> = {
   primary: {
     background: `linear-gradient(180deg, color-mix(in oklab, ${base}, white ${g}), color-mix(in oklab, ${base}, black ${g}))`,
     borderColor: `color-mix(in oklab, ${base}, black 24%)`,
-    color: "var(--dx-on-accent,#fff)",
+    color: "var(--dx-on-accent,#211c19)",
     boxShadow: `inset 0 1px 0 rgb(255 255 255/${hl}), ${drop}, 0 calc(${d}*2) calc(${d}*5) color-mix(in oklab, ${base} 24%, transparent)`,
   },
   dark: {
     background: `linear-gradient(180deg, color-mix(in oklab, var(--dx-charcoal,#211c19), white calc(${g} + 6%)), color-mix(in oklab, var(--dx-charcoal,#211c19), black ${g}))`,
     borderColor: "var(--dx-charcoal-edge,#0f0d0c)",
-    color: "var(--dx-on-accent,#fff)",
+    color: "var(--dx-inverse-ink,#fff)",
     boxShadow: `inset 0 1px 0 rgb(255 255 255/calc(${hl}*0.7)), ${drop}`,
   },
   secondary: {
