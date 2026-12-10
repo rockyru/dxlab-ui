@@ -228,6 +228,33 @@ test("dx-tokens theme item carries every --dx-* token from app/assets/dxlab-ui.c
   }
 });
 
+test("dx-shadcn maps every standard shadcn variable onto a real --dx-* token", async () => {
+  const { buildShadcnBridgeRegistryItem, buildDxTokensRegistryItem, registryItemUrl } = await import("../app/data/uiLibrary.ts");
+  const origin = "http://ui.localhost:3001";
+  const tokens = buildDxTokensRegistryItem().cssVars?.light ?? {};
+  for (const framework of ["react", "vue"] as const) {
+    const item = buildShadcnBridgeRegistryItem(framework, origin);
+    assert.equal(item.name, "dx-shadcn");
+    assert.equal(item.type, "registry:theme");
+    assert.deepEqual(item.registryDependencies, [registryItemUrl("dx-tokens", framework, origin)]);
+    // Same map in light and dark, so the dark block re-reads the dark tokens.
+    assert.deepEqual(item.cssVars?.dark, item.cssVars?.light);
+    const vars = item.cssVars?.light ?? {};
+    for (const name of [
+      "background", "foreground", "card", "card-foreground", "popover", "popover-foreground",
+      "primary", "primary-foreground", "secondary", "secondary-foreground", "muted", "muted-foreground",
+      "accent", "accent-foreground", "destructive", "border", "input", "ring", "radius",
+    ]) {
+      assert.ok(vars[name], `dx-shadcn is missing --${name}`);
+    }
+    for (const [name, value] of Object.entries(vars)) {
+      const m = /^var\(--(dx-[\w-]+)\)$/.exec(value);
+      assert.ok(m, `--${name} must be a single var(--dx-*): ${value}`);
+      assert.ok(m[1] in tokens, `--${name} points at --${m[1]}, which dx-tokens does not define`);
+    }
+  }
+});
+
 test("every registry item depends on dx-tokens (and on any registry file it imports) by absolute URL", async () => {
   const { registryItemUrl } = await import("../app/data/uiLibrary.ts");
   const origin = "http://ui.localhost:3001";

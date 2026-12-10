@@ -291,6 +291,68 @@ export function buildDxTokensRegistryItem(): ShadcnRegistryPayload {
   };
 }
 
+/** Registry name of the item that maps shadcn's variables onto the --dx-* tokens. */
+export const DX_SHADCN_ITEM = "dx-shadcn";
+
+/**
+ * shadcn's standard theme variables, each pointing at a --dx-* token, so
+ * shadcn components in the same app follow the DXLAB theme (accent presets
+ * and custom themes included). Written to both light and dark: a var()
+ * resolves where it is declared, so the dark block re-reads the dark tokens.
+ */
+export const SHADCN_VARIABLE_MAP: Record<string, string> = {
+  background: "var(--dx-paper)",
+  foreground: "var(--dx-ink)",
+  card: "var(--dx-paper)",
+  "card-foreground": "var(--dx-ink)",
+  popover: "var(--dx-paper)",
+  "popover-foreground": "var(--dx-ink)",
+  primary: "var(--dx-accent-fill)",
+  "primary-foreground": "var(--dx-on-accent)",
+  secondary: "var(--dx-recess)",
+  "secondary-foreground": "var(--dx-ink)",
+  muted: "var(--dx-recess)",
+  "muted-foreground": "var(--dx-muted)",
+  accent: "var(--dx-accent-soft)",
+  "accent-foreground": "var(--dx-accent-ink)",
+  destructive: "var(--dx-danger)",
+  border: "var(--dx-line)",
+  input: "var(--dx-border-input)",
+  ring: "var(--dx-accent)",
+  radius: "var(--dx-radius-lg)",
+  "chart-1": "var(--dx-accent)",
+  "chart-2": "var(--dx-accent-secondary)",
+  "chart-3": "var(--dx-success-solid)",
+  "chart-4": "var(--dx-warning-solid)",
+  "chart-5": "var(--dx-danger-solid)",
+  sidebar: "var(--dx-wash)",
+  "sidebar-foreground": "var(--dx-ink)",
+  "sidebar-primary": "var(--dx-accent-fill)",
+  "sidebar-primary-foreground": "var(--dx-on-accent)",
+  "sidebar-accent": "var(--dx-recess)",
+  "sidebar-accent-foreground": "var(--dx-ink)",
+  "sidebar-border": "var(--dx-line)",
+  "sidebar-ring": "var(--dx-accent)",
+};
+
+/** The `dx-shadcn` theme item: shadcn's variables, defined from dx-tokens. */
+export function buildShadcnBridgeRegistryItem(
+  framework: "react" | "vue" = "react",
+  origin = DEFAULT_REGISTRY_ORIGIN,
+): ShadcnRegistryPayload {
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: DX_SHADCN_ITEM,
+    type: "registry:theme",
+    title: "DXLAB UI tokens for shadcn components",
+    author: "DXLAB <https://ui.dxlab.cloud>",
+    description:
+      "Points shadcn's standard variables (--background, --primary, --border, --ring, --radius…) at the --dx-* tokens, so shadcn and DXLAB UI components share one theme. Replaces the values of those variables in your CSS.",
+    registryDependencies: [registryItemUrl(DX_TOKENS_ITEM, framework, origin)],
+    cssVars: { light: { ...SHADCN_VARIABLE_MAP }, dark: { ...SHADCN_VARIABLE_MAP } },
+  };
+}
+
 /** Registry name of an accent preset item, e.g. dx-theme-cobalt. */
 export const DX_THEME_ITEM = "dx-theme";
 export const themeItemName = (preset: AccentPresetKey) => `${DX_THEME_ITEM}-${preset}`;
@@ -377,8 +439,8 @@ export function customThemeItemUrl(
 }
 
 /**
- * The theme item a registry slug names: a preset (dx-theme-cobalt) or the
- * custom dx-theme, built from `query`. Undefined when the slug is not a theme;
+ * The theme item a registry slug names: dx-shadcn, a preset (dx-theme-cobalt)
+ * or the custom dx-theme, built from `query`. Undefined when the slug is not a theme;
  * null when it is dx-theme but the query has no valid ?accent=#rrggbb.
  */
 export function resolveThemeRegistryItem(
@@ -387,6 +449,7 @@ export function resolveThemeRegistryItem(
   framework: "react" | "vue" = "react",
   origin = DEFAULT_REGISTRY_ORIGIN,
 ): ShadcnRegistryPayload | null | undefined {
+  if (slug === DX_SHADCN_ITEM) return buildShadcnBridgeRegistryItem(framework, origin);
   const preset = ACCENT_PRESET_KEYS.find((k) => themeItemName(k) === slug);
   if (preset) return buildPresetThemeRegistryItem(preset, framework, origin);
   if (slug !== DX_THEME_ITEM) return undefined;
