@@ -469,7 +469,7 @@ export function DxDateRangePicker({
                                 const tabbable = visible(focused) ? sameDay(d, focused) : sameDay(d, view);
                                 const tone =
                                   isStart || isEnd
-                                    ? `bg-[var(--dx-accent,#ff5722)] font-semibold text-[var(--dx-on-accent,#211c19)] ${isStart && isEnd ? "rounded-[var(--dx-radius-sm,5px)]" : isStart ? "rounded-l-[var(--dx-radius-sm,5px)]" : "rounded-r-[var(--dx-radius-sm,5px)]"}`
+                                    ? `bg-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] font-semibold text-[var(--dx-on-accent,#fff)] ${isStart && isEnd ? "rounded-[var(--dx-radius-sm,5px)]" : isStart ? "rounded-l-[var(--dx-radius-sm,5px)]" : "rounded-r-[var(--dx-radius-sm,5px)]"}`
                                     : inRange
                                       ? "bg-[var(--dx-accent-soft,#ffe2d2)] text-[var(--dx-accent-ink,#bd380f)]"
                                       : `rounded-[var(--dx-radius-sm,5px)] hover:bg-[var(--dx-wash,#fff9f5)] hover:text-[var(--dx-accent-ink,#bd380f)] ${isToday ? "font-bold text-[var(--dx-accent-ink,#bd380f)]" : "text-[var(--dx-ink,#211c19)]"}`;
@@ -515,7 +515,7 @@ export function DxDateRangePicker({
                       type="button"
                       disabled={!start || !end}
                       onClick={apply}
-                      className={`${btnClass} border-[var(--dx-accent,#ff5722)] bg-[var(--dx-accent,#ff5722)] text-[var(--dx-on-accent,#211c19)] enabled:hover:border-[color-mix(in_oklab,var(--dx-accent,#ff5722),white_14%)] enabled:hover:bg-[color-mix(in_oklab,var(--dx-accent,#ff5722),white_14%)]`}
+                      className={`${btnClass} border-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] bg-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] text-[var(--dx-on-accent,#fff)] enabled:hover:border-[color-mix(in_oklab,var(--dx-accent-fill,var(--dx-accent,#c43c0e)),black_12%)] enabled:hover:bg-[color-mix(in_oklab,var(--dx-accent-fill,var(--dx-accent,#c43c0e)),black_12%)]`}
                     >
                       Apply
                     </button>

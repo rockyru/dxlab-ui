@@ -1,3 +1,20 @@
+// Applies a saved accent theme before first paint. Pages are prerendered with
+// the default accent, so without this a returning user would see it flash.
+// app/plugins/theme-prefs.client.ts writes the entry and removes this style
+// once the app has taken over. Values are re-checked here, so a tampered entry
+// can only set --dx-* variables to plain colours.
+const THEME_BOOT_SCRIPT = `(function(){try{
+var s=JSON.parse(localStorage.getItem("dx-ui-accent-theme")||"null");
+if(!s||!s.vars)return;
+var ok=function(k,v){return /^dx-[a-z-]+$/.test(k)&&typeof v==="string"&&/^(#[0-9a-f]{6}|rgba?\\([0-9., ]+\\))$/i.test(v)};
+var css="";
+["light","dark"].forEach(function(m){var o=s.vars[m]||{},d="";
+for(var k in o)if(ok(k,o[k]))d+="--"+k+":"+o[k]+" !important;";
+if(d)css+=(m==="light"?":root,[data-dx-surface]":"[data-dx-surface=\\"dark\\"]")+"{"+d+"}"});
+if(!css)return;
+var el=document.createElement("style");el.id="dx-theme-boot";el.textContent=css;document.head.appendChild(el);
+}catch(e){}})();`;
+
 export default defineNuxtConfig({
   // Registry files are the single source of truth: the site renders the same
   // component that `shadcn add` installs. Add a file here as each primitive moves over.
@@ -31,6 +48,7 @@ export default defineNuxtConfig({
     pageTransition: { name: "page", mode: "out-in" },
     head: {
       htmlAttrs: { lang: "en" },
+      script: [{ innerHTML: THEME_BOOT_SCRIPT, tagPosition: "head" }],
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },

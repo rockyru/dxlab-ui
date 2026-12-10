@@ -19,6 +19,9 @@
   --dx-accent-ink: #bd380f;
   --dx-accent-secondary: #ff9254;
   --dx-accent-soft: #ffe2d2;
+  /* Solid fills that carry a label (primary button, checked box, selected day):
+     deep enough for a white --dx-on-accent at 5:1. --dx-accent stays the brand colour. */
+  --dx-accent-fill: #c43c0e;
   --dx-success: #15803d;
   --dx-success-bg: #ecfdf3;
   --dx-success-border: #bbf7d0;
@@ -32,8 +35,8 @@
   --dx-success-solid: #22c55e;
   --dx-warning-solid: #f59e0b;
   --dx-danger-solid: #ef4444;
-  /* Text on solid accent / charcoal / danger fills. */
-  --dx-on-accent: #211c19;
+  /* Label and icon colour on --dx-accent-fill. */
+  --dx-on-accent: #ffffff;
   /* Fixed charcoal for the dark button, independent of the surface theme. */
   --dx-charcoal: #211c19;
   --dx-charcoal-edge: #0f0d0c;
@@ -673,6 +676,48 @@
   color: var(--dx-ink);
   font-weight: 640;
   box-shadow: 0 1px 2px rgba(33, 28, 25, 0.08);
+}
+
+.dx-accent-swatches {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.dx-accent-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--swatch);
+  border: 1px solid color-mix(in srgb, var(--dx-ink) 18%, transparent);
+  box-shadow: 0 0 0 2px var(--dx-paper);
+  transition: box-shadow 0.14s ease;
+}
+
+.dx-accent-swatch.is-custom {
+  background:
+    radial-gradient(circle, var(--swatch) 0 44%, transparent 46%),
+    conic-gradient(#ff5722, #f5b700, #0d8a47, #0052ff, #7c3aed, #e91e63, #ff5722);
+}
+
+.dx-accent-swatch.is-active {
+  box-shadow:
+    0 0 0 2px var(--dx-paper),
+    0 0 0 4px var(--dx-ink);
+}
+
+.dx-accent-swatch:focus-visible {
+  outline: 2px solid var(--dx-accent);
+  outline-offset: 4px;
+}
+
+.dx-accent-customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--dx-accent-ink);
 }
 
 .dx-meta-links {
@@ -2001,12 +2046,12 @@
   flex-shrink: 0;
   margin-top: 1px;
   font-size: 10px;
-  color: #ffffff;
+  color: var(--dx-on-accent);
 }
 
 .dx-check-card.is-selected .dx-check-box {
-  background: var(--dx-accent);
-  border-color: var(--dx-accent);
+  background: var(--dx-accent-fill, var(--dx-accent));
+  border-color: var(--dx-accent-fill, var(--dx-accent));
 }
 
 .dx-radio-dot {
@@ -2105,8 +2150,8 @@
 }
 
 .dx-cal-day.is-picked {
-  background: var(--dx-accent);
-  color: #ffffff;
+  background: var(--dx-accent-fill, var(--dx-accent));
+  color: var(--dx-on-accent);
   font-weight: 640;
 }
 
@@ -3349,6 +3394,7 @@
   .dx-doc-pager-card { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-mini-pills { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-mini-pill { corner-shape: squircle; border-radius: calc(calc(var(--dx-radius-sm) - 1px) * 1.75); }
+  .dx-accent-swatch { corner-shape: round; border-radius: 999px; }
   .dx-dir-card { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg) * 1.75); }
   .dx-icon-tile { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-spinner { corner-shape: round; border-radius: 999px; }

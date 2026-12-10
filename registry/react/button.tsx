@@ -27,7 +27,7 @@ export interface DxButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElem
  * --dx-btn-base, --dx-btn-radius, --dx-btn-highlight (0–1),
  * --dx-btn-depth, --dx-btn-gradient, --dx-btn-shadow-alpha
  */
-const base = "var(--dx-btn-base,var(--dx-accent,#ff5722))";
+const base = "var(--dx-btn-base,var(--dx-accent-fill,var(--dx-accent,#c43c0e)))";
 const hl = "var(--dx-btn-highlight,0.22)";
 /* --_d is lowered by the active: class below, so the shadow tightens on press. */
 const d = "var(--_d,var(--dx-btn-depth,2px))";
@@ -39,7 +39,7 @@ const variantStyle: Record<DxButtonVariant, React.CSSProperties> = {
   primary: {
     background: `linear-gradient(180deg, color-mix(in oklab, ${base}, white ${g}), color-mix(in oklab, ${base}, black ${g}))`,
     borderColor: `color-mix(in oklab, ${base}, black 24%)`,
-    color: "var(--dx-on-accent,#211c19)",
+    color: "var(--dx-on-accent,#fff)",
     boxShadow: `inset 0 1px 0 rgb(255 255 255/${hl}), ${drop}, 0 calc(${d}*2) calc(${d}*5) color-mix(in oklab, ${base} 24%, transparent)`,
   },
   dark: {

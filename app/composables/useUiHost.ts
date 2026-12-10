@@ -1,74 +1,23 @@
 import { registryTokens } from "~/data/ui/registrySources.generated";
+import {
+  ACCENT_PRESETS,
+  applyOverrides,
+  deriveAccentTheme,
+  normalizeHex,
+  type AccentPresetKey,
+  type AccentTheme,
+  type ThemeOverrides,
+} from "~/data/themes";
 export type UiThemeMode = "light" | "warm" | "dark";
 export type UiRadiusPreset = "sharp" | "machined" | "soft";
-export type UiAccentPreset = "signal" | "cobalt" | "phosphor" | "mono";
+/** A shipped accent preset, or "custom" for a theme built from any brand colour. */
+export type UiAccentPreset = AccentPresetKey | "custom";
 
 export interface UiTocHeading {
   id: string;
   text: string;
   depth?: 2 | 3;
 }
-
-export const UI_ACCENT_PRESETS: Record<
-  UiAccentPreset,
-  {
-    label: string;
-    accent: string;
-    hover: string;
-    ink: string;
-    darkInk: string;
-    /** Label colour on the accent fill (4.5:1). */
-    onAccent: string;
-    secondary: string;
-    soft: string;
-    darkSoft: string;
-  }
-> = {
-  signal: {
-    label: "Signal",
-    accent: "#FF5722",
-    hover: "#E64A19",
-    ink: "#BD380F",
-    darkInk: "#FF8A65",
-    onAccent: "#211C19",
-    secondary: "#FF9254",
-    soft: "#FFE2D2",
-    darkSoft: "rgba(255, 87, 34, 0.18)",
-  },
-  mono: {
-    label: "Ink",
-    accent: "#211C19",
-    hover: "#000000",
-    ink: "#211C19",
-    darkInk: "#F5F1ED",
-    onAccent: "#FFFFFF",
-    secondary: "#665B54",
-    soft: "#EAE4DF",
-    darkSoft: "rgba(245, 241, 237, 0.16)",
-  },
-  cobalt: {
-    label: "Cobalt",
-    accent: "#0052FF",
-    hover: "#0040CC",
-    ink: "#003ECB",
-    darkInk: "#75A4FF",
-    onAccent: "#FFFFFF",
-    secondary: "#4D88FF",
-    soft: "#DCE8FF",
-    darkSoft: "rgba(0, 82, 255, 0.22)",
-  },
-  phosphor: {
-    label: "Emerald",
-    accent: "#0D8A47",
-    hover: "#0A6E38",
-    ink: "#0A6E38",
-    darkInk: "#4ADE80",
-    onAccent: "#FFFFFF",
-    secondary: "#34B36E",
-    soft: "#D6F5E3",
-    darkSoft: "rgba(13, 138, 71, 0.22)",
-  },
-};
 
 export const UI_RADIUS_PRESETS: Record<
   UiRadiusPreset,
@@ -79,23 +28,27 @@ export const UI_RADIUS_PRESETS: Record<
   soft: { label: "Rounded", sm: "8px", md: "12px", lg: "16px" },
 };
 
-/** Accent tokens (names without the leading --) an accent preset sets in one mode. */
-export function accentTokenOverrides(
-  preset: UiAccentPreset,
-  isDark: boolean,
-): Record<string, string> {
-  const acc = UI_ACCENT_PRESETS[preset];
-  const mono = preset === "mono" && isDark;
-  return {
-    "dx-accent": mono ? "#F5F1ED" : acc.accent,
-    "dx-accent-hover": mono ? "#FFFFFF" : acc.hover,
-    "dx-accent-ink": isDark ? acc.darkInk : acc.ink,
-    "dx-accent-secondary": acc.secondary,
-    "dx-accent-soft": isDark ? acc.darkSoft : acc.soft,
-    // Ink in dark mode fills the accent near-white, so its label must be dark.
-    "dx-on-accent": mono ? "#211C19" : acc.onAccent,
-  };
+/**
+ * The custom theme before overrides: the preset it was edited from, or the
+ * theme derived from the brand colour.
+ */
+export function customBaseTheme(customAccent: string, customBase: AccentPresetKey | null): AccentTheme {
+  if (customBase) return ACCENT_PRESETS[customBase].theme;
+  return deriveAccentTheme(normalizeHex(customAccent) ?? DEFAULT_CUSTOM_ACCENT);
 }
+
+/** The accent theme in effect: a preset, or the custom base plus its overrides. */
+export function resolveAccentTheme(
+  preset: UiAccentPreset,
+  customAccent: string,
+  customOverrides: ThemeOverrides,
+  customBase: AccentPresetKey | null = null,
+): AccentTheme {
+  if (preset !== "custom") return ACCENT_PRESETS[preset].theme;
+  return applyOverrides(customBaseTheme(customAccent, customBase), customOverrides);
+}
+
+export const DEFAULT_CUSTOM_ACCENT = "#7c3aed";
 
 export function useUiHost() {
   const reqUrl = useRequestURL();
@@ -109,6 +62,12 @@ export function useUiHost() {
     () => "machined",
   );
   const accentPreset = useState<UiAccentPreset>("dx-ui-accent", () => "signal");
+  /** Brand colour for the "custom" accent; the theme is derived from it. */
+  const customAccent = useState<string>("dx-ui-custom-accent", () => DEFAULT_CUSTOM_ACCENT);
+  /** Per-token edits on top of the derived custom theme. */
+  const customOverrides = useState<ThemeOverrides>("dx-ui-custom-overrides", () => ({}));
+  /** The preset a custom theme was edited from (its tokens reset to that preset), or null. */
+  const customBase = useState<AccentPresetKey | null>("dx-ui-custom-base", () => null);
   const preferredFramework = useState<"react" | "vue">(
     "dx-ui-framework",
     () => "react",
@@ -136,56 +95,41 @@ export function useUiHost() {
     };
   });
 
+  const accentTheme = computed(() =>
+    resolveAccentTheme(accentPreset.value, customAccent.value, customOverrides.value, customBase.value),
+  );
+
   const calibrationVars = computed<Record<string, string>>(() =>
     Object.fromEntries(
       Object.entries(
-        accentTokenOverrides(accentPreset.value, theme.value === "dark"),
+        theme.value === "dark" ? accentTheme.value.dark : accentTheme.value.light,
       ).map(([k, v]) => [`--${k}`, v]),
     ),
   );
 
-  /** The shipped dx-tokens with the chosen accent preset applied, per mode. */
-  const calibratedTokens = computed(() => ({
-    light: { ...registryTokens.light, ...accentTokenOverrides(accentPreset.value, false) },
-    dark: { ...registryTokens.dark, ...accentTokenOverrides(accentPreset.value, true) },
+  /** The shipped dx-tokens with the chosen accent theme applied, per mode. */
+  const calibratedTokens = computed<{ light: Record<string, string>; dark: Record<string, string> }>(() => ({
+    light: { ...registryTokens.light, ...accentTheme.value.light },
+    dark: { ...registryTokens.dark, ...accentTheme.value.dark },
   }));
 
+  /** Every --dx-* token with the chosen accent and radius, light and dark. */
   function exportCalibratedCss(): string {
     const rad = UI_RADIUS_PRESETS[radiusPreset.value];
-    const acc = UI_ACCENT_PRESETS[accentPreset.value];
+    const light: Record<string, string> = {
+      ...calibratedTokens.value.light,
+      "dx-radius-sm": rad.sm,
+      "dx-radius-md": rad.md,
+      "dx-radius-lg": rad.lg,
+    };
+    const dark = calibratedTokens.value.dark;
+    const block = (sel: string, tokens: Record<string, string>) =>
+      [`${sel} {`, ...Object.entries(tokens).map(([k, v]) => `  --${k}: ${v};`), "}"].join("\n");
     return [
-      "/* DXLAB UI — Design System CSS Variables */",
-      ":root {",
-      "  --dx-ink: #211C19;",
-      "  --dx-muted: #665B54;",
-      "  --dx-paper: #FFFFFF;",
-      "  --dx-wash: #FFF9F5;",
-      "  --dx-surface-subtle: #FAF8F6;",
-      "  --dx-line: #EDE4DD;",
-      "  --dx-border-strong: #D9CCC3;",
-      "  --dx-border-input: #8F8178;",
-      `  --dx-accent: ${acc.accent};`,
-      `  --dx-accent-hover: ${acc.hover};`,
-      `  --dx-accent-ink: ${acc.ink};`,
-      `  --dx-accent-soft: ${acc.soft};`,
-      `  --dx-on-accent: ${acc.onAccent};`,
-      `  --dx-radius-sm: ${rad.sm};`,
-      `  --dx-radius-md: ${rad.md};`,
-      `  --dx-radius-lg: ${rad.lg};`,
-      "}",
+      "/* DXLAB UI — dx-tokens with your accent and radius */",
+      block(":root", light),
       "",
-      '[data-dx-surface="dark"], .dark {',
-      "  --dx-ink: #F5F1ED;",
-      "  --dx-muted: #A99E96;",
-      "  --dx-paper: #161311;",
-      "  --dx-wash: #1F1B18;",
-      "  --dx-surface-subtle: #120F0E;",
-      "  --dx-line: #2B2522;",
-      "  --dx-border-strong: #3E3632;",
-      "  --dx-border-input: #75695F;",
-      `  --dx-accent-ink: ${acc.darkInk};`,
-      `  --dx-accent-soft: ${acc.darkSoft};`,
-      "}",
+      block('[data-dx-surface="dark"], .dark', dark),
     ].join("\n");
   }
 
@@ -195,6 +139,10 @@ export function useUiHost() {
     theme,
     radiusPreset,
     accentPreset,
+    customAccent,
+    customOverrides,
+    customBase,
+    accentTheme,
     preferredFramework,
     tocItems,
     activeTocId,

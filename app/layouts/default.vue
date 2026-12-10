@@ -5,6 +5,7 @@ import {
   UI_RADIUS_PRESETS,
   type UiRadiusPreset,
 } from "~/composables/useUiHost";
+import { ACCENT_PRESETS, ACCENT_PRESET_KEYS } from "~/data/themes";
 import { uiCategories, uiComponents } from "~/data/uiLibrary";
 
 const route = useRoute();
@@ -13,6 +14,8 @@ const {
   mainSiteOrigin,
   theme,
   radiusPreset,
+  accentPreset,
+  customAccent,
   preferredFramework,
   tocItems,
   activeTocId,
@@ -414,6 +417,36 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
                 {{ UI_RADIUS_PRESETS[rKey].label }}
               </button>
             </div>
+          </div>
+
+          <div class="dx-studio-control">
+            <span class="dx-studio-label">Accent</span>
+            <div class="dx-accent-swatches" role="group" aria-label="Accent colour">
+              <button
+                v-for="aKey in ACCENT_PRESET_KEYS"
+                :key="aKey"
+                type="button"
+                :aria-pressed="accentPreset === aKey"
+                :aria-label="ACCENT_PRESETS[aKey].label"
+                :title="ACCENT_PRESETS[aKey].label"
+                :class="['dx-accent-swatch', { 'is-active': accentPreset === aKey }]"
+                :style="{ '--swatch': ACCENT_PRESETS[aKey].theme.light['dx-accent'] }"
+                @click="accentPreset = aKey"
+              />
+              <button
+                type="button"
+                :aria-pressed="accentPreset === 'custom'"
+                :aria-label="`Custom (${customAccent})`"
+                :title="`Custom (${customAccent})`"
+                :class="['dx-accent-swatch is-custom', { 'is-active': accentPreset === 'custom' }]"
+                :style="{ '--swatch': customAccent }"
+                @click="accentPreset = 'custom'"
+              />
+            </div>
+            <NuxtLink to="/tokens#theme-builder" class="dx-accent-customize">
+              Customize theme
+              <UiIcon name="arrow-right" :size="12" />
+            </NuxtLink>
           </div>
         </div>
 

@@ -21,7 +21,7 @@ export function DxCheckboxCard({ title, description, className = "", ...props }:
     >
       <span
         aria-hidden="true"
-        className="supports-[corner-shape:squircle]:rounded-[calc(max(0px,calc(var(--dx-radius-sm,5px)-1px))*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[max(0px,calc(var(--dx-radius-sm,5px)-1px))] border-[1.5px] border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] text-[var(--dx-on-accent,#211c19)] group-data-[state=checked]:border-[var(--dx-accent,#ff5722)] group-data-[state=checked]:bg-[var(--dx-accent,#ff5722)] group-data-[state=indeterminate]:border-[var(--dx-accent,#ff5722)] group-data-[state=indeterminate]:bg-[var(--dx-accent,#ff5722)]"
+        className="supports-[corner-shape:squircle]:rounded-[calc(max(0px,calc(var(--dx-radius-sm,5px)-1px))*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[max(0px,calc(var(--dx-radius-sm,5px)-1px))] border-[1.5px] border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] text-[var(--dx-on-accent,#fff)] group-data-[state=checked]:border-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] group-data-[state=checked]:bg-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] group-data-[state=indeterminate]:border-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))] group-data-[state=indeterminate]:bg-[var(--dx-accent-fill,var(--dx-accent,#c43c0e))]"
       >
         <Checkbox.Indicator className="inline-flex">
           {props.checked === "indeterminate" ? (

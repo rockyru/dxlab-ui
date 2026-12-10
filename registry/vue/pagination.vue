@@ -94,9 +94,9 @@ function go(n: number) {
   outline-offset: 2px;
 }
 .dx-pagination__btn[data-current] {
-  border-color: var(--dx-accent, #ff5722);
-  background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #211c19);
+  border-color: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  background: var(--dx-accent-fill, var(--dx-accent, #c43c0e));
+  color: var(--dx-on-accent, #ffffff);
 }
 .dx-pagination__btn:disabled {
   opacity: 0.45;

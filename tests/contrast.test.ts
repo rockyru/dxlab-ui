@@ -104,10 +104,10 @@ test("every shipped token pair meets its WCAG ratio, so the prompt lists no gaps
 
 test("the AI prompt names the mode of each known gap", () => {
   const scores = scoreTokenSet({
-    light: { ...registryTokens.light, "dx-on-accent": "#ffffff" },
+    light: { ...registryTokens.light, "dx-accent-fill": "#ff5722" },
     dark: registryTokens.dark,
   });
   const gaps = buildContrastPromptSection(scores).split("\n").pop()!;
-  assert.ok(gaps.includes("dx-on-accent on dx-accent (light)"));
-  assert.ok(gaps.includes("dx-on-accent on dx-accent (dark)"));
+  assert.ok(gaps.includes("dx-on-accent on dx-accent-fill (light)"));
+  assert.ok(gaps.includes("dx-on-accent on dx-accent-fill (dark)"));
 });

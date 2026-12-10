@@ -51,7 +51,7 @@ const props = withDefaults(
    --dx-btn-base, --dx-btn-radius, --dx-btn-highlight (0–1),
    --dx-btn-depth, --dx-btn-gradient, --dx-btn-shadow-alpha */
 .dx-button {
-  --_base: var(--dx-btn-base, var(--dx-accent, #ff5722));
+  --_base: var(--dx-btn-base, var(--dx-accent-fill, var(--dx-accent, #c43c0e)));
   --_hl: var(--dx-btn-highlight, 0.22);
   --_d: var(--dx-btn-depth, 2px);
   --_g: var(--dx-btn-gradient, 10%);
@@ -109,7 +109,7 @@ const props = withDefaults(
     color-mix(in oklab, var(--_base), black var(--_g))
   );
   border-color: color-mix(in oklab, var(--_base), black 24%);
-  --_fg: var(--dx-on-accent, #211c19);
+  --_fg: var(--dx-on-accent, #ffffff);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / var(--_hl)),
     var(--_drop),
