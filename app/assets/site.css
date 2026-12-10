@@ -530,9 +530,6 @@ summary {
   margin-top: 12px;
   color: var(--muted);
 }
-footer {
-  border-top: 1px solid var(--line);
-}
 .page-intro {
   max-width: 850px;
   margin: 15px 0 44px;
