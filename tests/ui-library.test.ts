@@ -15,9 +15,9 @@ import {
   uiPillars,
 } from "../app/data/uiLibrary.ts";
 
-test("DXLAB UI registry covers all 4 BoardUI pillars across 79 unique items", () => {
-  assert.equal(uiComponents.length, 79);
-  assert.equal(dxIcons.length, 69);
+test("DXLAB UI registry covers all 4 BoardUI pillars across 85 unique items", () => {
+  assert.equal(uiComponents.length, 85);
+  assert.equal(dxIcons.length, 74);
   for (const iconDef of dxIcons) {
     assert.ok(iconDef.paths.length >= 1, `Icon ${iconDef.name} missing SVG paths`);
   }
@@ -158,7 +158,7 @@ test("every registry slug is wired: primitives fileName and ShowcasePreview impo
     .readdirSync(path.resolve(root, "registry/vue"))
     .filter((f) => f.endsWith(".vue"))
     .map((f) => f.replace(/\.vue$/, ""));
-  assert.equal(slugs.length, 46);
+  assert.equal(slugs.length, 52);
   const primitives = fs.readFileSync(path.resolve(root, "app/data/ui/primitives.ts"), "utf8");
   const preview = fs.readFileSync(path.resolve(root, "app/components/dx/ShowcasePreview.vue"), "utf8");
   for (const slug of slugs) {

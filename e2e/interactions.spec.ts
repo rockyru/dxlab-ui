@@ -290,3 +290,141 @@ test("navigation-menu: items with no href and no links are skipped", async ({ pa
   const nav = stage(page).getByRole("navigation", { name: "Docs site" });
   await expect(nav.getByRole("listitem").filter({ hasText: "Changelog" })).toHaveCount(0);
 });
+
+test("table: sortable headers cycle ascending, descending, off", async ({ page }) => {
+  await open(page, "table");
+  const table = stage(page).getByRole("table", { name: "Workers" });
+  const firstWorker = () => table.locator("tbody tr").first().locator("td").first();
+  // The demo starts sorted by requests, highest first.
+  const requests = table.getByRole("columnheader", { name: /Requests/ });
+  await expect(requests).toHaveAttribute("aria-sort", "descending");
+  await expect(firstWorker()).toHaveText("api-gateway");
+
+  const worker = table.getByRole("columnheader", { name: /Worker/ });
+  await worker.getByRole("button").click();
+  await expect(worker).toHaveAttribute("aria-sort", "ascending");
+  await expect(requests).toHaveAttribute("aria-sort", "none");
+  await expect(firstWorker()).toHaveText("api-gateway");
+  await worker.getByRole("button").click();
+  await expect(worker).toHaveAttribute("aria-sort", "descending");
+  await expect(firstWorker()).toHaveText("image-resizer");
+  await worker.getByRole("button").click();
+  await expect(worker).toHaveAttribute("aria-sort", "none");
+
+  // An empty cell shows a dash, even in a column with a formatter.
+  const cron = table.locator("tbody tr", { hasText: "cron-digest" });
+  await expect(cron.locator("td").last()).toHaveText("—");
+  // A table that fits adds no extra tab stop.
+  await expect(stage(page).locator(".dx-table-root")).not.toHaveAttribute("tabindex", /.*/);
+
+  // Empty p99 sorts last in both directions.
+  const p99 = table.getByRole("columnheader", { name: /p99/ });
+  await p99.getByRole("button").click();
+  await expect(table.locator("tbody tr").last().locator("td").first()).toHaveText("cron-digest");
+  await p99.getByRole("button").click();
+  await expect(table.locator("tbody tr").last().locator("td").first()).toHaveText("cron-digest");
+  await expect(firstWorker()).toHaveText("image-resizer");
+});
+
+test("scroll-area: the viewport scrolls from the keyboard", async ({ page }) => {
+  await open(page, "scroll-area");
+  const region = stage(page).getByRole("region", { name: "Release notes" });
+  await region.focus();
+  await expect(region).toBeFocused();
+  await page.keyboard.press("End");
+  await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});
+
+test("separator: decorative lines are hidden, the label stays visible", async ({ page }) => {
+  await open(page, "separator");
+  await expect(stage(page).getByText("or", { exact: true })).toBeVisible();
+  await expect(stage(page).getByRole("separator")).toHaveCount(0);
+  const vertical = stage(page).locator(".dx-separator--vertical").first();
+  const box = await vertical.boundingBox();
+  expect(box && box.height).toBeGreaterThan(10);
+});
+
+test("resizable: the handle resizes from the keyboard", async ({ page }) => {
+  await open(page, "resizable");
+  const handle = stage(page).getByRole("separator", { name: "Resize Files and Editor" });
+  const status = stage(page).locator(".dx-resizable-status");
+  await expect(status).toHaveText("32% / 68%");
+  await handle.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(status).not.toHaveText("32% / 68%");
+  // maxSize 60 caps the files panel.
+  await page.keyboard.press("End");
+  await expect(status).toHaveText("60% / 40%");
+});
+
+test("aspect-ratio: the frame keeps the chosen ratio", async ({ page }) => {
+  await open(page, "aspect-ratio");
+  const art = stage(page).getByRole("img", { name: /Abstract cover art/ });
+  const ratio = async () => {
+    const b = await art.boundingBox();
+    return b ? Math.round((b.width / b.height) * 100) / 100 : 0;
+  };
+  await expect.poll(ratio).toBeCloseTo(16 / 9, 1);
+  await stage(page).getByRole("button", { name: "1:1" }).click();
+  await expect(stage(page).getByRole("button", { name: "1:1" })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(ratio).toBeCloseTo(1, 1);
+});
+
+test("date-range-picker: a preset fills the range, keyboard picks a custom one, Apply commits", async ({ page }) => {
+  await open(page, "date-range-picker");
+  const trigger = stage(page).getByRole("button", { name: /Reporting period/ });
+  const status = stage(page).locator(".dx-date-range-status");
+  await expect(status).toHaveText("No range yet");
+
+  await trigger.click();
+  const dialog = page.getByRole("dialog").filter({ has: page.getByRole("group", { name: "Presets" }) });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Apply" })).toBeDisabled();
+  const last7 = dialog.getByRole("button", { name: "Last 7 days" });
+  await last7.click();
+  await expect(last7).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByText(/· 7 days$/)).toBeVisible();
+
+  // Cancel keeps the old value.
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(status).toHaveText("No range yet");
+
+  await trigger.click();
+  await dialog.getByRole("button", { name: "Last 7 days" }).click();
+  await dialog.getByRole("button", { name: "Apply" }).click();
+  await expect(dialog).toBeHidden();
+  const p = (n: number) => String(n).padStart(2, "0");
+  const t = new Date();
+  const s = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 6);
+  const iso = (d: Date) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  await expect(status).toHaveText(`${iso(s)} → ${iso(t)}`);
+  await expect(trigger).not.toContainText("Pick a date range");
+
+  // Custom range from the keyboard: focus starts on the range end.
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await expect(page.locator(":focus")).toHaveAttribute("data-value", iso(t));
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText("Pick an end date")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText(/· 2 days$/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Last 7 days" })).toHaveAttribute("aria-pressed", "false");
+  await dialog.getByRole("button", { name: "Apply" }).click();
+  const a = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 2);
+  const b = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
+  await expect(status).toHaveText(`${iso(a)} → ${iso(b)}`);
+});
+
+test("date-range-picker: fits a phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await open(page, "date-range-picker");
+  await stage(page).getByRole("button", { name: /Reporting period/ }).click();
+  const dialog = page.getByRole("dialog").filter({ has: page.getByRole("group", { name: "Presets" }) });
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= 375).toBe(true);
+});
