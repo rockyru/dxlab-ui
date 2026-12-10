@@ -34,7 +34,8 @@
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "typescript": "~5.9.0",
-    "vue-tsc": "^3.1.0"
+    "vue-tsc": "^3.1.0",
+    "wrangler": "^4.172.1"
   },
   "description": "A themed shadcn registry for Vue 3 (Reka UI) and React (Radix), with one signal-orange token theme.",
   "repository": {

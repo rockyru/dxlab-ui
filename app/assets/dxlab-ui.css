@@ -744,39 +744,6 @@
    Documentation Preview Frames & Directory Cards (Inside Center Column)
    ========================================================================== */
 
-.dx-preview-card {
-  border: 1px solid var(--dx-line);
-  border-radius: 14px;
-  background: var(--dx-paper);
-  overflow: hidden;
-}
-
-.dx-preview-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--dx-line);
-  background: var(--dx-surface-subtle);
-  font-size: 12.5px;
-}
-
-.dx-preview-canvas {
-  min-height: 360px;
-  padding: 56px 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--dx-paper);
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--dx-ink) 5%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
-}
-
 .dx-dir-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2530,13 +2497,6 @@
   max-width: 370px;
 }
 
-.dx-row-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .dx-col-stack {
   display: flex;
   flex-direction: column;
@@ -2630,10 +2590,6 @@
   .dx-doc-pager,
   .dx-os-telemetry-grid {
     grid-template-columns: 1fr;
-  }
-  .dx-preview-canvas {
-    min-height: 260px;
-    padding: 28px 18px;
   }
   .dx-docs-search-trigger {
     min-width: 0;
@@ -3370,7 +3326,6 @@
   .dx-doc-pager-card { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-mini-pills { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-mini-pill { corner-shape: squircle; border-radius: calc(calc(var(--dx-radius-sm) - 1px) * 1.75); }
-  .dx-preview-card { corner-shape: squircle; border-radius: calc(14px * 1.75); }
   .dx-dir-card { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg) * 1.75); }
   .dx-icon-tile { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-spinner { corner-shape: round; border-radius: 999px; }

@@ -1,6 +1,5 @@
 import { uiComponents } from "../../app/data/uiLibrary";
-import { SITE_URL } from "../../app/utils/seoSchema";
-import { escapeXml } from "../utils/xml";
+import { SITE_URL, escapeXml } from "../../app/utils/seoSchema";
 
 interface SitemapEntry {
   path: string;
