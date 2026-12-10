@@ -338,7 +338,7 @@ const summary = computed(() => {
   gap: 8px;
   width: 100%;
   padding: 8px 11px;
-  border: 1px solid var(--dx-border-strong, #d9ccc3);
+  border: 1px solid var(--dx-border-input, #8f8178);
   border-radius: var(--dx-radius-sm, 5px);
   background: var(--dx-paper, #ffffff);
   color: var(--dx-ink, #211c19);
@@ -538,7 +538,7 @@ const summary = computed(() => {
 .dx-date-range__day[data-highlighted-start],
 .dx-date-range__day[data-highlighted-end] {
   background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #ffffff);
+  color: var(--dx-on-accent, #211c19);
   font-weight: 600;
 }
 /* Class doubled so the rounded ends also beat the generated squircle block below. */
@@ -602,7 +602,7 @@ const summary = computed(() => {
 .dx-date-range__btn--primary {
   border-color: var(--dx-accent, #ff5722);
   background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #ffffff);
+  color: var(--dx-on-accent, #211c19);
 }
 .dx-date-range__btn--primary:hover:not(:disabled) {
   border-color: var(--dx-accent-ink, #bd380f);

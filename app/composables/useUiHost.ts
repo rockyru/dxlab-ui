@@ -17,6 +17,8 @@ export const UI_ACCENT_PRESETS: Record<
     hover: string;
     ink: string;
     darkInk: string;
+    /** Label colour on the accent fill (4.5:1). */
+    onAccent: string;
     secondary: string;
     soft: string;
     darkSoft: string;
@@ -28,6 +30,7 @@ export const UI_ACCENT_PRESETS: Record<
     hover: "#E64A19",
     ink: "#BD380F",
     darkInk: "#FF8A65",
+    onAccent: "#211C19",
     secondary: "#FF9254",
     soft: "#FFE2D2",
     darkSoft: "rgba(255, 87, 34, 0.18)",
@@ -38,6 +41,7 @@ export const UI_ACCENT_PRESETS: Record<
     hover: "#000000",
     ink: "#211C19",
     darkInk: "#F5F1ED",
+    onAccent: "#FFFFFF",
     secondary: "#665B54",
     soft: "#EAE4DF",
     darkSoft: "rgba(245, 241, 237, 0.16)",
@@ -48,6 +52,7 @@ export const UI_ACCENT_PRESETS: Record<
     hover: "#0040CC",
     ink: "#003ECB",
     darkInk: "#75A4FF",
+    onAccent: "#FFFFFF",
     secondary: "#4D88FF",
     soft: "#DCE8FF",
     darkSoft: "rgba(0, 82, 255, 0.22)",
@@ -58,6 +63,7 @@ export const UI_ACCENT_PRESETS: Record<
     hover: "#0A6E38",
     ink: "#0A6E38",
     darkInk: "#4ADE80",
+    onAccent: "#FFFFFF",
     secondary: "#34B36E",
     soft: "#D6F5E3",
     darkSoft: "rgba(13, 138, 71, 0.22)",
@@ -87,7 +93,7 @@ export function accentTokenOverrides(
     "dx-accent-secondary": acc.secondary,
     "dx-accent-soft": isDark ? acc.darkSoft : acc.soft,
     // Ink in dark mode fills the accent near-white, so its label must be dark.
-    "dx-on-accent": mono ? "#211C19" : "#FFFFFF",
+    "dx-on-accent": mono ? "#211C19" : acc.onAccent,
   };
 }
 
@@ -157,10 +163,12 @@ export function useUiHost() {
       "  --dx-surface-subtle: #FAF8F6;",
       "  --dx-line: #EDE4DD;",
       "  --dx-border-strong: #D9CCC3;",
+      "  --dx-border-input: #8F8178;",
       `  --dx-accent: ${acc.accent};`,
       `  --dx-accent-hover: ${acc.hover};`,
       `  --dx-accent-ink: ${acc.ink};`,
       `  --dx-accent-soft: ${acc.soft};`,
+      `  --dx-on-accent: ${acc.onAccent};`,
       `  --dx-radius-sm: ${rad.sm};`,
       `  --dx-radius-md: ${rad.md};`,
       `  --dx-radius-lg: ${rad.lg};`,
@@ -174,6 +182,7 @@ export function useUiHost() {
       "  --dx-surface-subtle: #120F0E;",
       "  --dx-line: #2B2522;",
       "  --dx-border-strong: #3E3632;",
+      "  --dx-border-input: #75695F;",
       `  --dx-accent-ink: ${acc.darkInk};`,
       `  --dx-accent-soft: ${acc.darkSoft};`,
       "}",

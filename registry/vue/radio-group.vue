@@ -110,7 +110,7 @@ function toOption(o: string | DxRadioOption): DxRadioOption {
   height: 16px;
   margin-top: 1px;
   padding: 0;
-  border: 1.5px solid var(--dx-border-strong, #d9ccc3);
+  border: 1.5px solid var(--dx-border-input, #8f8178);
   border-radius: 999px;
   background: var(--dx-paper, #ffffff);
   cursor: pointer;

@@ -32,7 +32,7 @@ export function DxInputOtp({
   const cell = `h-[42px] w-9 rounded-[var(--dx-radius-sm,5px)] border p-0 text-center font-mono text-base font-[650] text-[var(--dx-ink,#211c19)] caret-[var(--dx-accent,#ff5722)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--dx-border-strong,#d9ccc3)] focus:border-[var(--dx-accent,#ff5722)] focus:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed motion-reduce:transition-none ${
     invalid
       ? "border-[var(--dx-danger,#c2271a)] bg-[var(--dx-danger-bg,#fef2f2)]"
-      : "border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-paper,#fff)] hover:border-[var(--dx-accent-secondary,#ff9254)]"
+      : "border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] hover:border-[var(--dx-accent-secondary,#ff9254)]"
   }`;
 
   return (

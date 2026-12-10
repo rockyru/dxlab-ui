@@ -91,7 +91,7 @@ export function DxAlertDialog({
             </AlertDialog.Cancel>
             <AlertDialog.Action
               onClick={onAction}
-              className={`${btnBase} border-transparent text-[var(--dx-on-accent,#fff)] ${
+              className={`${btnBase} border-transparent text-[var(--dx-inverse-ink,#fff)] ${
                 danger
                   ? "bg-[color-mix(in_oklab,var(--dx-danger-solid,#ef4444),black_30%)] hover:bg-[color-mix(in_oklab,var(--dx-danger-solid,#ef4444),black_40%)]"
                   : "bg-[color-mix(in_oklab,var(--dx-accent,#ff5722),black_30%)] hover:bg-[color-mix(in_oklab,var(--dx-accent,#ff5722),black_40%)]"

@@ -74,7 +74,7 @@ const id = useId();
   width: 38px;
   height: 22px;
   padding: 2px;
-  border: 1px solid var(--dx-border-strong, #d9ccc3);
+  border: 1px solid var(--dx-border-input, #8f8178);
   border-radius: 999px;
   background: var(--dx-line, #ede4dd);
   cursor: inherit;

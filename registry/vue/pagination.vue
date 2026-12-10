@@ -96,7 +96,7 @@ function go(n: number) {
 .dx-pagination__btn[data-current] {
   border-color: var(--dx-accent, #ff5722);
   background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #ffffff);
+  color: var(--dx-on-accent, #211c19);
 }
 .dx-pagination__btn:disabled {
   opacity: 0.45;

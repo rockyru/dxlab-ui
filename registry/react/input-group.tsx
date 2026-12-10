@@ -49,7 +49,7 @@ export function DxInputGroup({
         className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex items-center gap-0.5 rounded-[var(--dx-radius-sm,5px)] border bg-[var(--dx-paper,#fff)] px-1 transition-[border-color,box-shadow] motion-reduce:transition-none ${
           error
             ? "border-[var(--dx-danger,#c2271a)] focus-within:shadow-[0_0_0_3px_var(--dx-danger-bg,#fef2f2)]"
-            : "border-[var(--dx-border-strong,#d9ccc3)] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-within:border-[var(--dx-accent,#ff5722)] focus-within:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)]"
+            : "border-[var(--dx-border-input,#8f8178)] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-within:border-[var(--dx-accent,#ff5722)] focus-within:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)]"
         }`}
       >
         {start ? <span className={`${addon} pl-1.5`}>{start}</span> : null}

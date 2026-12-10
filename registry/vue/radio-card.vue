@@ -107,7 +107,7 @@ const model = defineModel<string>();
   width: 16px;
   height: 16px;
   margin-top: 1px;
-  border: 1.5px solid var(--dx-border-strong, #d9ccc3);
+  border: 1.5px solid var(--dx-border-input, #8f8178);
   border-radius: 999px;
 }
 .dx-radio-cards__item[data-state="checked"] .dx-radio-cards__dot {

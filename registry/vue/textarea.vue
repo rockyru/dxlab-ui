@@ -103,7 +103,7 @@ const describedBy = computed(() => {
   min-height: 4.5em;
   max-height: 16em;
   padding: 9px 11px;
-  border: 1px solid var(--dx-border-strong, #d9ccc3);
+  border: 1px solid var(--dx-border-input, #8f8178);
   border-radius: var(--dx-radius-sm, 5px);
   background: var(--dx-paper, #ffffff);
   color: var(--dx-ink, #211c19);

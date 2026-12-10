@@ -26,7 +26,7 @@ export interface DxFieldProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
 
 /** Classes for a plain native control inside a field (optional). */
 export const dxFieldControlClass =
-  "supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] w-full rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-paper,#fff)] px-[11px] py-2 text-[13.5px] text-[var(--dx-ink,#211c19)] outline-none transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed disabled:opacity-55 aria-[invalid=true]:border-[var(--dx-danger,#c2271a)] aria-[invalid=true]:focus-visible:shadow-[0_0_0_3px_var(--dx-danger-bg,#fef2f2)] motion-reduce:transition-none";
+  "supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] w-full rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-paper,#fff)] px-[11px] py-2 text-[13.5px] text-[var(--dx-ink,#211c19)] outline-none transition-[border-color,box-shadow] hover:border-[var(--dx-accent-secondary,#ff9254)] focus-visible:border-[var(--dx-accent,#ff5722)] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed disabled:opacity-55 aria-[invalid=true]:border-[var(--dx-danger,#c2271a)] aria-[invalid=true]:focus-visible:shadow-[0_0_0_3px_var(--dx-danger-bg,#fef2f2)] motion-reduce:transition-none";
 
 export function DxField({
   label,

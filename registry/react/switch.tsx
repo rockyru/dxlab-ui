@@ -47,7 +47,7 @@ export function DxSwitch({
         disabled={disabled}
         aria-labelledby={label ? `${switchId}-label` : undefined}
         aria-describedby={description ? descId : undefined}
-        className={`relative shrink-0 cursor-[inherit] rounded-full border border-[var(--dx-border-strong,#d9ccc3)] bg-[var(--dx-line,#ede4dd)] p-0.5 outline-none transition-[background-color,border-color,box-shadow] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] data-[state=checked]:border-[var(--dx-accent,#ff5722)] data-[state=checked]:bg-[var(--dx-accent,#ff5722)] ${
+        className={`relative shrink-0 cursor-[inherit] rounded-full border border-[var(--dx-border-input,#8f8178)] bg-[var(--dx-line,#ede4dd)] p-0.5 outline-none transition-[background-color,border-color,box-shadow] focus-visible:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] data-[state=checked]:border-[var(--dx-accent,#ff5722)] data-[state=checked]:bg-[var(--dx-accent,#ff5722)] ${
           sm ? "h-[18px] w-8" : "h-[22px] w-[38px]"
         }`}
         {...props}

@@ -195,7 +195,7 @@ function pickPreset(p: DxDatePreset) {
   gap: 8px;
   width: 100%;
   padding: 8px 11px;
-  border: 1px solid var(--dx-border-strong, #d9ccc3);
+  border: 1px solid var(--dx-border-input, #8f8178);
   border-radius: var(--dx-radius-sm, 5px);
   background: var(--dx-paper, #ffffff);
   color: var(--dx-ink, #211c19);
@@ -356,7 +356,7 @@ function pickPreset(p: DxDatePreset) {
 }
 .dx-date-picker__day[data-selected] {
   background: var(--dx-accent, #ff5722);
-  color: var(--dx-on-accent, #ffffff);
+  color: var(--dx-on-accent, #211c19);
   font-weight: 600;
 }
 .dx-date-picker__day[data-outside-view] {

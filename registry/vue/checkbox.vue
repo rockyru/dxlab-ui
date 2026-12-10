@@ -84,10 +84,10 @@ const id = useId();
   width: 16px;
   height: 16px;
   margin-top: 1px;
-  border: 1.5px solid var(--dx-border-strong, #d9ccc3);
+  border: 1.5px solid var(--dx-border-input, #8f8178);
   border-radius: max(0px, calc(var(--dx-radius-sm, 5px) - 1px));
   background: var(--dx-paper, #ffffff);
-  color: var(--dx-on-accent, #ffffff);
+  color: var(--dx-on-accent, #211c19);
 }
 .dx-checkbox-card[data-state="checked"] .dx-checkbox-card__box,
 .dx-checkbox-card[data-state="indeterminate"] .dx-checkbox-card__box {
