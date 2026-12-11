@@ -23,6 +23,7 @@ const { registryOrigin } = useUiHost();
 useUiToc([
   { id: "react-install", text: "React & Next.js" },
   { id: "vue-install", text: "Vue 3 & Nuxt 4" },
+  { id: "native-install", text: "React Native & Expo" },
   { id: "namespace", text: "Custom @dxlab namespace" },
   { id: "mcp", text: "MCP server" },
   { id: "ai-prompts", text: "AI prompts" },
@@ -100,6 +101,16 @@ Install @dxlab/dx-shadcn so my existing shadcn components use the DXLAB theme.`;
         filename="Terminal"
         :code="vueInstallCmd"
       />
+    </section>
+
+    <section class="dx-doc-section" aria-labelledby="native-install">
+      <h2 id="native-install">React Native &amp; Expo</h2>
+      <p>
+        Phone components live in a separate registry under
+        <code>/r/native/[name].json</code>, with the tokens as a TypeScript
+        module. See <NuxtLink to="/native">React Native &amp; Expo</NuxtLink>
+        for the Expo setup and the component list.
+      </p>
     </section>
 
     <section class="dx-doc-section" aria-labelledby="namespace">

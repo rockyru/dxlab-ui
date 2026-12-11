@@ -14,6 +14,7 @@ export default defineEventHandler((event) => {
     `- [Introduction](${SITE_URL}/): Catalog of components, charts, agentic blocks and app shells.`,
     `- [Installation & CLI](${SITE_URL}/cli): Install items with \`npx shadcn add\` or \`npx shadcn-vue add\`.`,
     `- [Design tokens](${SITE_URL}/tokens): The --dx-* CSS variables for light and dark themes.`,
+    `- [React Native & Expo](${SITE_URL}/native): Install the native registry at /r/native/<name>.json with \`npx shadcn add\`.`,
     `- [Registry index](${SITE_URL}/r/registry.json): Machine-readable list of every item.`,
     `- [Full corpus](${SITE_URL}/llms-full.txt): Every item with its description and source path.`,
     "",

@@ -7,7 +7,7 @@ interface SitemapEntry {
   priority: string;
 }
 
-const LASTMOD = "2026-12-10";
+const LASTMOD = "2026-12-11";
 
 export default defineEventHandler((event) => {
   setHeader(event, "Content-Type", "application/xml; charset=utf-8");
@@ -16,6 +16,7 @@ export default defineEventHandler((event) => {
     { path: "/", changefreq: "weekly", priority: "1.0" },
     { path: "/cli", changefreq: "monthly", priority: "0.9" },
     { path: "/tokens", changefreq: "monthly", priority: "0.9" },
+    { path: "/native", changefreq: "monthly", priority: "0.9" },
     ...uiComponents.map((comp) => ({
       path: `/${comp.slug}`,
       changefreq: "monthly" as const,

@@ -36,7 +36,7 @@ const copiedMcp = ref(false);
 const MCP_SETUP_COMMAND = "npx shadcn@latest mcp init --client claude";
 
 const homeHref = computed(() => ("/"));
-const isDocsRoute = computed(() => route.path === "/cli" || route.path === "/tokens");
+const isDocsRoute = computed(() => route.path === "/cli" || route.path === "/tokens" || route.path === "/native");
 const isAppsRoute = computed(() => route.path.startsWith("/applications"));
 // Component pages are docs too; only the catalog home is "Overview".
 const isOverviewRoute = computed(() => route.path === "/");
@@ -81,6 +81,13 @@ const sidebarGroups = computed<DxSidebarGroup[]>(() => [
         icon: "palette",
         to: "/tokens",
         active: route.path === "/tokens",
+      },
+      {
+        key: "native",
+        label: "React Native",
+        icon: "drawer",
+        to: "/native",
+        active: route.path === "/native",
       },
       {
         key: "applications",
@@ -145,6 +152,13 @@ const commandItems = computed(() => {
       tag: "Tokens",
       icon: "palette",
       to: "/tokens",
+    },
+    {
+      label: "React Native & Expo",
+      hint: "Getting Started",
+      tag: "Native",
+      icon: "drawer",
+      to: "/native",
     },
     {
       label: "Sample applications",
