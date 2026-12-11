@@ -58,6 +58,12 @@ import DxProgressReka from "~~/registry/vue/progress.vue";
 import DxSkeletonReka from "~~/registry/vue/skeleton.vue";
 import DxTableReka, { type DxTableColumn, type DxTableSort } from "~~/registry/vue/table.vue";
 import DxScrollAreaReka from "~~/registry/vue/scroll-area.vue";
+import DxToolApprovalReka, { type DxToolCall } from "~~/registry/vue/tool-approval.vue";
+import DxRunTimelineReka from "~~/registry/vue/run-timeline.vue";
+import DxTokenMeterReka from "~~/registry/vue/token-meter.vue";
+import DxEvalTableReka from "~~/registry/vue/eval-table.vue";
+import DxAgentFleetReka from "~~/registry/vue/agent-fleet.vue";
+import DxRunFailureReka from "~~/registry/vue/run-failure.vue";
 import DxSeparatorReka from "~~/registry/vue/separator.vue";
 import DxResizableReka from "~~/registry/vue/resizable.vue";
 import DxAspectRatioReka from "~~/registry/vue/aspect-ratio.vue";
@@ -319,6 +325,27 @@ const comboTrend = [35, 48, 52, 65, 70, 86];
 const uptimeDays = Array.from({ length: 28 }, (_, i) =>
   i === 11 || i === 19 ? "warn" : "ok",
 );
+
+// Agent-ops demos
+const demoToolCall = ref<DxToolCall>({
+  toolCallId: "call_7Qx",
+  toolName: "delete_preview_deployments",
+  state: "approval-requested",
+  input: { project: "dxlab-ui", olderThanDays: 14, count: 3 },
+});
+function answerToolCall(r: { approved: boolean }) {
+  demoToolCall.value = { ...demoToolCall.value, state: r.approved ? "output-available" : "output-denied" };
+}
+const demoFleetId = ref("a2");
+const demoRetrying = ref(false);
+const demoAttempt = ref(2);
+function demoRetry() {
+  demoRetrying.value = true;
+  setTimeout(() => {
+    demoRetrying.value = false;
+    demoAttempt.value = Math.min(3, demoAttempt.value + 1);
+  }, 900);
+}
 </script>
 
 <template>
@@ -1239,6 +1266,82 @@ const uptimeDays = Array.from({ length: 28 }, (_, i) =>
           {{ ag.state }}
         </DxBadge>
       </div>
+    </div>
+
+    <!-- Tool Approval -->
+    <div v-else-if="slug === 'tool-approval'" style="width: 100%; max-width: 400px">
+      <DxToolApprovalReka
+        :tool-call="demoToolCall"
+        description="Deletes 3 preview deployments older than 14 days."
+        @respond="answerToolCall"
+      />
+    </div>
+
+    <!-- Run Timeline -->
+    <div v-else-if="slug === 'run-timeline'" style="width: 100%; max-width: 460px">
+      <DxRunTimelineReka
+        :total-ms="8400"
+        :steps="[
+          { id: '1', label: 'Plan', kind: 'model', state: 'done', startMs: 0, durationMs: 1200 },
+          { id: '2', label: 'search_docs', kind: 'tool', state: 'done', startMs: 1200, durationMs: 900 },
+          { id: '3', label: 'read_file', kind: 'tool', state: 'error', startMs: 1300, durationMs: 400, detail: 'ENOENT app/old.vue' },
+          { id: '4', label: 'Write patch', kind: 'model', state: 'done', startMs: 2100, durationMs: 3300 },
+          { id: '5', label: 'run_tests', kind: 'tool', state: 'running', startMs: 5400 },
+        ]"
+      />
+    </div>
+
+    <!-- Token Meter -->
+    <div v-else-if="slug === 'token-meter'" style="width: 100%; max-width: 380px">
+      <DxTokenMeterReka
+        :input-tokens="182400"
+        :cached-input-tokens="131000"
+        :output-tokens="24600"
+        :reasoning-tokens="9800"
+        :cost-usd="0.84"
+        :budget-usd="1"
+        model="claude-sonnet-5-5"
+      />
+    </div>
+
+    <!-- Eval Table -->
+    <div v-else-if="slug === 'eval-table'" style="width: 100%; max-width: 480px">
+      <DxEvalTableReka
+        :threshold="0.8"
+        :results="[
+          { id: 'a', name: 'Tool selection', score: 0.94, baseline: 0.9 },
+          { id: 'b', name: 'Answer grounding', score: 0.86, baseline: 0.88 },
+          { id: 'c', name: 'Refuses unsafe deletes', score: 1, baseline: 1 },
+          { id: 'd', name: 'Cost under budget', score: 0.71, baseline: 0.64 },
+        ]"
+      />
+    </div>
+
+    <!-- Agent Fleet -->
+    <div v-else-if="slug === 'agent-fleet'" style="width: 100%; max-width: 420px">
+      <DxAgentFleetReka
+        :selected-id="demoFleetId"
+        :agents="[
+          { id: 'a1', name: 'Researcher', model: 'sonnet-5.5', status: 'running', task: 'Comparing 4 registry directories', progress: 0.6, lastSeen: '2s ago' },
+          { id: 'a2', name: 'Builder', model: 'opus-5.5', status: 'waiting', task: 'Needs approval to push', lastSeen: '40s ago' },
+          { id: 'a3', name: 'Verifier', model: 'haiku-5.5', status: 'failed', task: 'e2e: 2 specs failed', lastSeen: '3m ago' },
+          { id: 'a4', name: 'Docs', model: 'haiku-5.5', status: 'done', task: 'Updated llms.txt', lastSeen: '6m ago' },
+        ]"
+        @select="demoFleetId = $event"
+      />
+    </div>
+
+    <!-- Run Failure -->
+    <div v-else-if="slug === 'run-failure'" style="width: 100%; max-width: 420px">
+      <DxRunFailureReka
+        step="deploy_preview"
+        code="RATE_LIMITED"
+        error="429 Too Many Requests from api.cloudflare.com. Retry after 30s."
+        :attempt="demoAttempt"
+        :retrying="demoRetrying"
+        :history="[{ attempt: 1, error: '503 Service Unavailable', at: '14:02:11' }]"
+        @retry="demoRetry"
+      />
     </div>
 
     <!-- 50. Code Block -->

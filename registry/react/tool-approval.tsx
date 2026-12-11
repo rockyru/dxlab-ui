@@ -1,0 +1,96 @@
+import * as React from "react";
+import { DxBadge } from "./badge";
+import { DxButton } from "./button";
+
+/** The shape of a Vercel AI SDK tool part, so `part` can be passed straight in. */
+export interface DxToolCall {
+  toolCallId: string;
+  toolName: string;
+  state:
+    | "input-streaming"
+    | "input-available"
+    | "approval-requested"
+    | "approval-responded"
+    | "output-available"
+    | "output-error"
+    | "output-denied";
+  input?: unknown;
+  output?: unknown;
+  errorText?: string;
+}
+
+export function DxToolApproval({
+  toolCall,
+  title = "Approval needed",
+  description = "",
+  approveLabel = "Approve",
+  denyLabel = "Deny",
+  onRespond,
+}: {
+  toolCall: DxToolCall;
+  title?: string;
+  /** Why the agent wants to run this tool, or what it will change. */
+  description?: string;
+  approveLabel?: string;
+  denyLabel?: string;
+  onRespond?: (response: { toolCallId: string; approved: boolean }) => void;
+}) {
+  const titleId = React.useId();
+  const pending = toolCall.state === "approval-requested" || toolCall.state === "input-available";
+  const verdict =
+    toolCall.state === "output-denied"
+      ? { tone: "danger" as const, label: "Denied" }
+      : toolCall.state === "output-error"
+        ? { tone: "danger" as const, label: "Failed" }
+        : pending
+          ? { tone: "warning" as const, label: "Waiting for you" }
+          : { tone: "success" as const, label: "Approved" };
+  const inputText = toolCall.input === undefined ? "" : JSON.stringify(toolCall.input, null, 2);
+  const respond = (approved: boolean) => onRespond?.({ toolCallId: toolCall.toolCallId, approved });
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      data-state={toolCall.state}
+      className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-lg,10px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] flex flex-col gap-2.5 rounded-[var(--dx-radius-lg,10px)] border bg-[var(--dx-paper,#fff)] px-[15px] py-3.5 text-[var(--dx-ink,#211C19)] ${
+        pending ? "border-[var(--dx-warning-border,#fde68a)]" : "border-[var(--dx-line,#EDE4DD)]"
+      }`}
+    >
+      <header className="flex items-center justify-between gap-2.5">
+        <h3 id={titleId} className="m-0 text-[13.5px] font-[640]">
+          {title}
+        </h3>
+        <DxBadge tone={verdict.tone} dot>
+          {verdict.label}
+        </DxBadge>
+      </header>
+      {description && <p className="m-0 text-[12.8px] text-[var(--dx-muted,#665B54)]">{description}</p>}
+      <div className="flex items-center gap-2 text-xs">
+        <span className="text-[var(--dx-muted,#665B54)]">Tool</span>
+        <code className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] rounded-[var(--dx-radius-sm,5px)] border border-[var(--dx-line,#EDE4DD)] bg-[var(--dx-surface-subtle,#FAF8F6)] px-[7px] py-0.5 font-mono text-xs font-semibold">
+          {toolCall.toolName}
+        </code>
+      </div>
+      {inputText && (
+        <pre
+          tabIndex={0}
+          aria-label="Tool input"
+          className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-md,8px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] m-0 max-h-[180px] overflow-auto rounded-[var(--dx-radius-md,8px)] bg-[var(--dx-recess,#F5EFE9)] px-3 py-2.5 font-mono text-[11.5px] leading-[1.55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dx-accent,#FF5722)]"
+        >
+          <code>{inputText}</code>
+        </pre>
+      )}
+      {toolCall.errorText && <p className="m-0 text-xs text-[var(--dx-danger,#c2271a)]">{toolCall.errorText}</p>}
+      {pending && (
+        <footer className="flex justify-end gap-2">
+          <DxButton variant="secondary" size="sm" onClick={() => respond(false)}>
+            {denyLabel}
+          </DxButton>
+          <DxButton variant="primary" size="sm" onClick={() => respond(true)}>
+            {approveLabel}
+          </DxButton>
+        </footer>
+      )}
+    </section>
+  );
+}
