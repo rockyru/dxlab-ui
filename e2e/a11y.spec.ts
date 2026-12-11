@@ -20,7 +20,7 @@ async function scan(page: Page, include?: string) {
 }
 
 test.describe("a11y: site pages", () => {
-  for (const path of ["/", "/tokens", "/cli"]) {
+  for (const path of ["/", "/tokens", "/cli", "/native"]) {
     test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
       await page.goto(path, { waitUntil: "networkidle" });
       await scan(page);
