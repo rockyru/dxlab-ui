@@ -114,12 +114,13 @@ const seeds: BlockSeed[] = [
     a11yNotes: [
       "A labelled section; the status badge spells out the state in text, not only colour.",
       "The JSON input is a focusable, labelled scroll region so keyboard users can read long payloads.",
-      "Approve and Deny are real buttons and disappear once the call is answered.",
+      "Approve and Deny are real buttons, shown only while an answer is needed (approval-requested, or input-available with approveOnInput).",
     ],
     props: [
       { name: "toolCall", type: "DxToolCall", defaultValue: "required", description: "An AI SDK tool part: { toolCallId, toolName, state, input?, output?, errorText? }." },
       { name: "title / description", type: "string", defaultValue: "'Approval needed' / ''", description: "Heading and what the call will change." },
       { name: "approveLabel / denyLabel", type: "string", defaultValue: "'Approve' / 'Deny'", description: "Button text." },
+      { name: "approveOnInput", type: "boolean", defaultValue: "false", description: "Also ask in input-available, for AI SDK v5-style tools that wait for your app to supply the result." },
       { name: "@respond", type: "({ toolCallId, approved }) => void", defaultValue: "—", description: "The person's answer (React: onRespond)." },
     ],
     defaultUsage: `<DxToolApproval :tool-call="part" description="Deletes 3 preview deployments." @respond="answer" />`,

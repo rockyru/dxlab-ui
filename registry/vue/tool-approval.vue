@@ -30,20 +30,29 @@ const props = withDefaults(
     description?: string;
     approveLabel?: string;
     denyLabel?: string;
+    /**
+     * Also ask in the `input-available` state, for AI SDK v5-style tools that
+     * wait for your app to supply the result. Off by default, because tools
+     * that run on their own pass through that state too.
+     */
+    approveOnInput?: boolean;
   }>(),
-  { title: "Approval needed", description: "", approveLabel: "Approve", denyLabel: "Deny" },
+  { title: "Approval needed", description: "", approveLabel: "Approve", denyLabel: "Deny", approveOnInput: false },
 );
 
 const emit = defineEmits<{ respond: [response: { toolCallId: string; approved: boolean }] }>();
 
 const titleId = useId();
-const pending = computed(() => props.toolCall.state === "approval-requested" || props.toolCall.state === "input-available");
+const pending = computed(
+  () => props.toolCall.state === "approval-requested" || (props.approveOnInput && props.toolCall.state === "input-available"),
+);
 const verdict = computed(() => {
   const { state, approval } = props.toolCall;
   switch (state) {
     case "input-streaming":
       return { tone: "neutral" as const, label: "Preparing" };
     case "input-available":
+      return pending.value ? { tone: "warning" as const, label: "Waiting for you" } : { tone: "neutral" as const, label: "Running" };
     case "approval-requested":
       return { tone: "warning" as const, label: "Waiting for you" };
     case "approval-responded":
@@ -72,7 +81,7 @@ function respond(approved: boolean) {
 </script>
 
 <template>
-  <section class="dx-approval" :aria-labelledby="titleId" :data-state="props.toolCall.state">
+  <section class="dx-approval" :aria-labelledby="titleId" :data-state="props.toolCall.state" :data-pending="pending ? '' : undefined">
     <header class="dx-approval__head">
       <h3 :id="titleId" class="dx-approval__title">{{ props.title }}</h3>
       <DxBadge :tone="verdict.tone" dot>{{ verdict.label }}</DxBadge>
@@ -102,7 +111,7 @@ function respond(approved: boolean) {
   background: var(--dx-paper);
   color: var(--dx-ink);
 }
-.dx-approval:not([data-state="approval-requested"]):not([data-state="input-available"]) {
+.dx-approval:not([data-pending]) {
   border-color: var(--dx-line);
 }
 .dx-approval__head {
