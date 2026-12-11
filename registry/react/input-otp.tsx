@@ -12,6 +12,13 @@ export interface DxInputOtpProps
   label?: string;
   description?: string;
   invalid?: boolean;
+  /** Digits only. Turn off to accept letters too. */
+  numeric?: boolean;
+  /** Hide the typed characters, like a password field. */
+  mask?: boolean;
+  required?: boolean;
+  /** Fires with the full code once every cell is filled. */
+  onComplete?: (value: string) => void;
 }
 
 export function DxInputOtp({
@@ -19,7 +26,11 @@ export function DxInputOtp({
   label,
   description,
   invalid,
-  validationType = "numeric",
+  numeric = true,
+  mask = false,
+  required,
+  onComplete,
+  onValueChange,
   id,
   className = "",
   disabled,
@@ -48,8 +59,13 @@ export function DxInputOtp({
       <OneTimePasswordField.Root
         id={rootId}
         role="group"
-        validationType={validationType}
+        validationType={numeric ? "numeric" : "none"}
+        type={mask ? "password" : "text"}
         disabled={disabled}
+        onValueChange={(v: string) => {
+          onValueChange?.(v);
+          if (v.length === length) onComplete?.(v);
+        }}
         aria-labelledby={label ? `${rootId}-label` : undefined}
         aria-label={label ? undefined : (ariaLabel ?? "Verification code")}
         aria-describedby={description ? `${rootId}-desc` : undefined}
@@ -60,7 +76,7 @@ export function DxInputOtp({
         {Array.from({ length }, (_, i) => (
           <OneTimePasswordField.Input key={i} aria-invalid={invalid || undefined} className={cell} />
         ))}
-        <OneTimePasswordField.HiddenInput />
+        <OneTimePasswordField.HiddenInput required={required} />
       </OneTimePasswordField.Root>
       {description ? (
         <span id={`${rootId}-desc`} className="text-xs text-[var(--dx-muted,#665b54)]">

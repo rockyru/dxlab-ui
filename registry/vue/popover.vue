@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h, mergeProps, type Component, type PropType } from "vue";
+import { defineComponent, h, mergeProps, useId, type Component, type PropType } from "vue";
 import {
   PopoverAnchor,
   PopoverArrow,
@@ -59,8 +59,10 @@ export const DxPopoverContent = defineComponent({
 // compose DxPopoverRoot, DxPopoverTrigger and DxPopoverContent instead.
 const props = withDefaults(
   defineProps<{
-    /** Heading shown at the top of the panel. Screen readers name the panel after its trigger. */
+    /** Heading shown at the top of the panel; also names the panel for screen readers. */
     title?: string;
+    /** Accessible name when there is no visible title. */
+    ariaLabel?: string;
     side?: "top" | "right" | "bottom" | "left";
     align?: "start" | "center" | "end";
     sideOffset?: number;
@@ -84,6 +86,7 @@ const props = withDefaults(
 );
 
 const open = defineModel<boolean>("open", { default: false });
+const titleId = useId();
 
 function close() {
   open.value = false;
@@ -101,9 +104,11 @@ function close() {
       :side-offset="props.sideOffset"
       :arrow="props.arrow"
       :padded="false"
+      :aria-labelledby="props.title ? titleId : undefined"
+      :aria-label="props.title ? undefined : props.ariaLabel"
     >
       <header v-if="props.title || props.closeButton" class="dx-popover__head">
-        <p v-if="props.title" class="dx-popover__title">{{ props.title }}</p>
+        <p v-if="props.title" :id="titleId" class="dx-popover__title">{{ props.title }}</p>
         <DxPopoverClose v-if="props.closeButton" class="dx-popover__close" :aria-label="props.closeLabel">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />

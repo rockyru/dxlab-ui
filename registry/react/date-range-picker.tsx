@@ -21,6 +21,8 @@ export interface DxDateRangePickerProps {
   defaultValue?: DxDateRange | null;
   /** Called on Apply. */
   onValueChange?: (value: DxDateRange) => void;
+  /** Also called on Apply, mirroring the Vue `apply` event. */
+  onApply?: (value: DxDateRange) => void;
   label?: string;
   placeholder?: string;
   /** Earliest selectable date, YYYY-MM-DD. */
@@ -141,6 +143,7 @@ export function DxDateRangePicker({
   value: valueProp,
   defaultValue = null,
   onValueChange,
+  onApply,
   label,
   placeholder = "Pick a date range",
   min,
@@ -273,6 +276,7 @@ export function DxDateRangePicker({
     const range = { start: toIso(start), end: toIso(end) };
     if (valueProp === undefined) setUncontrolled(range);
     onValueChange?.(range);
+    onApply?.(range);
     setOpen(false);
   }
 

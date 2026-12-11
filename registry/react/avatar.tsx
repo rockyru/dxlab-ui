@@ -43,7 +43,7 @@ export function DxAvatar({
   initials,
   size = "md",
   tone = "accent",
-  delayMs = 0,
+  delayMs,
   className = "",
   ...props
 }: DxAvatarProps) {

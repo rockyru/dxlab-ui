@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import DxBadge from "./badge.vue";
-defineProps<{ title?: string; elapsed?: string; steps: { label: string; detail?: string; status: "done" | "running" | "pending" }[] }>();
+withDefaults(
+  defineProps<{ title?: string; elapsed?: string; steps: { label: string; detail?: string; status: "done" | "running" | "pending" }[] }>(),
+  { title: "Agent execution trace" },
+);
 </script>
 <template>
   <section class="dx-trace">
     <header class="dx-trace-head">
-      <span class="dx-trace-title">{{ title || "Agent execution trace" }}</span>
+      <span class="dx-trace-title">{{ title }}</span>
       <DxBadge v-if="elapsed" tone="accent" mono>{{ elapsed }}</DxBadge>
     </header>
     <ol class="dx-trace-list">

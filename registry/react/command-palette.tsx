@@ -4,7 +4,7 @@ export function DxCommandPalette({ items, onPick }: { items: { label: string; hi
   const [q, setQ] = React.useState("");
   const filtered = items.filter((i) => (i.label + " " + i.hint).toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] w-full max-w-md overflow-hidden rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-white shadow-xl">
+    <div className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] w-full max-w-md overflow-hidden rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-[var(--dx-paper,#fff)] shadow-xl">
       <div className="border-b border-[var(--dx-line,#EDE4DD)] px-4 py-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type a command or search..." className="w-full bg-transparent text-sm outline-none" />
       </div>

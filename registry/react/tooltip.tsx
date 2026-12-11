@@ -5,8 +5,8 @@ import { Tooltip } from "radix-ui";
 
 export interface DxTooltipProps
   extends Omit<React.ComponentPropsWithoutRef<typeof Tooltip.Root>, "children"> {
-  /** Tooltip text or rich content. */
-  content: React.ReactNode;
+  /** Tooltip text or rich content. With no content the tooltip never opens. */
+  content?: React.ReactNode;
   /** The trigger. Must be a single element that can hold a ref and focus. */
   children: React.ReactElement;
   side?: "top" | "right" | "bottom" | "left";
@@ -14,6 +14,8 @@ export interface DxTooltipProps
   sideOffset?: number;
   delayDuration?: number;
   arrow?: boolean;
+  /** Keep the tooltip closed, e.g. while the trigger already shows the text. */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -25,9 +27,11 @@ export function DxTooltip({
   sideOffset = 6,
   delayDuration = 300,
   arrow = true,
+  disabled = false,
   className = "",
   ...rootProps
 }: DxTooltipProps) {
+  if (disabled || content == null || content === "") return children;
   return (
     <Tooltip.Provider delayDuration={delayDuration}>
       <Tooltip.Root {...rootProps}>

@@ -10,6 +10,8 @@ export interface DxItemProps extends Omit<React.HTMLAttributes<HTMLElement>, "ti
   size?: DxItemSize;
   /** Renders an <a> with hover and focus styles. */
   href?: string;
+  /** Element to render when there is no `href`, e.g. "li" inside a list. */
+  as?: "div" | "li" | "article" | "section";
   /** Leading media, such as an icon or avatar. */
   media?: React.ReactNode;
   /** Trailing actions, such as buttons or a badge. */
@@ -28,6 +30,7 @@ export function DxItem({
   variant = "default",
   size = "default",
   href,
+  as = "div",
   media,
   actions,
   className = "",
@@ -35,7 +38,7 @@ export function DxItem({
   ...props
 }: DxItemProps) {
   const sm = size === "sm";
-  const Tag = (href ? "a" : "div") as "div";
+  const Tag = (href ? "a" : as) as "div";
   const link = href
     ? "hover:bg-[var(--dx-recess,#f5efe9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dx-accent,#ff5722)]"
     : "";

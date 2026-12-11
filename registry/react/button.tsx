@@ -18,6 +18,8 @@ export interface DxButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElem
   pressed?: boolean;
   /** Square, icon-only sizing (used by DxIconButton). Give it an aria-label. */
   square?: boolean;
+  /** Stretch to the full width of the container. */
+  block?: boolean;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
 }
@@ -107,6 +109,7 @@ export function DxButton({
   loading = false,
   pressed,
   square = false,
+  block = false,
   disabled,
   leading,
   trailing,
@@ -122,7 +125,7 @@ export function DxButton({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       aria-pressed={pressed}
-      className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-btn-radius,var(--dx-radius-md,8px))*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] inline-flex select-none items-center justify-center whitespace-nowrap rounded-[var(--dx-btn-radius,var(--dx-radius-md,8px))] border font-[580] leading-tight transition-[border-color,box-shadow,filter,transform] duration-150 hover:enabled:brightness-[1.06] active:enabled:translate-y-px active:enabled:[--_d:calc(var(--dx-btn-depth,2px)/3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dx-btn-base,var(--dx-accent,#ff5722))] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${square ? squareSizes[size] : sizes[size]} ${className}`}
+      className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-btn-radius,var(--dx-radius-md,8px))*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] inline-flex select-none items-center justify-center whitespace-nowrap rounded-[var(--dx-btn-radius,var(--dx-radius-md,8px))] border font-[580] leading-tight transition-[border-color,box-shadow,filter,transform] duration-150 hover:enabled:brightness-[1.06] active:enabled:translate-y-px active:enabled:[--_d:calc(var(--dx-btn-depth,2px)/3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dx-btn-base,var(--dx-accent,#ff5722))] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${square ? squareSizes[size] : sizes[size]} ${block ? "w-full" : ""} ${className}`}
       style={{ ...variantStyle[variant], ...(pressed ? pressedStyle : null), ...style }}
       {...props}
     >

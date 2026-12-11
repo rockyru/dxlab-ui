@@ -5,7 +5,7 @@ export function DxChartCard({ title, unit = "", series }: { title: string; unit?
   const max = Math.max(1, ...series.map((s) => s.value));
   const pt = series[active];
   return (
-    <section className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-white p-4.5">
+    <section className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-[var(--dx-paper,#fff)] p-4.5">
       <header className="mb-3 flex justify-between">
         <h3 className="text-sm font-semibold text-[var(--dx-ink,#211C19)]">{title}</h3>
         {pt && <strong className="font-mono text-sm text-[var(--dx-accent-ink,#BD380F)]">{pt.value} {unit}</strong>}
