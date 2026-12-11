@@ -65,7 +65,7 @@ export function buildCoreEntityGraph(): JsonLdNode[] {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "A themed shadcn registry for Vue 3 and React: components, charts, agentic blocks and one signal-orange token theme.",
+        "A shadcn registry for Vue 3 and React: components, charts and agent-ops blocks with the same API in both, themed to your brand colour.",
       inLanguage: "en",
       publisher: { "@id": ORG_ID },
       creator: { "@id": PERSON_ID },

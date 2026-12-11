@@ -7,7 +7,7 @@ export default defineEventHandler((event) => {
   const lines = [
     "# DXLAB UI",
     "",
-    `> A themed registry for the shadcn and shadcn-vue CLIs: ${uiComponents.length} items as Vue 3 (Reka UI) and React (Radix) source, plus one signal-orange token theme. Open source under the MIT license.`,
+    `> A themed registry for the shadcn and shadcn-vue CLIs: ${uiComponents.length} items as Vue 3 (Reka UI) and React (Radix) source with the same API in both, including agent-ops blocks (tool approval, run timeline, token meter, eval table, agent fleet, run failure). Signal-orange tokens by default; any brand colour via the theme builder. Open source under the MIT license.`,
     "",
     "## Docs",
     "",

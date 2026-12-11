@@ -4,7 +4,7 @@ import { buildBreadcrumbSchema, buildItemListSchema } from "~/utils/seoSchema";
 
 usePageMeta(
   "DXLAB UI — Themed shadcn Registry for Vue & React",
-  "A themed shadcn registry: Vue 3 (Reka UI) and React (Radix) components, agentic blocks, and one signal-orange token theme, installed via CLI.",
+  "A shadcn registry for Vue 3 (Reka UI) and React (Radix): components, charts and agent-ops blocks with the same API in both, themed to your brand, installed via CLI.",
   {
     image: "tools/workbench",
     imageAlt: "DXLAB UI — Themed shadcn Registry for Vue 3 & React",

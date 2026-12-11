@@ -11,7 +11,7 @@ Thanks for helping. Small, focused pull requests are easiest to review.
 
 1. Fork the repo and create a branch from `main`.
 2. `npm install`, then `npm run dev`.
-3. Edit the source in `registry/vue/` and/or `registry/react/`. Keep the Vue and React versions in step: same props, same tokens, same accessibility behaviour.
+3. Edit the source in `registry/vue/` and `registry/react/`. Keep the Vue and React versions in step: same props, same tokens, same accessibility behaviour. `npm test` runs a parity check that names any prop, event or default that differs; a deliberate difference goes in the allowlist in `tests/parity.test.ts` with a reason.
 4. Update the catalog entry in `app/data/ui/` (props, usage, description).
 5. Run `npm run registry:build`.
 6. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
