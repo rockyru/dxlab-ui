@@ -15,7 +15,7 @@ const props = withDefaults(
     /** Delay (ms) before the fallback renders, to avoid a flash on fast images. */
     delayMs?: number;
   }>(),
-  { size: "md", tone: "accent", delayMs: 0 },
+  { size: "md", tone: "accent", delayMs: undefined },
 );
 
 const text = computed(() => {
@@ -38,7 +38,7 @@ const text = computed(() => {
     :title="props.name"
   >
     <AvatarImage v-if="props.src" class="dx-avatar__image" :src="props.src" alt="" />
-    <AvatarFallback class="dx-avatar__fallback" :delay-ms="props.delayMs" aria-hidden="true">
+    <AvatarFallback class="dx-avatar__fallback" :delay-ms="props.delayMs || undefined" aria-hidden="true">
       {{ text }}
     </AvatarFallback>
   </AvatarRoot>

@@ -374,7 +374,7 @@ const summary = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 .dx-date-range__content {
-  z-index: 50;
+  z-index: var(--dx-z-popover, 75);
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 16px);
   overflow: auto;

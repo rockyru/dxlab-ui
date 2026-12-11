@@ -201,6 +201,55 @@
   transition: color 0.18s ease;
 }
 
+.dx-docs-topnav-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--dx-line);
+}
+
+.dx-docs-topnav a {
+  white-space: nowrap;
+}
+
+.dx-docs-search-label {
+  margin-right: auto;
+}
+
+/* Medium widths: the footer already links dxlab.cloud, and search shrinks to
+   its icon and shortcut, so the nav keeps one line. */
+@media (max-width: 1320px) {
+  .dx-docs-header--aligned .dx-docs-sitelink {
+    display: none;
+  }
+}
+
+@media (max-width: 1160px) {
+  .dx-docs-header--aligned .dx-docs-search-trigger {
+    min-width: 0;
+  }
+  .dx-docs-header--aligned .dx-docs-search-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1040px) {
+  .dx-docs-header--aligned .dx-docs-brand {
+    width: auto;
+  }
+  .dx-docs-header--aligned .dx-docs-topnav {
+    gap: 18px;
+  }
+  .dx-docs-gh-label {
+    display: none;
+  }
+}
+
+.dx-docs-topnav a.dx-docs-topnav-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .dx-docs-topnav a:hover {
   color: var(--dx-ink);
 }
@@ -310,6 +359,43 @@
 .dx-docs-grid.no-aside {
   flex-basis: 860px;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.dx-shell-wide .dx-docs-grid.no-aside {
+  flex-basis: 1240px;
+}
+
+/* Docs site: the top nav starts where the center column starts. The brand
+   takes the sidebar's width, the gap matches .dx-shell-body, and the margin
+   matches .dx-shell-stage::before (0.35 of the stage's free space, max 64px). */
+.dx-docs-header--aligned .dx-docs-header-left {
+  gap: 32px;
+}
+
+.dx-docs-header--aligned .dx-docs-brand {
+  width: 252px;
+}
+
+.dx-docs-header--aligned .dx-docs-topnav {
+  margin-left: clamp(0px, (100vw - 64px - 284px - 1240px) * 0.2593, 64px);
+}
+
+@media (max-width: 1160px) {
+  .dx-docs-header--aligned .dx-docs-header-left {
+    gap: 28px;
+  }
+  .dx-docs-header--aligned .dx-docs-brand {
+    width: 220px;
+  }
+  .dx-docs-header--aligned .dx-docs-topnav {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .dx-docs-header--aligned .dx-docs-brand {
+    width: auto;
+  }
 }
 
 /* Column 1: DXLAB Left Sticky Architectural Hairline Sidebar */
@@ -573,8 +659,13 @@
   position: sticky;
   top: 88px;
   max-height: calc(100vh - 144px);
+  overflow-x: hidden;
   overflow-y: auto;
+  /* The rail cards bleed 8px past the text column (.dx-meta-links). A
+     scrolling box clips that bleed and scrolls sideways, so give it room. */
   padding-block: 4px 36px;
+  padding-inline: 8px;
+  margin-inline: -8px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -793,6 +884,77 @@
   color: var(--dx-muted);
 }
 
+/* Floating preferences: a corner button that opens the theme controls. */
+.dx-prefs-float {
+  position: fixed;
+  right: 24px;
+  bottom: 56px;
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.dx-prefs-trigger {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--dx-line);
+  border-radius: 999px;
+  background: var(--dx-paper);
+  color: var(--dx-ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+
+.dx-prefs-trigger:hover,
+.dx-prefs-trigger[aria-expanded="true"] {
+  color: var(--dx-accent-ink);
+}
+
+.dx-prefs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--dx-line);
+  border-radius: var(--dx-radius-md, 12px);
+  background: var(--dx-paper);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.16);
+}
+
+.dx-prefs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dx-prefs-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--dx-radius-sm);
+  color: var(--dx-muted);
+}
+
+.dx-prefs-close:hover {
+  background: var(--dx-surface-subtle);
+  color: var(--dx-ink);
+}
+
+@media (max-width: 900px) {
+  .dx-prefs-float {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
 .dx-docs-footer {
   position: sticky;
   bottom: 0;
@@ -802,9 +964,23 @@
      does not swap the colours. */
   background: #ffe2d2;
   border-top: 1px solid #f6c4a8;
-  padding-block: 14px;
-  font-size: 13px;
+  padding-block: 7px;
+  font-size: 12px;
   color: #211c19;
+}
+
+.dx-app-shell:not(.is-contained) > .dx-docs-footer:not(.is-static) {
+  transition: transform 0.22s ease;
+}
+
+.dx-footer-away > .dx-docs-footer:not(.is-static) {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-app-shell > .dx-docs-footer {
+    transition: none;
+  }
 }
 
 .dx-docs-footer strong {
@@ -2308,7 +2484,7 @@
   pointer-events: none;
 }
 
-.dx-barlist-row > span,
+.dx-barlist-row > span:not(.dx-barlist-fill),
 .dx-barlist-row > strong {
   position: relative;
   z-index: 1;
@@ -2757,8 +2933,91 @@
 }
 
 .dx-page-header .eyebrow {
-  display: inline-block;
+  display: inline-flex;
   margin-bottom: 8px;
+}
+
+.dx-app-demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.dx-app-demo-head h2 {
+  margin: 0;
+}
+
+/* Sample applications: a framed live app, and a scaled-down copy as the card thumbnail. */
+.dx-app-frame {
+  height: 760px;
+  border: 1px solid var(--dx-line);
+  border-radius: var(--dx-radius-lg);
+  background: var(--dx-paper);
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(33, 28, 25, 0.06);
+  container-type: inline-size;
+}
+
+.dx-app-frame > * {
+  height: 100%;
+}
+
+.dx-app-thumb {
+  position: relative;
+  display: block;
+  height: 260px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dx-app-thumb-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1120px;
+  height: 760px;
+  transform: scale(0.42);
+  transform-origin: top left;
+  pointer-events: none;
+  background: var(--dx-paper);
+  container-type: inline-size;
+}
+
+.dx-app-thumb-inner > * {
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .dx-app-frame {
+    height: 680px;
+  }
+}
+
+.dx-app-uses {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dx-app-uses a {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--dx-line);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--dx-muted);
+}
+
+.dx-app-uses a:hover {
+  color: var(--dx-ink);
+  border-color: var(--dx-border-strong);
 }
 
 .dx-page-layout {
@@ -3457,6 +3716,9 @@
   .dx-accent-swatch { corner-shape: round; border-radius: 999px; }
   .dx-meta-action { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-meta-icon { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
+  .dx-prefs-trigger { corner-shape: round; border-radius: 999px; }
+  .dx-prefs-panel { corner-shape: squircle; border-radius: calc(var(--dx-radius-md, 12px) * 1.75); }
+  .dx-prefs-close { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-dir-card { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg) * 1.75); }
   .dx-icon-tile { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-spinner { corner-shape: round; border-radius: 999px; }
@@ -3516,6 +3778,8 @@
   .ui-controls-panel .dx-switch { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-cmd-inline-box { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-micro-act { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
+  .dx-app-frame { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg) * 1.75); }
+  .dx-app-uses a { corner-shape: round; border-radius: 999px; }
   .dx-app-shell.is-contained { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-specimen { corner-shape: squircle; border-radius: calc(14px * 1.75); }
   .dx-specimen-tool { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
