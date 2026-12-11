@@ -1,6 +1,10 @@
 # DXLAB UI
 
-A themed registry for the [shadcn](https://ui.shadcn.com) and [shadcn-vue](https://www.shadcn-vue.com) CLIs: components, charts, agentic blocks and app shells as **Vue 3 (Reka UI)** and **React (Radix)** source, with one signal-orange token theme.
+A registry for the [shadcn](https://ui.shadcn.com) and [shadcn-vue](https://www.shadcn-vue.com) CLIs: components, charts, app shells and **agent-ops blocks** as **Vue 3 (Reka UI)** and **React (Radix)** source.
+
+- **Same API in both frameworks.** Every item has a Vue and a React version with the same props, events and defaults. `tests/parity.test.ts` fails if they drift.
+- **Blocks for running agents, not just chatting with them:** tool-call approval, run timeline, token and cost meter, eval results, agent fleet status, and failure/retry. Tool and usage props match the Vercel AI SDK shapes, so you can pass its objects straight in.
+- **Your brand colour.** Signal orange is the default; the [theme builder](https://ui.dxlab.cloud/tokens#theme-builder) makes an install URL for any accent.
 
 It is not a replacement for shadcn/ui. The CLI copies the source into your project, and from then on the code is yours to edit.
 

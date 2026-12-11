@@ -101,12 +101,12 @@ useUiToc(tocHeadings);
           :eyebrow="`DXLAB UI · ${uiComponents.length} registry items`"
           :title="
             activePillar === 'All'
-              ? 'A themed shadcn registry for Vue and React.'
+              ? 'Agent and app UI for Vue and React.'
               : uiPillars.find((p) => p.key === activePillar)?.label || 'DXLAB UI'
           "
           :description="
             activePillar === 'All'
-              ? 'Accessible components for Vue 3 (on Reka UI) and React (on Radix), installed with the shadcn CLI and styled by one signal-orange token theme. Works alongside shadcn/ui. You own the copied source.'
+              ? 'Accessible components and agent-ops blocks (tool approval, run timelines, token and eval views) for Vue 3 on Reka UI and React on Radix, with the same props in both. Installed with the shadcn CLI, themed to your brand colour, and the copied source is yours.'
               : uiPillars.find((p) => p.key === activePillar)?.description
           "
         />
