@@ -38,6 +38,14 @@ const MCP_SETUP_COMMAND = "npx shadcn@latest mcp init --client claude";
 const homeHref = computed(() => ("/"));
 const isDocsRoute = computed(() => route.path === "/cli" || route.path === "/tokens");
 const isAppsRoute = computed(() => route.path.startsWith("/applications"));
+// Component pages are docs too; only the catalog home is "Overview".
+const isOverviewRoute = computed(() => route.path === "/");
+const browsePillars = [
+  { key: "Primitives", label: "Primitives", icon: "button" },
+  { key: "Charts", label: "Charts", icon: "area-chart" },
+  { key: "Blocks", label: "Agentic & blocks", icon: "agent-composer" },
+  { key: "Templates", label: "Shells & templates", icon: "app-shell" },
+] as const;
 
 watch(
   () => route.fullPath,
@@ -82,6 +90,16 @@ const sidebarGroups = computed<DxSidebarGroup[]>(() => [
         active: isAppsRoute.value,
       },
     ],
+  },
+  {
+    title: "Browse",
+    items: browsePillars.map((p) => ({
+      key: `pillar-${p.key}`,
+      label: p.label,
+      icon: p.icon,
+      to: `${homeHref.value}?pillar=${p.key}`,
+      active: route.path === "/" && route.query.pillar === p.key,
+    })),
   },
   ...uiCategories.map((category) => {
     const items = uiComponents.filter((c) => c.category === category);
@@ -203,16 +221,34 @@ function onGlobalKeydown(e: KeyboardEvent) {
     }
   } else if (e.key === "Escape" && cmdOpen.value) {
     cmdOpen.value = false;
-  } else if (e.key === "Escape" && prefsOpen.value) {
-    prefsOpen.value = false;
+  } else if (
+    e.key === "Escape" &&
+    prefsOpen.value &&
+    !e.defaultPrevented &&
+    prefsRoot.value?.contains(document.activeElement)
+  ) {
+    // Only when focus is in the panel, so Escape in an app popup
+    // closes just that popup.
+    closePrefs();
   }
 }
 
 const prefsOpen = ref(false);
 const prefsRoot = ref<HTMLElement | null>(null);
+const prefsPanel = ref<HTMLElement | null>(null);
+const prefsTrigger = ref<HTMLButtonElement | null>(null);
+function closePrefs(returnFocus = true) {
+  prefsOpen.value = false;
+  if (returnFocus) prefsTrigger.value?.focus();
+}
+watch(prefsOpen, async (open) => {
+  if (!open) return;
+  await nextTick();
+  prefsPanel.value?.focus();
+});
 function onPrefsOutside(e: PointerEvent) {
   if (prefsOpen.value && !prefsRoot.value?.contains(e.target as Node)) {
-    prefsOpen.value = false;
+    closePrefs(false);
   }
 }
 
@@ -306,11 +342,11 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
         <template #nav>
           <NuxtLink
             :to="homeHref"
-            :class="{ 'is-active': !isDocsRoute && !isAppsRoute }"
+            :class="{ 'is-active': isOverviewRoute }"
           >
             Overview
           </NuxtLink>
-          <NuxtLink to="/cli" :class="{ 'is-active': isDocsRoute }">
+          <NuxtLink to="/cli" :class="{ 'is-active': isDocsRoute || (!isOverviewRoute && !isAppsRoute) }">
             Docs
           </NuxtLink>
           <NuxtLink to="/applications" :class="{ 'is-active': isAppsRoute }">
@@ -570,13 +606,15 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
       <div
         v-if="prefsOpen"
         id="dx-prefs-panel"
+        ref="prefsPanel"
         class="dx-prefs-panel"
         role="dialog"
         aria-label="Preferences"
+        tabindex="-1"
       >
         <div class="dx-prefs-head">
           <span class="dx-rail-title">Preferences</span>
-          <button type="button" class="dx-prefs-close" aria-label="Close preferences" @click="prefsOpen = false">
+          <button type="button" class="dx-prefs-close" aria-label="Close preferences" @click="closePrefs()">
             <UiIcon name="close" :size="13" />
           </button>
         </div>
@@ -681,8 +719,9 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
       <button
         type="button"
         class="dx-prefs-trigger"
+        ref="prefsTrigger"
         :aria-expanded="prefsOpen"
-        aria-controls="dx-prefs-panel"
+        :aria-controls="prefsOpen ? 'dx-prefs-panel' : undefined"
         aria-label="Preferences"
         @click="prefsOpen = !prefsOpen"
       >

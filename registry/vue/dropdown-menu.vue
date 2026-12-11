@@ -264,7 +264,7 @@ const asLabel = (e: DxDropdownMenuEntry) => e as DxDropdownMenuLabel;
   transform: rotate(180deg);
 }
 .dx-dropdown {
-  z-index: 75;
+  z-index: var(--dx-z-popover, 75);
   min-width: max(190px, var(--reka-dropdown-menu-trigger-width));
   max-height: var(--reka-dropdown-menu-content-available-height);
   overflow-y: auto;

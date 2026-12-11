@@ -182,7 +182,10 @@ const contactColumns: DxTableColumn<Contact>[] = [
 const contactSort = ref<DxTableSort>(null);
 
 const dialogOpen = ref(false);
-const form = ref({ name: "", email: "", company: "", title: "" });
+// Company is picked from the existing accounts, so a new contact always
+// shows up on its account page.
+const blankForm = () => ({ name: "", email: "", company: accounts[0]!.id, title: "" });
+const form = ref(blankForm());
 const formError = ref("");
 function addContact() {
   const f = form.value;
@@ -191,10 +194,10 @@ function addContact() {
     return;
   }
   contacts.value = [
-    { id: `c${Date.now()}`, name: f.name.trim(), email: f.email.trim(), title: f.title.trim() || "Contact", company: f.company.trim() || "Unassigned", last: "2026-12-11" },
+    { id: `c${Date.now()}`, name: f.name.trim(), email: f.email.trim(), title: f.title.trim() || "Contact", company: f.company, last: "2026-12-11" },
     ...contacts.value,
   ];
-  form.value = { name: "", email: "", company: "", title: "" };
+  form.value = blankForm();
   formError.value = "";
   dialogOpen.value = false;
 }
@@ -289,7 +292,12 @@ const accountValue = (id: string) =>
                     <div class="crm__form">
                       <DxInput v-model="form.name" label="Name" placeholder="Jane Cooper" required />
                       <DxInput v-model="form.email" label="Email" type="email" placeholder="jane@company.com" required />
-                      <DxInput v-model="form.company" label="Company" placeholder="Northwind Freight" />
+                      <label class="crm__field">
+                        <span>Company</span>
+                        <select v-model="form.company" class="crm__select">
+                          <option v-for="a in accounts" :key="a.id" :value="a.id">{{ a.id }}</option>
+                        </select>
+                      </label>
                       <DxInput v-model="form.title" label="Title" placeholder="Head of Ops" />
                       <p v-if="formError" class="crm__error" role="alert">{{ formError }}</p>
                     </div>
@@ -493,6 +501,8 @@ const accountValue = (id: string) =>
   height: 34px; padding: 0 8px; border: 1px solid var(--dx-border-strong); border-radius: var(--dx-radius-md);
   background: var(--dx-paper); color: var(--dx-ink); font: inherit;
 }
+.crm__field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 550; color: var(--dx-ink); }
+.crm__field .crm__select { width: 100%; }
 .crm__select:focus-visible { outline: 2px solid var(--dx-accent); outline-offset: 2px; }
 .crm__timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .crm__timeline li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; position: relative; padding-bottom: 14px; }

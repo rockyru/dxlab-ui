@@ -81,6 +81,12 @@ const titleFor = (slug: string) =>
         <h2 id="app-install">Install the parts</h2>
         <p>The app is composed from these registry items. Add them all with one command:</p>
         <DxCodeBlock language="bash" filename="terminal" :code="installCmd" />
+        <p style="margin-top: 14px">
+          If you copy the app's source into your project, its imports point at
+          this repo's <code>~~/registry/vue/</code> folder. Change them to
+          wherever the CLI put the components, usually
+          <code>@/components/ui/</code>.
+        </p>
         <ul class="dx-app-uses" aria-label="Built with" style="margin-top: 14px">
           <li v-for="slug in app.uses" :key="slug">
             <NuxtLink :to="`/${slug}`">{{ titleFor(slug) }}</NuxtLink>

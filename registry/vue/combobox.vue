@@ -169,7 +169,7 @@ function displayValue(value: unknown) {
   transform: rotate(180deg);
 }
 .dx-combobox__content {
-  z-index: 75;
+  z-index: var(--dx-z-popover, 75);
   width: var(--reka-combobox-trigger-width);
   min-width: 180px;
   max-height: min(300px, var(--reka-combobox-content-available-height, 300px));

@@ -231,7 +231,7 @@ function pickPreset(p: DxDatePreset) {
   font-variant-numeric: tabular-nums;
 }
 .dx-date-picker__content {
-  z-index: 75;
+  z-index: var(--dx-z-popover, 75);
   width: 272px;
   padding: 10px;
   border: 1px solid var(--dx-line, #ede4dd);

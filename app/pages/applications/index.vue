@@ -21,6 +21,30 @@ usePageMeta(
 
 useUiToc([{ id: "apps", text: "Sample applications" }]);
 
+// Thumbnails are live apps scaled down; mount each only once its card
+// scrolls near the viewport, so the page doesn't boot all four at load.
+const thumbVisible = reactive<Record<string, boolean>>({});
+const thumbEls = new Map<string, Element>();
+let thumbObserver: IntersectionObserver | null = null;
+function setThumbEl(slug: string, el: unknown) {
+  if (el instanceof Element) thumbEls.set(slug, el);
+}
+onMounted(() => {
+  thumbObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const slug = (entry.target as HTMLElement).dataset.slug;
+        if (slug) thumbVisible[slug] = true;
+        thumbObserver?.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "200px" },
+  );
+  thumbEls.forEach((el) => thumbObserver?.observe(el));
+});
+onBeforeUnmount(() => thumbObserver?.disconnect());
+
 const titleFor = (slug: string) =>
   uiComponents.find((c) => c.slug === slug)?.title ?? slug;
 </script>
@@ -45,8 +69,10 @@ const titleFor = (slug: string) =>
               class="dx-dir-stage dx-app-thumb"
               :aria-label="`Open ${app.title}`"
               tabindex="-1"
+              :data-slug="app.slug"
+              :ref="(el) => setThumbEl(app.slug, (el as { $el?: Element })?.$el ?? el)"
             >
-              <div class="dx-app-thumb-inner" inert>
+              <div v-if="thumbVisible[app.slug]" class="dx-app-thumb-inner" inert>
                 <DxSampleApp :slug="app.slug" />
               </div>
             </NuxtLink>

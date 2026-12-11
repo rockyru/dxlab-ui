@@ -103,7 +103,7 @@ const asLabel = (e: DxContextMenuEntry) => e as DxContextMenuLabel;
 
 <style>
 .dx-context-menu {
-  z-index: 75;
+  z-index: var(--dx-z-popover, 75);
   min-width: 200px;
   max-height: var(--reka-context-menu-content-available-height);
   overflow-y: auto;

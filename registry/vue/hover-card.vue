@@ -46,7 +46,7 @@ const open = defineModel<boolean>("open", { default: false });
 
 <style>
 .dx-hover-card {
-  z-index: 75;
+  z-index: var(--dx-z-popover, 75);
   width: min(300px, calc(100vw - 16px));
   padding: 14px;
   border: 1px solid var(--dx-border-strong, #d9ccc3);

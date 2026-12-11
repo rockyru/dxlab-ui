@@ -208,7 +208,7 @@ export function DxDatePicker({
               e.preventDefault();
               gridRef.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
             }}
-            className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-md,8px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] z-[75] w-[272px] origin-[var(--radix-popover-content-transform-origin)] rounded-[var(--dx-radius-md,8px)] border border-[var(--dx-line,#ede4dd)] bg-[var(--dx-paper,#fff)] p-2.5 text-[var(--dx-ink,#211c19)] shadow-[0_12px_32px_-12px_rgba(33,28,25,0.22),0_2px_6px_rgba(33,28,25,0.06)] outline-none transition-[opacity,scale,translate] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] starting:scale-[0.98] starting:opacity-0 starting:-translate-y-1 motion-reduce:transition-none"
+            className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-md,8px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] z-[var(--dx-z-popover,75)] w-[272px] origin-[var(--radix-popover-content-transform-origin)] rounded-[var(--dx-radius-md,8px)] border border-[var(--dx-line,#ede4dd)] bg-[var(--dx-paper,#fff)] p-2.5 text-[var(--dx-ink,#211c19)] shadow-[0_12px_32px_-12px_rgba(33,28,25,0.22),0_2px_6px_rgba(33,28,25,0.06)] outline-none transition-[opacity,scale,translate] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] starting:scale-[0.98] starting:opacity-0 starting:-translate-y-1 motion-reduce:transition-none"
           >
             {presets.length ? (
               <div className="mb-2.5 flex flex-wrap gap-1.5 border-b border-[var(--dx-line,#ede4dd)] pb-2.5">

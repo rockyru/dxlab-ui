@@ -49,7 +49,7 @@ const open = defineModel<boolean>("open", { default: false });
 
 <style>
 .dx-tooltip {
-  z-index: 76;
+  z-index: var(--dx-z-tooltip, 76);
   max-width: 260px;
   padding: 5px 9px;
   border-radius: var(--dx-radius-sm, 5px);
