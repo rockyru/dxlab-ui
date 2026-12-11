@@ -23,21 +23,25 @@ const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFra
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 
 const segments = computed(() => {
-  const cached = Math.min(props.cachedInputTokens, props.inputTokens);
-  const reasoning = Math.min(props.reasoningTokens, props.outputTokens);
+  const cached = Math.max(0, Math.min(props.cachedInputTokens, props.inputTokens));
+  const reasoning = Math.max(0, Math.min(props.reasoningTokens, props.outputTokens));
   return [
-    { key: "input", label: "Input", value: props.inputTokens - cached },
+    { key: "input", label: "Input", value: Math.max(0, props.inputTokens - cached) },
     { key: "cached", label: "Cached", value: cached },
-    { key: "output", label: "Output", value: props.outputTokens - reasoning },
+    { key: "output", label: "Output", value: Math.max(0, props.outputTokens - reasoning) },
     { key: "reasoning", label: "Reasoning", value: reasoning },
   ];
 });
-const total = computed(() => props.inputTokens + props.outputTokens);
+const total = computed(() => segments.value.reduce((a, s) => a + s.value, 0));
 const share = (v: number) => (total.value ? `${(v / total.value) * 100}%` : "0%");
 
-const budgetShare = computed(() =>
-  props.costUsd !== undefined && props.budgetUsd ? props.costUsd / props.budgetUsd : undefined,
-);
+// A zero budget is spent as soon as anything costs money.
+const budgetShare = computed(() => {
+  if (props.costUsd === undefined || props.budgetUsd === undefined) return undefined;
+  if (props.budgetUsd <= 0) return props.costUsd > 0 ? Infinity : 0;
+  return props.costUsd / props.budgetUsd;
+});
+const budgetPct = computed(() => (budgetShare.value === Infinity ? 100 : Math.round((budgetShare.value ?? 0) * 100)));
 const budgetTone = computed(() => {
   const s = budgetShare.value ?? 0;
   return s >= 1 ? "danger" : s >= 0.8 ? "warning" : "ok";
@@ -79,10 +83,10 @@ const budgetTone = computed(() => {
         class="dx-tokens__meter"
         role="meter"
         aria-label="Budget used"
-        :aria-valuenow="Math.min(100, Math.round(budgetShare * 100))"
+        :aria-valuenow="Math.min(100, budgetPct)"
         aria-valuemin="0"
         aria-valuemax="100"
-        :aria-valuetext="`${Math.round(budgetShare * 100)}% of budget used`"
+        :aria-valuetext="budgetShare === Infinity ? 'Over a zero budget' : `${budgetPct}% of budget used`"
       >
         <span :style="{ width: `${Math.min(1, budgetShare) * 100}%` }" />
       </div>

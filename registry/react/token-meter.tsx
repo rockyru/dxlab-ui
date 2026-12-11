@@ -39,17 +39,26 @@ export function DxTokenMeter({
   title?: string;
 }) {
   const titleId = React.useId();
-  const cached = Math.min(cachedInputTokens, inputTokens);
-  const reasoning = Math.min(reasoningTokens, outputTokens);
+  const cached = Math.max(0, Math.min(cachedInputTokens, inputTokens));
+  const reasoning = Math.max(0, Math.min(reasoningTokens, outputTokens));
   const segments = [
-    { key: "input", label: "Input", value: inputTokens - cached },
+    { key: "input", label: "Input", value: Math.max(0, inputTokens - cached) },
     { key: "cached", label: "Cached", value: cached },
-    { key: "output", label: "Output", value: outputTokens - reasoning },
+    { key: "output", label: "Output", value: Math.max(0, outputTokens - reasoning) },
     { key: "reasoning", label: "Reasoning", value: reasoning },
   ] as const;
-  const total = inputTokens + outputTokens;
+  const total = segments.reduce((a, s) => a + s.value, 0);
   const share = (v: number) => (total ? `${(v / total) * 100}%` : "0%");
-  const budgetShare = costUsd !== undefined && budgetUsd ? costUsd / budgetUsd : undefined;
+  // A zero budget is spent as soon as anything costs money.
+  const budgetShare =
+    costUsd === undefined || budgetUsd === undefined
+      ? undefined
+      : budgetUsd <= 0
+        ? costUsd > 0
+          ? Infinity
+          : 0
+        : costUsd / budgetUsd;
+  const budgetPct = budgetShare === Infinity ? 100 : Math.round((budgetShare ?? 0) * 100);
   const tone = (budgetShare ?? 0) >= 1 ? "danger" : (budgetShare ?? 0) >= 0.8 ? "warning" : "ok";
 
   return (
@@ -94,10 +103,10 @@ export function DxTokenMeter({
           <div
             role="meter"
             aria-label="Budget used"
-            aria-valuenow={Math.min(100, Math.round(budgetShare * 100))}
+            aria-valuenow={Math.min(100, budgetPct)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuetext={`${Math.round(budgetShare * 100)}% of budget used`}
+            aria-valuetext={budgetShare === Infinity ? "Over a zero budget" : `${budgetPct}% of budget used`}
             className="h-1.5 overflow-hidden rounded-full bg-[var(--dx-surface-subtle,#FAF8F6)]"
           >
             <span className={`block h-full rounded-full ${METER[tone]}`} style={{ width: `${Math.min(1, budgetShare) * 100}%` }} />

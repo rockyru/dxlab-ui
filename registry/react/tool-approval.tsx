@@ -17,6 +17,32 @@ export interface DxToolCall {
   input?: unknown;
   output?: unknown;
   errorText?: string;
+  /** The AI SDK's record of the person's answer, once there is one. */
+  approval?: { approved?: boolean };
+}
+
+type Verdict = { tone: "neutral" | "warning" | "success" | "danger"; label: string };
+
+function verdictOf({ state, approval }: DxToolCall): Verdict {
+  switch (state) {
+    case "input-streaming":
+      return { tone: "neutral", label: "Preparing" };
+    case "input-available":
+    case "approval-requested":
+      return { tone: "warning", label: "Waiting for you" };
+    case "approval-responded":
+      if (approval?.approved === true) return { tone: "success", label: "Approved" };
+      if (approval?.approved === false) return { tone: "danger", label: "Denied" };
+      return { tone: "neutral", label: "Responded" };
+    case "output-available":
+      return { tone: "success", label: approval?.approved ? "Approved" : "Completed" };
+    case "output-denied":
+      return { tone: "danger", label: "Denied" };
+    case "output-error":
+      return { tone: "danger", label: "Failed" };
+    default:
+      return { tone: "neutral", label: state };
+  }
 }
 
 export function DxToolApproval({
@@ -37,14 +63,7 @@ export function DxToolApproval({
 }) {
   const titleId = React.useId();
   const pending = toolCall.state === "approval-requested" || toolCall.state === "input-available";
-  const verdict =
-    toolCall.state === "output-denied"
-      ? { tone: "danger" as const, label: "Denied" }
-      : toolCall.state === "output-error"
-        ? { tone: "danger" as const, label: "Failed" }
-        : pending
-          ? { tone: "warning" as const, label: "Waiting for you" }
-          : { tone: "success" as const, label: "Approved" };
+  const verdict = verdictOf(toolCall);
   const inputText = toolCall.input === undefined ? "" : JSON.stringify(toolCall.input, null, 2);
   const respond = (approved: boolean) => onRespond?.({ toolCallId: toolCall.toolCallId, approved });
 

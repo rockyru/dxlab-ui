@@ -18,6 +18,8 @@ export interface DxToolCall {
   input?: unknown;
   output?: unknown;
   errorText?: string;
+  /** The AI SDK's record of the person's answer, once there is one. */
+  approval?: { approved?: boolean };
 }
 
 const props = withDefaults(
@@ -37,10 +39,28 @@ const emit = defineEmits<{ respond: [response: { toolCallId: string; approved: b
 const titleId = useId();
 const pending = computed(() => props.toolCall.state === "approval-requested" || props.toolCall.state === "input-available");
 const verdict = computed(() => {
-  if (props.toolCall.state === "output-denied") return { tone: "danger" as const, label: "Denied" };
-  if (props.toolCall.state === "output-error") return { tone: "danger" as const, label: "Failed" };
-  if (pending.value) return { tone: "warning" as const, label: "Waiting for you" };
-  return { tone: "success" as const, label: "Approved" };
+  const { state, approval } = props.toolCall;
+  switch (state) {
+    case "input-streaming":
+      return { tone: "neutral" as const, label: "Preparing" };
+    case "input-available":
+    case "approval-requested":
+      return { tone: "warning" as const, label: "Waiting for you" };
+    case "approval-responded":
+      if (approval?.approved === true) return { tone: "success" as const, label: "Approved" };
+      if (approval?.approved === false) return { tone: "danger" as const, label: "Denied" };
+      return { tone: "neutral" as const, label: "Responded" };
+    case "output-available":
+      return approval?.approved
+        ? { tone: "success" as const, label: "Approved" }
+        : { tone: "success" as const, label: "Completed" };
+    case "output-denied":
+      return { tone: "danger" as const, label: "Denied" };
+    case "output-error":
+      return { tone: "danger" as const, label: "Failed" };
+    default:
+      return { tone: "neutral" as const, label: state };
+  }
 });
 const inputText = computed(() =>
   props.toolCall.input === undefined ? "" : JSON.stringify(props.toolCall.input, null, 2),
