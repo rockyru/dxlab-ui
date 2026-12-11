@@ -62,7 +62,7 @@ export interface DxTokenItem {
 
 export interface ShadcnRegistryFile {
   path: string;
-  type: "registry:ui" | "registry:block" | "registry:page";
+  type: "registry:ui" | "registry:block" | "registry:page" | "registry:lib";
   target?: string;
   content: string;
 }
@@ -70,7 +70,7 @@ export interface ShadcnRegistryFile {
 export interface ShadcnRegistryPayload {
   $schema: string;
   name: string;
-  type: "registry:ui" | "registry:block" | "registry:theme";
+  type: "registry:ui" | "registry:block" | "registry:theme" | "registry:lib";
   title: string;
   author: string;
   description: string;
