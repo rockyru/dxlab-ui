@@ -32,7 +32,8 @@ export function DxProgress({ value = null, max = 100, label, tone = "accent", sh
   const pct = determinate ? Math.min(100, Math.max(0, (value / safeMax) * 100)) : 0;
 
   const [width, setWidth] = React.useState(0);
-  const slide = React.useRef(new Animated.Value(0)).current;
+  // 0.5 parks the bar mid-track: shown before motion starts, and kept under Reduce Motion.
+  const slide = React.useRef(new Animated.Value(0.5)).current;
   React.useEffect(() => {
     if (determinate || !width) return;
     let cancelled = false;
@@ -48,6 +49,7 @@ export function DxProgress({ value = null, max = 100, label, tone = "accent", sh
     return () => {
       cancelled = true;
       loop?.stop();
+      slide.setValue(0.5);
     };
   }, [determinate, width, slide]);
 
