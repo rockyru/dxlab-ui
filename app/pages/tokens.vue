@@ -574,12 +574,12 @@ const tokenGroups = [
             <strong>Installation &amp; CLI</strong>
           </NuxtLink>
 
-          <NuxtLink to="/button" class="dx-doc-pager-card is-next">
+          <NuxtLink to="/native" class="dx-doc-pager-card is-next">
             <small>
               <span>Next</span>
               <UiIcon name="arrow-right" :size="13" />
             </small>
-            <strong>Button</strong>
+            <strong>React Native &amp; Expo</strong>
           </NuxtLink>
         </nav>
       </template>

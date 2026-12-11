@@ -93,13 +93,26 @@ const FRAMEWORKS = {
   },
 };
 
+/** fetch with a few retries: CI's dev server sometimes drops a connection ("other side closed"). */
+async function fetchWithRetry(url, tries = 3) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url);
+    } catch (err) {
+      if (attempt >= tries) throw err;
+      console.warn(`fetch ${url} failed (${err.cause?.message ?? err.message}), retry ${attempt}/${tries - 1}`);
+      await new Promise((r) => setTimeout(r, 500 * attempt));
+    }
+  }
+}
+
 /** The items plus every registry item they depend on, read from the server. */
 async function expectedSlugs(fw) {
   const seen = new Set();
   const queue = ITEMS.map(fw.url);
   while (queue.length) {
     const url = queue.shift();
-    const res = await fetch(url);
+    const res = await fetchWithRetry(url);
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
     const item = await res.json();
     if (item.type === "registry:theme" || seen.has(item.name)) continue;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { buildNativeRegistryItem, nativeCatalog, nativeItemUrl } from "../app/data/nativeRegistry.ts";
+import { buildNativeRegistryIndex, buildNativeRegistryItem, nativeCatalog, nativeItemUrl, NATIVE_TOKENS_ITEM } from "../app/data/nativeRegistry.ts";
 import { nativeSources } from "../app/data/ui/registrySources.generated.ts";
 
 /**
@@ -101,4 +101,18 @@ test("registry items install into components/ui with dx-tokens and their sibling
   assert.ok(buildNativeRegistryItem("agent-chat", origin)!.registryDependencies!.includes(nativeItemUrl("tool-approval", origin)));
   assert.equal(buildNativeRegistryItem("dx-tokens", origin)!.type, "registry:lib");
   assert.equal(buildNativeRegistryItem("data-table", origin), undefined);
+});
+
+test("the native index lists dx-tokens and every catalog item, and only those", () => {
+  const index = buildNativeRegistryIndex("https://example.test");
+  assert.equal(index.$schema, "https://ui.shadcn.com/schema/registry.json");
+  assert.deepEqual(
+    index.items.map((i) => i.name),
+    [NATIVE_TOKENS_ITEM, ...nativeCatalog.map((e) => e.slug)],
+  );
+  for (const item of index.items) {
+    for (const dep of item.registryDependencies ?? []) {
+      assert.ok(dep.startsWith("https://example.test/r/native/"), `${item.name} depends on ${dep}`);
+    }
+  }
 });
