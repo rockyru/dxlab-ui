@@ -64,6 +64,9 @@ import DxTokenMeterReka from "~~/registry/vue/token-meter.vue";
 import DxEvalTableReka from "~~/registry/vue/eval-table.vue";
 import DxAgentFleetReka from "~~/registry/vue/agent-fleet.vue";
 import DxRunFailureReka from "~~/registry/vue/run-failure.vue";
+import DxContextWindowReka from "~~/registry/vue/context-window.vue";
+import DxLogStreamReka, { type DxLogLine } from "~~/registry/vue/log-stream.vue";
+import DxDiffViewReka from "~~/registry/vue/diff-view.vue";
 import DxSeparatorReka from "~~/registry/vue/separator.vue";
 import DxResizableReka from "~~/registry/vue/resizable.vue";
 import DxAspectRatioReka from "~~/registry/vue/aspect-ratio.vue";
@@ -346,6 +349,39 @@ function demoRetry() {
     demoAttempt.value = Math.min(3, demoAttempt.value + 1);
   }, 900);
 }
+
+// Developer-tools demos
+const demoContextParts = ref([
+  { id: "sys", label: "System prompt", tokens: 6200, kind: "system" as const },
+  { id: "tools", label: "Tool definitions (14)", tokens: 18400, kind: "tools" as const },
+  { id: "files", label: "Open files", tokens: 61000, kind: "files" as const },
+  { id: "msgs", label: "Conversation", tokens: 88000, kind: "messages" as const },
+]);
+function demoCompact() {
+  demoContextParts.value = demoContextParts.value.map((p) => (p.id === "msgs" ? { ...p, label: "Conversation (summary)", tokens: 9000 } : p));
+}
+const demoLogs = ref<DxLogLine[]>([
+  { id: "1", ts: "14:02:01", level: "info", source: "builder", message: "Installing 214 packages" },
+  { id: "2", ts: "14:02:09", level: "debug", source: "builder", message: "cache hit: node_modules (412 MB)" },
+  { id: "3", ts: "14:02:12", level: "info", source: "builder", message: "nuxt build: 1,284 modules transformed" },
+  { id: "4", ts: "14:02:18", level: "warn", source: "builder", message: "chunk app.js is 612 kB, over the 500 kB limit" },
+  { id: "5", ts: "14:02:21", level: "info", source: "tests", message: "parity.test.ts: 2 passed" },
+  { id: "6", ts: "14:02:24", level: "error", source: "e2e", message: "a11y.spec.ts: color-contrast on /tokens (1 node)" },
+]);
+const demoPatch = `diff --git a/app/server/limits.ts b/app/server/limits.ts
+--- a/app/server/limits.ts
++++ b/app/server/limits.ts
+@@ -12,7 +12,9 @@ export function rateLimit(req: Request) {
+   const key = clientKey(req);
+-  const max = 60;
++  // Agents retry in bursts; give them headroom before 429.
++  const max = env.RATE_LIMIT ?? 120;
++  const windowMs = 60_000;
+   const hits = bucket.get(key) ?? 0;
+-  if (hits > max) return tooMany();
++  if (hits >= max) return tooMany(windowMs);
+   bucket.set(key, hits + 1);`;
+const demoPatchState = ref<"open" | "accepted" | "rejected">("open");
 </script>
 
 <template>
@@ -1341,6 +1377,33 @@ function demoRetry() {
         :retrying="demoRetrying"
         :history="[{ attempt: 1, error: '503 Service Unavailable', at: '14:02:11' }]"
         @retry="demoRetry"
+      />
+    </div>
+
+    <!-- Context Window -->
+    <div v-else-if="slug === 'context-window'" style="width: 100%; max-width: 400px">
+      <DxContextWindowReka
+        :segments="demoContextParts"
+        :limit="200000"
+        :reserved-output-tokens="16000"
+        model="claude-opus-5-5"
+        compactable
+        @compact="demoCompact"
+      />
+    </div>
+
+    <!-- Log Stream -->
+    <div v-else-if="slug === 'log-stream'" style="width: 100%; max-width: 520px">
+      <DxLogStreamReka :lines="demoLogs" :max-height="180" live />
+    </div>
+
+    <!-- Diff View -->
+    <div v-else-if="slug === 'diff-view'" style="width: 100%; max-width: 520px">
+      <DxDiffViewReka
+        :patch="demoPatch"
+        :reviewable="demoPatchState === 'open'"
+        @accept="demoPatchState = 'accepted'"
+        @reject="demoPatchState = 'rejected'"
       />
     </div>
 
