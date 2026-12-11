@@ -69,7 +69,12 @@ function interfaceFields(src: string, name: string): string[] | undefined {
 }
 
 test("native items with a web twin keep its data shapes", () => {
-  const shapes: Record<string, string[]> = { "tool-approval": ["DxToolCall"], "run-timeline": ["DxRunStep"], toast: [] };
+  const shapes: Record<string, string[]> = {
+    "tool-approval": ["DxToolCall"],
+    "run-timeline": ["DxRunStep"],
+    segmented: ["DxSegmentOption"],
+    toast: [],
+  };
   for (const [slug, names] of Object.entries(shapes)) {
     const web = fs.readFileSync(path.join(import.meta.dirname, `../registry/react/${slug}.tsx`), "utf8");
     for (const name of names) {
