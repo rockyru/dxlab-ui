@@ -18,6 +18,8 @@ const props = withDefaults(
 );
 
 const model = defineModel<number>({ default: 0 });
+/** Fires once when the user lets go of the thumb, with the final value. */
+const emit = defineEmits<{ valueCommit: [value: number] }>();
 const id = useId();
 
 const values = computed<number[]>({
@@ -46,6 +48,7 @@ const readout = computed(() => `${model.value}${props.unit}`);
       :name="props.name"
       :disabled="props.disabled"
       class="dx-slider__root"
+      @value-commit="(v: number[]) => emit('valueCommit', v[0] ?? model)"
     >
       <SliderTrack class="dx-slider__track">
         <SliderRange class="dx-slider__range" />

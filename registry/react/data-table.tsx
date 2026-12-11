@@ -8,7 +8,7 @@ export function DxDataTable({ columns, rows }: { columns: { key: string; label: 
     return [...rows].sort((a, b) => (asc ? 1 : -1) * String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? ""), undefined, { numeric: true }));
   }, [rows, sortKey, asc]);
   return (
-    <div className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] overflow-x-auto rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-white">
+    <div className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] overflow-x-auto rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-[var(--dx-paper,#fff)]">
       <table className="w-full border-collapse text-left text-xs">
         <thead className="border-b border-[var(--dx-line,#EDE4DD)] bg-[var(--dx-surface-subtle,#FAF8F6)] text-[11px] uppercase text-[var(--dx-muted,#665B54)]">
           <tr>

@@ -1,23 +1,62 @@
 import * as React from "react";
+import { DxCard } from "./card";
 
-export function DxNotificationCenter({ initial }: { initial: { id: string; title: string; time: string; unread: boolean }[] }) {
-  const [items, setItems] = React.useState(initial);
+export interface DxNotification {
+  id: string;
+  title: string;
+  time: string;
+  unread: boolean;
+}
+
+// A stable empty list, so the sync effect below does not run on every render.
+const EMPTY: DxNotification[] = [];
+
+export function DxNotificationCenter({
+  items = EMPTY,
+  title = "Notifications",
+  onMarkAllRead,
+}: {
+  items?: DxNotification[];
+  title?: string;
+  onMarkAllRead?: () => void;
+}) {
+  const [list, setList] = React.useState(items);
+  React.useEffect(() => setList(items), [items]);
+  const anyUnread = list.some((n) => n.unread);
+
   return (
-    <section className="supports-[corner-shape:squircle]:rounded-[calc(16px*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] rounded-2xl border border-[var(--dx-line,#EDE4DD)] bg-white p-4">
-      <header className="mb-3 flex items-center justify-between">
-        <strong className="text-sm font-semibold text-[var(--dx-ink,#211C19)]">Notifications</strong>
-        <button type="button" onClick={() => setItems(items.map((i) => ({ ...i, unread: false })))} className="text-xs font-semibold text-[var(--dx-accent-ink,#BD380F)]">
+    <DxCard
+      title={title}
+      actions={
+        <button
+          type="button"
+          disabled={!anyUnread}
+          onClick={() => {
+            setList(list.map((i) => ({ ...i, unread: false })));
+            onMarkAllRead?.();
+          }}
+          className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--dx-accent-ink,#BD380F)] disabled:cursor-default disabled:text-[var(--dx-muted,#665B54)]"
+        >
           Mark all read
         </button>
-      </header>
-      <div className="flex flex-col gap-2.5 text-xs">
-        {items.map((n) => (
-          <div key={n.id} className="flex items-center justify-between gap-3">
-            <span className="text-[var(--dx-ink,#211C19)]">{n.unread && <b className="mr-1.5 text-[var(--dx-accent,#FF5722)]">●</b>}{n.title}</span>
-            <span className="font-mono text-[11px] text-[var(--dx-muted,#665B54)]">{n.time}</span>
-          </div>
+      }
+    >
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+        {list.map((n) => (
+          <li key={n.id} className="flex justify-between gap-2.5 text-[12.5px] text-[var(--dx-ink,#211C19)]">
+            <span>
+              {n.unread && (
+                <>
+                  <span aria-hidden="true" className="mr-[7px] inline-block size-[7px] rounded-full bg-[var(--dx-accent,#FF5722)] align-[1px]" />
+                  <span className="sr-only">Unread: </span>
+                </>
+              )}
+              {n.title}
+            </span>
+            <small className="whitespace-nowrap font-mono text-[11px] text-[var(--dx-muted,#665B54)]">{n.time}</small>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </DxCard>
   );
 }

@@ -11,7 +11,7 @@ const props = withDefaults(
     variant?: DxItemVariant;
     size?: DxItemSize;
     /** Element to render. Ignored when `href` is set (renders an <a>). */
-    as?: string;
+    as?: "div" | "li" | "article" | "section";
     href?: string;
   }>(),
   { variant: "default", size: "default", as: "div" },

@@ -83,7 +83,7 @@ export function DxTabsBadge({ className = "", ...props }: React.HTMLAttributes<H
     <span
       className={`rounded-full border border-[var(--dx-line,#ede4dd)] bg-[var(--dx-surface-subtle,#faf8f6)] px-1.5 py-px text-[11px] font-[560] text-[var(--dx-muted,#665b54)] ${
         variant === "pills"
-          ? "group-data-[state=active]:border-transparent group-data-[state=active]:bg-white/15 group-data-[state=active]:text-inherit"
+          ? "group-data-[state=active]:border-transparent group-data-[state=active]:bg-[color-mix(in_srgb,var(--dx-on-accent,#fff)_15%,transparent)] group-data-[state=active]:text-inherit"
           : ""
       } ${className}`}
       {...props}
@@ -131,12 +131,21 @@ export function DxTabs({
   items,
   panels,
   defaultValue,
+  variant = "underline",
+  size = "md",
+  activationMode = "automatic",
   "aria-label": ariaLabel = "Section tabs",
   ...props
 }: DxTabsProps) {
   const tabs = items.map((it) => (typeof it === "string" ? { value: it, label: it } : it));
   return (
-    <DxTabsRoot defaultValue={defaultValue ?? tabs[0]?.value} {...props}>
+    <DxTabsRoot
+      defaultValue={defaultValue ?? tabs[0]?.value}
+      variant={variant}
+      size={size}
+      activationMode={activationMode}
+      {...props}
+    >
       <DxTabsList aria-label={ariaLabel}>
         {tabs.map((it) => (
           <DxTabsTrigger key={it.value} value={it.value} disabled={it.disabled}>

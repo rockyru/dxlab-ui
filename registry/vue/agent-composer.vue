@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import DxButton from "./button.vue";
-const props = defineProps<{ modelValue: string; modelName?: string; contextChips?: string[] }>();
+const props = withDefaults(
+  defineProps<{ modelValue: string; modelName?: string; contextChips?: string[]; placeholder?: string; ariaLabel?: string }>(),
+  { modelName: "Claude Sonnet", contextChips: () => [], placeholder: "Ask the agent to inspect routes or generate code...", ariaLabel: "Prompt" },
+);
 const emit = defineEmits<{ "update:modelValue": [v: string]; submit: [v: string] }>();
 </script>
 <template>
@@ -8,9 +11,9 @@ const emit = defineEmits<{ "update:modelValue": [v: string]; submit: [v: string]
     <div v-if="props.contextChips?.length" class="dx-composer-chips">
       <span v-for="c in props.contextChips" :key="c" class="dx-composer-chip">{{ c }}</span>
     </div>
-    <textarea rows="2" class="dx-composer-input" :value="props.modelValue" @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)" />
+    <textarea rows="2" class="dx-composer-input" :aria-label="props.ariaLabel" :placeholder="props.placeholder" :value="props.modelValue" @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)" @keydown.enter.meta.prevent="emit('submit', props.modelValue)" @keydown.enter.ctrl.prevent="emit('submit', props.modelValue)" />
     <div class="dx-composer-bar">
-      <span class="dx-composer-model">{{ props.modelName || "Claude Sonnet" }}</span>
+      <span class="dx-composer-model">{{ props.modelName }}</span>
       <DxButton variant="primary" size="sm" @click="emit('submit', props.modelValue)">Run prompt</DxButton>
     </div>
   </div>

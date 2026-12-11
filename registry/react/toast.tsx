@@ -69,21 +69,21 @@ export function DxToast({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Toast.Title className="text-[13px] font-semibold">{title}</Toast.Title>
           {description ? (
-            <Toast.Description className="text-xs text-white/70">{description}</Toast.Description>
+            <Toast.Description className="text-xs text-[color-mix(in_srgb,var(--dx-inverse-ink,#fff)_70%,transparent)]">{description}</Toast.Description>
           ) : null}
         </div>
         {actionLabel ? (
           <Toast.Action
             altText={actionAltText || actionLabel}
             onClick={onAction}
-            className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] shrink-0 rounded-[var(--dx-radius-sm,5px)] px-2 py-1 text-xs font-semibold text-[var(--dx-accent-secondary,#ff9254)] outline-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--dx-accent-secondary,#ff9254)]"
+            className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] shrink-0 rounded-[var(--dx-radius-sm,5px)] px-2 py-1 text-xs font-semibold text-[var(--dx-accent-secondary,#ff9254)] outline-none hover:bg-[color-mix(in_srgb,var(--dx-inverse-ink,#fff)_10%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--dx-accent-secondary,#ff9254)]"
           >
             {actionLabel}
           </Toast.Action>
         ) : null}
         <Toast.Close
           aria-label={closeLabel}
-          className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] inline-flex shrink-0 rounded-[var(--dx-radius-sm,5px)] p-1 text-white/55 outline-none hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--dx-accent-secondary,#ff9254)]"
+          className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] inline-flex shrink-0 rounded-[var(--dx-radius-sm,5px)] p-1 text-[color-mix(in_srgb,var(--dx-inverse-ink,#fff)_55%,transparent)] outline-none hover:bg-[color-mix(in_srgb,var(--dx-inverse-ink,#fff)_10%,transparent)] hover:text-[var(--dx-inverse-ink,#fff)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--dx-accent-secondary,#ff9254)]"
         >
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />

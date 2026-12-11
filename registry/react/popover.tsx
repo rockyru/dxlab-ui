@@ -67,7 +67,7 @@ export interface DxPopoverProps
   /** Heading shown at the top of the panel; also names the panel for screen readers. */
   title?: string;
   /** Accessible name when there is no visible title. */
-  ariaLabel?: string;
+  "aria-label"?: string;
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   sideOffset?: number;
@@ -75,6 +75,8 @@ export interface DxPopoverProps
   /** Show an × button in the corner. */
   closeButton?: boolean;
   closeLabel?: string;
+  /** Trap focus and block the page while open. */
+  modal?: boolean;
   className?: string;
   children?: React.ReactNode;
 }
@@ -86,13 +88,14 @@ export interface DxPopoverProps
 export function DxPopover({
   trigger,
   title,
-  ariaLabel,
+  "aria-label": ariaLabel,
   side = "bottom",
   align = "center",
   sideOffset = 8,
   arrow = false,
   closeButton = true,
   closeLabel = "Close",
+  modal = false,
   className = "",
   children,
   ...rootProps
@@ -101,7 +104,7 @@ export function DxPopover({
   const hasHead = Boolean(title) || closeButton;
 
   return (
-    <DxPopoverRoot {...rootProps}>
+    <DxPopoverRoot modal={modal} {...rootProps}>
       <DxPopoverTrigger asChild>{trigger}</DxPopoverTrigger>
       <DxPopoverContent
         side={side}

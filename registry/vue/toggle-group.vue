@@ -19,11 +19,13 @@ const props = withDefaults(
     variant?: DxToggleGroupVariant;
     size?: DxToggleGroupSize;
     orientation?: "horizontal" | "vertical";
+    /** Wrap focus from the last item back to the first. */
+    loop?: boolean;
     disabled?: boolean;
     /** Accessible name for the group. */
     ariaLabel?: string;
   }>(),
-  { type: "single", variant: "default", size: "md", orientation: "horizontal" },
+  { type: "single", variant: "default", size: "md", orientation: "horizontal", loop: true },
 );
 
 const model = defineModel<string | string[]>();
@@ -45,7 +47,7 @@ function onUpdate(value: unknown) {
     :disabled="props.disabled"
     :orientation="props.orientation"
     :aria-label="props.ariaLabel"
-    loop
+    :loop="props.loop"
     :class="['dx-toggle-group', `dx-toggle-group--${props.variant}`, `dx-toggle-group--${props.size}`]"
     :data-orientation="props.orientation"
     @update:model-value="onUpdate"
