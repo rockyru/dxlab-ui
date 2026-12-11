@@ -717,9 +717,9 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
           </div>
       </div>
       <button
+        ref="prefsTrigger"
         type="button"
         class="dx-prefs-trigger"
-        ref="prefsTrigger"
         :aria-expanded="prefsOpen"
         :aria-controls="prefsOpen ? 'dx-prefs-panel' : undefined"
         aria-label="Preferences"

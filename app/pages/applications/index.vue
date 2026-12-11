@@ -65,12 +65,12 @@ const titleFor = (slug: string) =>
         <div class="dx-dir-grid">
           <article v-for="app in sampleApps" :key="app.slug" class="dx-dir-card">
             <NuxtLink
+              :ref="(el) => setThumbEl(app.slug, (el as { $el?: Element })?.$el ?? el)"
               :to="`/applications/${app.slug}`"
               class="dx-dir-stage dx-app-thumb"
               :aria-label="`Open ${app.title}`"
               tabindex="-1"
               :data-slug="app.slug"
-              :ref="(el) => setThumbEl(app.slug, (el as { $el?: Element })?.$el ?? el)"
             >
               <div v-if="thumbVisible[app.slug]" class="dx-app-thumb-inner" inert>
                 <DxSampleApp :slug="app.slug" />

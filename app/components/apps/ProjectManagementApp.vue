@@ -379,13 +379,13 @@ const statusLabel = (s: Status) => columns.find((c) => c.id === s)?.label ?? s;
             :model-value="current.assignee"
             label="Assignee"
             :options="people"
-            @update:model-value="setField('assignee', $event)"
+            @update:model-value="setField('assignee', $event ?? '')"
           />
           <DxSelect
             :model-value="current.project"
             label="Project"
             :options="projectOptions"
-            @update:model-value="setField('project', $event)"
+            @update:model-value="setField('project', $event ?? '')"
           />
         </div>
         <DxDatePicker
