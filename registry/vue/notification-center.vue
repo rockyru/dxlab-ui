@@ -9,7 +9,7 @@ export interface DxNotification {
   unread: boolean;
 }
 
-const props = withDefaults(defineProps<{ items: DxNotification[]; title?: string }>(), { title: "Notifications" });
+const props = withDefaults(defineProps<{ items?: DxNotification[]; title?: string }>(), { items: () => [], title: "Notifications" });
 const emit = defineEmits<{ markAllRead: [] }>();
 
 const list = ref([...props.items]);

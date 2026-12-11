@@ -29,7 +29,7 @@ export function DxAuthCard({
         className="flex flex-col gap-3"
       >
         {providerLabel && (
-          <DxButton variant="dark" block onClick={onProvider}>
+          <DxButton type="button" variant="dark" block onClick={onProvider}>
             {providerLabel}
           </DxButton>
         )}

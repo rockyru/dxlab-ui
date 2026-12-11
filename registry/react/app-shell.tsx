@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export function DxAppShell({
   surface = "paper",
   contained = false,
-  sidebarOpen = false,
+  sidebarOpen,
   mainId = "main",
   header,
   sidebar,
@@ -13,6 +13,11 @@ export function DxAppShell({
 }: {
   surface?: "paper" | "wash" | "dark";
   contained?: boolean;
+  /**
+   * Below the lg breakpoint: true shows the sidebar, false hides it (drive it
+   * from a menu button). Left unset, the sidebar stays visible above the
+   * content, as it did before this prop existed.
+   */
   sidebarOpen?: boolean;
   mainId?: string;
   header?: ReactNode;
@@ -37,7 +42,7 @@ export function DxAppShell({
       {header}
       <div className="mx-auto grid w-[calc(100%-64px)] max-w-[1380px] flex-1 grid-cols-1 gap-8 lg:grid-cols-[224px_minmax(0,1fr)_216px]">
         {sidebar && (
-          <aside className={`py-6 lg:sticky lg:top-20 lg:block lg:self-start ${sidebarOpen ? "block" : "hidden"}`}>{sidebar}</aside>
+          <aside className={`py-6 lg:sticky lg:top-20 lg:block lg:self-start ${sidebarOpen === false ? "hidden" : "block"}`}>{sidebar}</aside>
         )}
         <main id={mainId} className="min-w-0 py-8">
           {children}

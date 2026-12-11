@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 export interface DxCrumb {
   label: string;
   to?: string;
+  /** @deprecated Use `to`. Still accepted so older callers keep their links. */
+  href?: string;
 }
 
 export function DxPageHeader({
@@ -32,8 +34,8 @@ export function DxPageHeader({
               {i > 0 && <span aria-hidden="true">/</span>}
               {i === crumbs.length - 1 ? (
                 <strong aria-current="page" className="font-semibold text-[var(--dx-ink,#211C19)]">{c.label}</strong>
-              ) : c.to ? (
-                <a href={c.to} className="hover:text-[var(--dx-ink,#211C19)]">{c.label}</a>
+              ) : (c.to ?? c.href) ? (
+                <a href={c.to ?? c.href} className="hover:text-[var(--dx-ink,#211C19)]">{c.label}</a>
               ) : (
                 <span>{c.label}</span>
               )}

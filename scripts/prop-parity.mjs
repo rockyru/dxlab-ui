@@ -61,6 +61,18 @@ export function sharedTypes(source, isVue) {
   return out;
 }
 
+/** A default that names a module-level const (`items = EMPTY`) compares by its value. */
+function constValue(sf, expr) {
+  if (!ts.isIdentifier(expr)) return expr;
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) {
+      if (ts.isIdentifier(d.name) && d.name.text === expr.text && d.initializer) return d.initializer;
+    }
+  }
+  return expr;
+}
+
 function propsFromMembers(sf, members) {
   const props = {};
   for (const m of members) {
@@ -224,7 +236,7 @@ export function reactProps(source, tag, file) {
   if (binding) {
     for (const el of binding.elements) {
       const name = (el.propertyName ?? el.name).getText(sf).replace(/["']/g, "");
-      if (el.initializer && result[name]) result[name].default = norm(el.initializer.getText(sf));
+      if (el.initializer && result[name]) result[name].default = norm(constValue(sf, el.initializer).getText(sf));
     }
   }
   for (const name of REACT_ONLY) delete result[name];

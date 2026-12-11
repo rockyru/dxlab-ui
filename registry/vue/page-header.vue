@@ -1,5 +1,10 @@
 <script setup lang="ts">
-export interface DxCrumb { label: string; to?: string }
+export interface DxCrumb {
+  label: string;
+  to?: string;
+  /** @deprecated Use `to`. Still accepted so older callers keep their links. */
+  href?: string;
+}
 withDefaults(
   defineProps<{ title: string; eyebrow?: string; description?: string; crumbs?: DxCrumb[]; rule?: boolean }>(),
   { eyebrow: "", description: "", crumbs: () => [], rule: true },
@@ -11,7 +16,7 @@ withDefaults(
       <template v-for="(c, i) in crumbs" :key="c.label + i">
         <span v-if="i > 0" aria-hidden="true">/</span>
         <strong v-if="i === crumbs.length - 1" aria-current="page">{{ c.label }}</strong>
-        <a v-else-if="c.to" :href="c.to">{{ c.label }}</a>
+        <a v-else-if="c.to ?? c.href" :href="c.to ?? c.href">{{ c.label }}</a>
         <span v-else>{{ c.label }}</span>
       </template>
     </nav>

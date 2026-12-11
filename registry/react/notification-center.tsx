@@ -8,12 +8,15 @@ export interface DxNotification {
   unread: boolean;
 }
 
+// A stable empty list, so the sync effect below does not run on every render.
+const EMPTY: DxNotification[] = [];
+
 export function DxNotificationCenter({
-  items,
+  items = EMPTY,
   title = "Notifications",
   onMarkAllRead,
 }: {
-  items: DxNotification[];
+  items?: DxNotification[];
   title?: string;
   onMarkAllRead?: () => void;
 }) {

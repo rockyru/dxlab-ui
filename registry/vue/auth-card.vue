@@ -20,7 +20,7 @@ const email = ref("");
 <template>
   <DxCard :kicker="props.kicker" :title="props.heading">
     <form class="dx-auth-card__form" @submit.prevent="emit('submit', email)">
-      <DxButton v-if="props.providerLabel" variant="dark" block @click="emit('provider')">{{ props.providerLabel }}</DxButton>
+      <DxButton v-if="props.providerLabel" type="button" variant="dark" block @click="emit('provider')">{{ props.providerLabel }}</DxButton>
       <DxInput v-model="email" type="email" label="Work email" placeholder="you@company.com" required />
       <DxButton variant="primary" type="submit" block>{{ props.submitLabel }}</DxButton>
     </form>

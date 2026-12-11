@@ -2,6 +2,8 @@ export interface DxSidebarItem {
   key: string;
   label: string;
   to?: string;
+  /** @deprecated Use `to`. Still accepted so older callers keep their links. */
+  href?: string;
   active?: boolean;
 }
 export interface DxSidebarGroup {
@@ -36,8 +38,8 @@ export function DxSidebar({
           <ul className="border-l border-[var(--dx-line,#EDE4DD)]">
             {group.items.map((item) => (
               <li key={item.key}>
-                {item.to ? (
-                  <a href={item.to} aria-current={item.active ? "page" : undefined} className={link(item.active)}>
+                {(item.to ?? item.href) ? (
+                  <a href={item.to ?? item.href} aria-current={item.active ? "page" : undefined} className={link(item.active)}>
                     {item.label}
                   </a>
                 ) : (

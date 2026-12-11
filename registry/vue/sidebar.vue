@@ -1,5 +1,12 @@
 <script setup lang="ts">
-export interface DxSidebarItem { key: string; label: string; to?: string; active?: boolean }
+export interface DxSidebarItem {
+  key: string;
+  label: string;
+  to?: string;
+  /** @deprecated Use `to`. Still accepted so older callers keep their links. */
+  href?: string;
+  active?: boolean;
+}
 export interface DxSidebarGroup { title: string; count?: number; items: DxSidebarItem[] }
 defineProps<{ groups: DxSidebarGroup[]; label?: string }>();
 const emit = defineEmits<{ select: [key: string] }>();
@@ -13,7 +20,7 @@ const emit = defineEmits<{ select: [key: string] }>();
       </div>
       <ul class="dx-nav-list">
         <li v-for="item in group.items" :key="item.key">
-          <a v-if="item.to" :href="item.to" :class="['dx-nav-link', { 'is-active': item.active }]">
+          <a v-if="item.to ?? item.href" :href="item.to ?? item.href" :class="['dx-nav-link', { 'is-active': item.active }]">
             <span>{{ item.label }}</span>
           </a>
           <button v-else type="button" :class="['dx-nav-link', { 'is-active': item.active }]" @click="emit('select', item.key)">

@@ -12,7 +12,7 @@ export interface DxInputOtpProps
   label?: string;
   description?: string;
   invalid?: boolean;
-  /** Digits only. Turn off to accept letters too. */
+  /** Digits only. Turn off to accept letters too. `validationType` overrides it. */
   numeric?: boolean;
   /** Hide the typed characters, like a password field. */
   mask?: boolean;
@@ -27,6 +27,7 @@ export function DxInputOtp({
   description,
   invalid,
   numeric = true,
+  validationType,
   mask = false,
   required,
   onComplete,
@@ -38,6 +39,7 @@ export function DxInputOtp({
   ...props
 }: DxInputOtpProps) {
   const autoId = React.useId();
+  const wasFull = React.useRef(false);
   const rootId = id ?? autoId;
 
   const cell = `h-[42px] w-9 rounded-[var(--dx-radius-sm,5px)] border p-0 text-center font-mono text-base font-[650] text-[var(--dx-ink,#211c19)] caret-[var(--dx-accent,#ff5722)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--dx-border-strong,#d9ccc3)] focus:border-[var(--dx-accent,#ff5722)] focus:shadow-[0_0_0_3px_var(--dx-accent-soft,#ffe2d2)] disabled:cursor-not-allowed motion-reduce:transition-none ${
@@ -59,12 +61,15 @@ export function DxInputOtp({
       <OneTimePasswordField.Root
         id={rootId}
         role="group"
-        validationType={numeric ? "numeric" : "none"}
+        validationType={validationType ?? (numeric ? "numeric" : "none")}
         type={mask ? "password" : "text"}
         disabled={disabled}
         onValueChange={(v: string) => {
           onValueChange?.(v);
-          if (v.length === length) onComplete?.(v);
+          // Fire once, when the code becomes full, not on every later edit.
+          const full = v.length === length;
+          if (full && !wasFull.current) onComplete?.(v);
+          wasFull.current = full;
         }}
         aria-labelledby={label ? `${rootId}-label` : undefined}
         aria-label={label ? undefined : (ariaLabel ?? "Verification code")}
