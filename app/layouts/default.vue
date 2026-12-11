@@ -497,7 +497,7 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
 
             <a href="/llms.txt" target="_blank" class="dx-meta-action">
               <span class="dx-meta-icon">
-                <UiIcon name="info" :size="13" />
+                <UiIcon name="spark" :size="13" />
               </span>
               <span class="dx-meta-text">
                 <strong>llms.txt</strong>
