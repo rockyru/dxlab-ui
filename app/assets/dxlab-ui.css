@@ -312,6 +312,39 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Docs site: the top nav starts where the center column starts. The brand
+   takes the sidebar's width, the gap matches .dx-shell-body, and the margin
+   matches .dx-shell-stage::before (0.35 of the stage's free space, max 64px). */
+.dx-docs-header--aligned .dx-docs-header-left {
+  gap: 32px;
+}
+
+.dx-docs-header--aligned .dx-docs-brand {
+  width: 252px;
+}
+
+.dx-docs-header--aligned .dx-docs-topnav {
+  margin-left: clamp(0px, (100vw - 64px - 284px - 1240px) * 0.2593, 64px);
+}
+
+@media (max-width: 1160px) {
+  .dx-docs-header--aligned .dx-docs-header-left {
+    gap: 28px;
+  }
+  .dx-docs-header--aligned .dx-docs-brand {
+    width: 220px;
+  }
+  .dx-docs-header--aligned .dx-docs-topnav {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .dx-docs-header--aligned .dx-docs-brand {
+    width: auto;
+  }
+}
+
 /* Column 1: DXLAB Left Sticky Architectural Hairline Sidebar */
 .dx-docs-left {
   position: sticky;
@@ -798,6 +831,77 @@
   color: var(--dx-muted);
 }
 
+/* Floating preferences: a corner button that opens the theme controls. */
+.dx-prefs-float {
+  position: fixed;
+  right: 24px;
+  bottom: 72px;
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.dx-prefs-trigger {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--dx-line);
+  border-radius: 999px;
+  background: var(--dx-paper);
+  color: var(--dx-ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+
+.dx-prefs-trigger:hover,
+.dx-prefs-trigger[aria-expanded="true"] {
+  color: var(--dx-accent-ink);
+}
+
+.dx-prefs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--dx-line);
+  border-radius: var(--dx-radius-md, 12px);
+  background: var(--dx-paper);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.16);
+}
+
+.dx-prefs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dx-prefs-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--dx-radius-sm);
+  color: var(--dx-muted);
+}
+
+.dx-prefs-close:hover {
+  background: var(--dx-surface-subtle);
+  color: var(--dx-ink);
+}
+
+@media (max-width: 900px) {
+  .dx-prefs-float {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
 .dx-docs-footer {
   position: sticky;
   bottom: 0;
@@ -810,6 +914,20 @@
   padding-block: 14px;
   font-size: 13px;
   color: #211c19;
+}
+
+.dx-app-shell:not(.is-contained) > .dx-docs-footer:not(.is-static) {
+  transition: transform 0.22s ease;
+}
+
+.dx-footer-away > .dx-docs-footer:not(.is-static) {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-app-shell > .dx-docs-footer {
+    transition: none;
+  }
 }
 
 .dx-docs-footer strong {
@@ -2762,8 +2880,31 @@
 }
 
 .dx-page-header .eyebrow {
-  display: inline-block;
+  display: inline-flex;
   margin-bottom: 8px;
+}
+
+.dx-app-uses {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dx-app-uses a {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--dx-line);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--dx-muted);
+}
+
+.dx-app-uses a:hover {
+  color: var(--dx-ink);
+  border-color: var(--dx-border-strong);
 }
 
 .dx-page-layout {
@@ -3462,6 +3603,9 @@
   .dx-accent-swatch { corner-shape: round; border-radius: 999px; }
   .dx-meta-action { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-meta-icon { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
+  .dx-prefs-trigger { corner-shape: round; border-radius: 999px; }
+  .dx-prefs-panel { corner-shape: squircle; border-radius: calc(var(--dx-radius-md, 12px) * 1.75); }
+  .dx-prefs-close { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-dir-card { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg) * 1.75); }
   .dx-icon-tile { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-spinner { corner-shape: round; border-radius: 999px; }
@@ -3521,6 +3665,7 @@
   .ui-controls-panel .dx-switch { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-cmd-inline-box { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-micro-act { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
+  .dx-app-uses a { corner-shape: round; border-radius: 999px; }
   .dx-app-shell.is-contained { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-specimen { corner-shape: squircle; border-radius: calc(14px * 1.75); }
   .dx-specimen-tool { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
