@@ -9,7 +9,10 @@ function parsePatch(patch: string) {
   let oldNo = 0;
   let newNo = 0;
   let inHunk = false;
-  for (const line of patch.replace(/\r\n/g, "\n").split("\n")) {
+  // Drop the empty piece after a trailing newline; any other blank line is context whose leading space was stripped.
+  const lines = patch.replace(/\r\n/g, "\n").split("\n");
+  if (lines[lines.length - 1] === "") lines.pop();
+  for (const line of lines) {
     const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
     if (h) {
       oldNo = Number(h[1]);
@@ -28,7 +31,7 @@ function parsePatch(patch: string) {
       rows.push({ kind: "del", text: line.slice(1), old: oldNo++ });
     } else if (line.startsWith("\\")) {
       rows.push({ kind: "meta", text: line.slice(2) });
-    } else if (line.startsWith(" ")) {
+    } else if (line.startsWith(" ") || line === "") {
       rows.push({ kind: "ctx", text: line.slice(1), old: oldNo++, new: newNo++ });
     }
   }
