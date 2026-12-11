@@ -41,7 +41,7 @@ const max = computed(() => Math.max(1, ...props.items.map((i) => i.value)));
   pointer-events: none;
 }
 
-.dx-barlist-row > span,
+.dx-barlist-row > span:not(.dx-barlist-fill),
 .dx-barlist-row > strong {
   position: relative;
   z-index: 1;

@@ -171,7 +171,7 @@ export function DxCombobox({
             onInteractOutside={(e) => {
               if (anchorRef.current?.contains(e.target as Node)) e.preventDefault();
             }}
-            className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-md,8px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] z-50 max-h-[min(300px,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] min-w-[180px] overflow-y-auto rounded-[var(--dx-radius-md,8px)] border border-[var(--dx-line,#ede4dd)] bg-[var(--dx-paper,#fff)] p-1 text-[var(--dx-ink,#211c19)] shadow-[0_12px_32px_-12px_rgba(33,28,25,0.22),0_2px_6px_rgba(33,28,25,0.06)]"
+            className="supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-md,8px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] z-[75] max-h-[min(300px,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] min-w-[180px] overflow-y-auto rounded-[var(--dx-radius-md,8px)] border border-[var(--dx-line,#ede4dd)] bg-[var(--dx-paper,#fff)] p-1 text-[var(--dx-ink,#211c19)] shadow-[0_12px_32px_-12px_rgba(33,28,25,0.22),0_2px_6px_rgba(33,28,25,0.06)]"
           >
             <div id={listId} role="listbox" aria-label={label ?? ariaLabel}>
               {filtered.length === 0 ? (

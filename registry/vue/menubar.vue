@@ -145,7 +145,7 @@ const asLabel = (e: DxMenubarEntry) => e as DxMenubarLabel;
   opacity: 0.5;
 }
 .dx-menubar__content {
-  z-index: 50;
+  z-index: 75;
   min-width: 210px;
   max-height: var(--reka-menubar-content-available-height);
   overflow-y: auto;

@@ -119,7 +119,7 @@ function close() {
 
 <style>
 .dx-popover {
-  z-index: 50;
+  z-index: 75;
   width: min(300px, calc(100vw - 16px));
   max-height: var(--reka-popover-content-available-height);
   overflow-y: auto;

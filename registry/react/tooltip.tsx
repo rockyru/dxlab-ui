@@ -38,7 +38,7 @@ export function DxTooltip({
             align={align}
             sideOffset={sideOffset}
             collisionPadding={8}
-            className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] z-[60] max-w-[260px] origin-[var(--radix-tooltip-content-transform-origin)] select-none rounded-[var(--dx-radius-sm,5px)] bg-[var(--dx-tooltip-bg,#211c19)] px-[9px] py-[5px] text-[11.5px] font-medium leading-[1.4] text-[var(--dx-tooltip-ink,#fff)] shadow-[0_6px_18px_rgba(33,28,25,0.18)] transition-[opacity,scale,translate] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] starting:scale-[0.97] starting:opacity-0 starting:data-[side=bottom]:-translate-y-[3px] starting:data-[side=left]:translate-x-[3px] starting:data-[side=right]:-translate-x-[3px] starting:data-[side=top]:translate-y-[3px] motion-reduce:transition-none ${className}`}
+            className={`supports-[corner-shape:squircle]:rounded-[calc(var(--dx-radius-sm,5px)*1.75)] supports-[corner-shape:squircle]:[corner-shape:squircle] z-[76] max-w-[260px] origin-[var(--radix-tooltip-content-transform-origin)] select-none rounded-[var(--dx-radius-sm,5px)] bg-[var(--dx-tooltip-bg,#211c19)] px-[9px] py-[5px] text-[11.5px] font-medium leading-[1.4] text-[var(--dx-tooltip-ink,#fff)] shadow-[0_6px_18px_rgba(33,28,25,0.18)] transition-[opacity,scale,translate] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] starting:scale-[0.97] starting:opacity-0 starting:data-[side=bottom]:-translate-y-[3px] starting:data-[side=left]:translate-x-[3px] starting:data-[side=right]:-translate-x-[3px] starting:data-[side=top]:translate-y-[3px] motion-reduce:transition-none ${className}`}
           >
             {content}
             {arrow ? (

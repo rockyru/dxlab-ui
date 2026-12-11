@@ -201,6 +201,55 @@
   transition: color 0.18s ease;
 }
 
+.dx-docs-topnav-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--dx-line);
+}
+
+.dx-docs-topnav a {
+  white-space: nowrap;
+}
+
+.dx-docs-search-label {
+  margin-right: auto;
+}
+
+/* Medium widths: the footer already links dxlab.cloud, and search shrinks to
+   its icon and shortcut, so the nav keeps one line. */
+@media (max-width: 1320px) {
+  .dx-docs-header--aligned .dx-docs-sitelink {
+    display: none;
+  }
+}
+
+@media (max-width: 1160px) {
+  .dx-docs-header--aligned .dx-docs-search-trigger {
+    min-width: 0;
+  }
+  .dx-docs-header--aligned .dx-docs-search-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1040px) {
+  .dx-docs-header--aligned .dx-docs-brand {
+    width: auto;
+  }
+  .dx-docs-header--aligned .dx-docs-topnav {
+    gap: 18px;
+  }
+  .dx-docs-gh-label {
+    display: none;
+  }
+}
+
+.dx-docs-topnav a.dx-docs-topnav-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .dx-docs-topnav a:hover {
   color: var(--dx-ink);
 }
@@ -310,6 +359,10 @@
 .dx-docs-grid.no-aside {
   flex-basis: 860px;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.dx-shell-wide .dx-docs-grid.no-aside {
+  flex-basis: 1240px;
 }
 
 /* Docs site: the top nav starts where the center column starts. The brand
@@ -2431,7 +2484,7 @@
   pointer-events: none;
 }
 
-.dx-barlist-row > span,
+.dx-barlist-row > span:not(.dx-barlist-fill),
 .dx-barlist-row > strong {
   position: relative;
   z-index: 1;
@@ -2882,6 +2935,66 @@
 .dx-page-header .eyebrow {
   display: inline-flex;
   margin-bottom: 8px;
+}
+
+.dx-app-demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.dx-app-demo-head h2 {
+  margin: 0;
+}
+
+/* Sample applications: a framed live app, and a scaled-down copy as the card thumbnail. */
+.dx-app-frame {
+  height: 760px;
+  border: 1px solid var(--dx-line);
+  border-radius: var(--dx-radius-lg);
+  background: var(--dx-paper);
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(33, 28, 25, 0.06);
+  container-type: inline-size;
+}
+
+.dx-app-frame > * {
+  height: 100%;
+}
+
+.dx-app-thumb {
+  position: relative;
+  display: block;
+  height: 260px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dx-app-thumb-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1120px;
+  height: 760px;
+  transform: scale(0.42);
+  transform-origin: top left;
+  pointer-events: none;
+  background: var(--dx-paper);
+  container-type: inline-size;
+}
+
+.dx-app-thumb-inner > * {
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .dx-app-frame {
+    height: 680px;
+  }
 }
 
 .dx-app-uses {
@@ -3665,6 +3778,7 @@
   .ui-controls-panel .dx-switch { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
   .dx-cmd-inline-box { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-micro-act { corner-shape: squircle; border-radius: calc(var(--dx-radius-sm) * 1.75); }
+  .dx-app-frame { corner-shape: squircle; border-radius: calc(var(--dx-radius-lg) * 1.75); }
   .dx-app-uses a { corner-shape: round; border-radius: 999px; }
   .dx-app-shell.is-contained { corner-shape: squircle; border-radius: calc(var(--dx-radius-md) * 1.75); }
   .dx-specimen { corner-shape: squircle; border-radius: calc(14px * 1.75); }

@@ -148,7 +148,7 @@ const items = computed<DxSelectOption[]>(() =>
   transform: rotate(180deg);
 }
 .dx-select__content {
-  z-index: 50;
+  z-index: 75;
   width: var(--reka-select-trigger-width);
   min-width: 160px;
   max-height: min(320px, var(--reka-select-content-available-height, 320px));

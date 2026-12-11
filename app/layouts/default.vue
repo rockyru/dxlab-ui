@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { GITHUB_REPO } from "~/data/applications";
 import type { DxSidebarGroup } from "~/components/dx/Sidebar.vue";
 import type { DxIconName } from "~/data/ui/icons";
 import {
@@ -264,7 +265,7 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
 
 <template>
   <DxAppShell
-    :class="{ 'dx-footer-away': footerHidden }"
+    :class="{ 'dx-footer-away': footerHidden, 'dx-shell-wide': route.meta.wide }"
     :surface="surfaceAttr"
     :sidebar-open="mobileRailOpen"
     main-id="ui-main"
@@ -315,6 +316,15 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
           <NuxtLink to="/applications" :class="{ 'is-active': isAppsRoute }">
             Applications
           </NuxtLink>
+          <span class="dx-docs-topnav-sep" aria-hidden="true" />
+          <a :href="`${mainSiteOrigin}/learn`" class="dx-docs-topnav-ext">
+            DX Learn
+            <UiIcon name="arrow-up-right" :size="12" />
+          </a>
+          <a :href="`${mainSiteOrigin}/labs`" class="dx-docs-topnav-ext">
+            DX Labs
+            <UiIcon name="arrow-up-right" :size="12" />
+          </a>
         </template>
 
         <template #actions>
@@ -324,13 +334,24 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
             @click="openCommandPalette"
           >
             <UiIcon name="search" :size="14" />
-            <span style="margin-right: auto">Search docs...</span>
+            <span class="dx-docs-search-label">Search docs...</span>
             <DxKbd :keys="['⌘', 'K']" />
           </button>
 
           <a
-            :href="mainSiteOrigin"
+            :href="GITHUB_REPO"
             class="dx-docs-extlink"
+            aria-label="GitHub"
+            target="_blank"
+            rel="noopener"
+          >
+            <UiIcon name="github" :size="15" />
+            <span class="dx-docs-gh-label">GitHub</span>
+          </a>
+
+          <a
+            :href="mainSiteOrigin"
+            class="dx-docs-extlink dx-docs-sitelink"
             title="Back to dxlab.cloud"
           >
             <span>dxlab.cloud</span>
@@ -353,7 +374,7 @@ const radiusKeys = Object.keys(UI_RADIUS_PRESETS) as UiRadiusPreset[];
 
     <slot />
 
-    <template #aside>
+    <template v-if="!route.meta.wide" #aside>
         <div v-if="tocItems.length" class="dx-toc-block">
           <div class="dx-rail-title">
             <UiIcon name="menu" :size="13" />
