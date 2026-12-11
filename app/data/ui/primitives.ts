@@ -2349,6 +2349,31 @@ defineEmits<{ select: [name: string] }>();
 }`,
   },
   {
+    slug: "typography",
+    tag: "DxTypography",
+    fileName: "registry/vue/typography.vue",
+    title: "Typography",
+    seoTitle: "DxTypography — Display Headings, Lead & Body Text",
+    category: "Data Display & Feedback",
+    summary: "The type scale as one component: display, h1 to h4, lead, large, body, small, muted and overline.",
+    description:
+      "Vue 3 and React text primitive for the DXLAB type scale. Each variant sets size, weight, line height and tracking from one place, and headings render their own tag unless you pass as.",
+    variantsCount: 11,
+    a11yNotes: [
+      "Heading variants render h1 to h4, and display renders h1, so the page outline follows the text.",
+      "When the look and the outline level differ, keep the right level with as, e.g. variant=\"display\" as=\"h2\".",
+      "Display and h1 scale with the viewport through clamp(), so browser zoom still enlarges them.",
+    ],
+    props: [
+      { name: "variant", type: "'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'lead' | 'large' | 'body' | 'small' | 'muted' | 'overline'", defaultValue: "'body'", description: "The text style. Headings render their matching tag." },
+      { name: "as", type: "'h1' … 'h6' | 'p' | 'span' | 'div' | 'label' | 'legend' | 'figcaption'", defaultValue: "undefined", description: "The element to render, when the look and the outline level differ." },
+    ],
+    defaultUsage: `<DxTypography variant="display">Ship agents with confidence</DxTypography>
+<DxTypography variant="lead">Every run traced, every tool call approved.</DxTypography>`,
+    vueSource: "",
+    reactSource: "",
+  },
+  {
     slug: "kbd",
     tag: "DxKbd",
     fileName: "registry/vue/kbd.vue",
@@ -2736,7 +2761,7 @@ withDefaults(defineProps<{ lines?: number }>(), { lines: 3 });
       { name: "title / description", type: "string", defaultValue: "—", description: "Row text." },
       { name: "variant", type: "'default' | 'outline' | 'muted'", defaultValue: "'default'", description: "Visual style." },
       { name: "size", type: "'default' | 'sm'", defaultValue: "'default'", description: "Density." },
-      { name: "as", type: "string", defaultValue: "'div'", description: "Element to render (Vue only)." },
+      { name: "as", type: "'h1' … 'h6' | 'p' | 'span' | 'div' | 'label' | 'legend' | 'figcaption'", defaultValue: "'div'", description: "Element to render (Vue only)." },
       { name: "href", type: "string", defaultValue: "—", description: "Renders the row as a link." },
       { name: "#media / #actions slots", type: "—", defaultValue: "—", description: "Leading media and trailing actions (React: media / actions props)." },
     ],

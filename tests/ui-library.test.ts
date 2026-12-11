@@ -20,8 +20,8 @@ import { chartComponents } from "../app/data/ui/charts.ts";
 const composedSlugs = new Set([...chartComponents, ...blockAndTemplateComponents].map((c) => c.slug));
 const composedItems = () => uiComponents.filter((c) => composedSlugs.has(c.slug));
 
-test("DXLAB UI registry covers all 4 BoardUI pillars across 103 unique items", () => {
-  assert.equal(uiComponents.length, 103);
+test("DXLAB UI registry covers all 4 BoardUI pillars across 104 unique items", () => {
+  assert.equal(uiComponents.length, 104);
   assert.equal(dxIcons.length, 74);
   for (const iconDef of dxIcons) {
     assert.ok(iconDef.paths.length >= 1, `Icon ${iconDef.name} missing SVG paths`);
@@ -164,7 +164,7 @@ test("every registry slug is wired: primitives fileName and ShowcasePreview impo
     .filter((f) => f.endsWith(".vue"))
     .map((f) => f.replace(/\.vue$/, ""))
     .filter((slug) => !composedSlugs.has(slug));
-  assert.equal(slugs.length, 61);
+  assert.equal(slugs.length, 62);
   const primitives = fs.readFileSync(path.resolve(root, "app/data/ui/primitives.ts"), "utf8");
   const preview = fs.readFileSync(path.resolve(root, "app/components/dx/ShowcasePreview.vue"), "utf8");
   for (const slug of slugs) {

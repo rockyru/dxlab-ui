@@ -774,6 +774,7 @@ export const componentIconMap: Record<string, DxIconName> = {
   accordion: "accordion",
   "tree-view": "tree-view",
   kbd: "kbd",
+  typography: "textarea",
   progress: "progress",
   skeleton: "skeleton",
   table: "table",
