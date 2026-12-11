@@ -16,7 +16,7 @@ const baseURL = (process.env.DX_UI_URL || "http://localhost:3000").replace(/\/$/
 // One primitive, one chart, and blocks that pull in other items, so transitive
 // registryDependencies and cross-file imports are exercised, plus the dx-shadcn
 // theme item.
-const ITEMS = ["button", "metric-card", "template-analytics", "auth-card", "code-block", "carousel", "calendar", "toggle-group", "modal", "popover", "dropdown-menu", "tabs", "accordion", "tool-approval", "run-timeline", "token-meter", "eval-table", "agent-fleet", "run-failure", "dx-shadcn"];
+const ITEMS = ["button", "metric-card", "template-analytics", "auth-card", "code-block", "carousel", "calendar", "toggle-group", "modal", "popover", "dropdown-menu", "tabs", "accordion", "tool-approval", "run-timeline", "token-meter", "eval-table", "agent-fleet", "run-failure", "context-window", "log-stream", "diff-view", "dx-shadcn"];
 
 // --primary and --border come from dx-shadcn, which maps shadcn's variables onto the tokens.
 const TOKENS = ["--dx-accent", "--dx-ink", "--dx-paper", "--primary: var(--dx-accent-fill)", "--border: var(--dx-line)"];

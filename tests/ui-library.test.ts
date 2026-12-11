@@ -20,8 +20,8 @@ import { chartComponents } from "../app/data/ui/charts.ts";
 const composedSlugs = new Set([...chartComponents, ...blockAndTemplateComponents].map((c) => c.slug));
 const composedItems = () => uiComponents.filter((c) => composedSlugs.has(c.slug));
 
-test("DXLAB UI registry covers all 4 BoardUI pillars across 100 unique items", () => {
-  assert.equal(uiComponents.length, 100);
+test("DXLAB UI registry covers all 4 BoardUI pillars across 103 unique items", () => {
+  assert.equal(uiComponents.length, 103);
   assert.equal(dxIcons.length, 74);
   for (const iconDef of dxIcons) {
     assert.ok(iconDef.paths.length >= 1, `Icon ${iconDef.name} missing SVG paths`);
@@ -296,7 +296,7 @@ test("every registry item depends on dx-tokens (and on any registry file it impo
 test("every chart, block and template is a real file in registry/vue and registry/react", () => {
   const root = process.cwd();
   const items = composedItems();
-  assert.equal(items.length, 37);
+  assert.equal(items.length, 40);
   for (const { slug, vueSource, reactSource } of items) {
     const vue = path.resolve(root, `registry/vue/${slug}.vue`);
     const react = path.resolve(root, `registry/react/${slug}.tsx`);
