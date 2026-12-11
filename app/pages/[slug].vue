@@ -60,6 +60,10 @@ usePageMeta(comp.seoTitle, comp.description, {
 const { registryOrigin, theme, preferredFramework, radiusPreset, radiusVars } = useUiHost();
 
 const previewMode = ref<"preview" | "code">("preview");
+const showCode = computed({
+  get: () => previewMode.value === "code",
+  set: (on: boolean) => { previewMode.value = on ? "code" : "preview"; },
+});
 const codeFrameworks = [
   { value: "vue", label: "Vue 3" },
   { value: "react", label: "React" },
@@ -314,13 +318,10 @@ const propColumns = [
 
       <div class="dx-specimen" :data-view="previewMode">
         <div class="dx-specimen-bar">
-          <DxSegmented
-            v-model="previewMode"
-            aria-label="Preview or source code"
-            :items="[
-              { value: 'preview', label: 'Preview' },
-              { value: 'code', label: 'Code' },
-            ]"
+          <DxSwitch
+            v-model="showCode"
+            size="sm"
+            label="Show code"
           />
           <span class="dx-specimen-spacer" />
           <template v-if="previewMode === 'preview'">

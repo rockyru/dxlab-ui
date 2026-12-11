@@ -3295,6 +3295,13 @@
   border-bottom: 1px solid var(--dx-line);
   background: var(--dx-paper);
 }
+.dx-specimen-bar > .dx-switch {
+  width: auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding-left: 4px;
+}
 
 .dx-specimen-spacer {
   flex: 1 1 auto;
@@ -3701,6 +3708,46 @@
   }
   .dx-style-actions > :first-child {
     display: none;
+  }
+}
+
+
+/* Typography specimen */
+.dx-type-demo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.dx-type-demo[data-mode="card"] {
+  gap: 4px;
+  align-items: flex-start;
+}
+.dx-type-demo__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--dx-line);
+}
+.dx-type-demo__row:last-child {
+  border-bottom: 0;
+}
+.dx-type-demo__meta {
+  color: var(--dx-ink);
+  font-family: var(--dx-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.dx-type-demo__meta span {
+  color: var(--dx-muted);
+  font-weight: 500;
+}
+@media (max-width: 560px) {
+  .dx-type-demo__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 

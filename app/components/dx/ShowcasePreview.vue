@@ -54,6 +54,7 @@ import DxAvatarReka from "~~/registry/vue/avatar.vue";
 import DxCardReka from "~~/registry/vue/card.vue";
 import DxCalloutReka from "~~/registry/vue/callout.vue";
 import DxKbdReka from "~~/registry/vue/kbd.vue";
+import DxTypographyReka from "~~/registry/vue/typography.vue";
 import DxProgressReka from "~~/registry/vue/progress.vue";
 import DxSkeletonReka from "~~/registry/vue/skeleton.vue";
 import DxTableReka, { type DxTableColumn, type DxTableSort } from "~~/registry/vue/table.vue";
@@ -93,6 +94,20 @@ const { theme, cmdOpen } = useUiHost();
 
 // Interactive local demo states across all 66 items
 const btnGroupVal = ref("preview");
+// Rendered as divs so the specimen does not add headings to the docs outline.
+const typeScale = [
+  { variant: "display", spec: "56 / 720", text: "Ship agents with confidence" },
+  { variant: "h1", spec: "38 / 690", text: "Run history" },
+  { variant: "h2", spec: "28 / 670", text: "Tool approvals" },
+  { variant: "h3", spec: "22 / 650", text: "Context window" },
+  { variant: "h4", spec: "18 / 640", text: "Recent deploys" },
+  { variant: "lead", spec: "19 / 430", text: "Every run traced, every tool call approved before it touches production." },
+  { variant: "large", spec: "17 / 620", text: "3 agents need review" },
+  { variant: "body", spec: "15 / 430", text: "The planner split the task into four steps and handed the migration to the coder agent." },
+  { variant: "small", spec: "13 / 540", text: "Updated 2 minutes ago" },
+  { variant: "muted", spec: "13.5 / 450", text: "Runs older than 30 days are archived." },
+  { variant: "overline", spec: "11.5 / 650", text: "Agent workspace" },
+] as const;
 const demoIconPick = ref<DxIconName>("app-shell");
 const shellNav = ref("overview");
 const demoBold = ref(true);
@@ -948,6 +963,21 @@ const demoPatchState = ref<"open" | "accepted" | "rejected">("open");
       <DxKbdReka :keys="['⌘', 'K']" />
       <DxKbdReka :keys="['⇧', '⌘', 'P']" />
       <DxKbdReka keys="Esc" />
+    </div>
+
+    <!-- Typography -->
+    <div v-else-if="slug === 'typography'" class="dx-type-demo" :data-mode="mode">
+      <template v-if="mode === 'card'">
+        <DxTypographyReka variant="overline" as="span">Type scale</DxTypographyReka>
+        <DxTypographyReka variant="h2" as="span">Display &amp; body</DxTypographyReka>
+        <DxTypographyReka variant="muted" as="span">Eleven styles, one component.</DxTypographyReka>
+      </template>
+      <template v-else>
+        <div v-for="v in typeScale" :key="v.variant" class="dx-type-demo__row">
+          <span class="dx-type-demo__meta">{{ v.variant }}<br><span>{{ v.spec }}</span></span>
+          <DxTypographyReka :variant="v.variant" as="div">{{ v.text }}</DxTypographyReka>
+        </div>
+      </template>
     </div>
 
     <!-- 32. Progress -->
