@@ -50,6 +50,22 @@ export function nativeItemUrl(name: string, origin = DEFAULT_REGISTRY_ORIGIN): s
   return `${origin.replace(/\/+$/, "")}/r/native/${name}.json`;
 }
 
+/** The namespace name for components.json: "@dxlab-native": "<origin>/r/native/{name}.json". */
+export const NATIVE_NAMESPACE = "@dxlab-native";
+
+/** /r/native/registry.json: every native item, so `shadcn search` and the MCP server can list them. */
+export function buildNativeRegistryIndex(origin = DEFAULT_REGISTRY_ORIGIN) {
+  const items = [NATIVE_TOKENS_ITEM, ...nativeCatalog.map((e) => e.slug)]
+    .map((slug) => buildNativeRegistryItem(slug, origin))
+    .filter((item): item is ShadcnRegistryPayload => Boolean(item));
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry.json",
+    name: "dxlab-ui-native",
+    homepage: `${DEFAULT_REGISTRY_ORIGIN}/native`,
+    items,
+  };
+}
+
 export function buildNativeRegistryItem(slug: string, origin = DEFAULT_REGISTRY_ORIGIN): ShadcnRegistryPayload | undefined {
   if (slug === NATIVE_TOKENS_ITEM) return buildNativeTokensRegistryItem();
   const entry = nativeCatalog.find((e) => e.slug === slug);

@@ -22,7 +22,7 @@ const composedItems = () => uiComponents.filter((c) => composedSlugs.has(c.slug)
 
 test("DXLAB UI registry covers all 4 BoardUI pillars across 104 unique items", () => {
   assert.equal(uiComponents.length, 104);
-  assert.equal(dxIcons.length, 74);
+  assert.equal(dxIcons.length, 75);
   for (const iconDef of dxIcons) {
     assert.ok(iconDef.paths.length >= 1, `Icon ${iconDef.name} missing SVG paths`);
   }

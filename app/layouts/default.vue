@@ -85,7 +85,7 @@ const sidebarGroups = computed<DxSidebarGroup[]>(() => [
       {
         key: "native",
         label: "React Native",
-        icon: "drawer",
+        icon: "phone",
         to: "/native",
         active: route.path === "/native",
       },
@@ -157,7 +157,7 @@ const commandItems = computed(() => {
       label: "React Native & Expo",
       hint: "Getting Started",
       tag: "Native",
-      icon: "drawer",
+      icon: "phone",
       to: "/native",
     },
     {

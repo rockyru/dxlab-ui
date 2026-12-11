@@ -109,7 +109,8 @@ Install @dxlab/dx-shadcn so my existing shadcn components use the DXLAB theme.`;
         Phone components live in a separate registry under
         <code>/r/native/[name].json</code>, with the tokens as a TypeScript
         module. See <NuxtLink to="/native">React Native &amp; Expo</NuxtLink>
-        for the Expo setup and the component list.
+        for the Expo setup, the <code>@dxlab-native</code> namespace and
+        the component list.
       </p>
     </section>
 
