@@ -13,7 +13,7 @@ export interface DxIconDef<N extends string = string> {
 }
 
 export const dxIcons = [
-  // ================= DOCS / GETTING STARTED (3) =================
+  // ================= DOCS / GETTING STARTED (4) =================
   {
     name: "book",
     label: "Book / Guide",
@@ -40,6 +40,15 @@ export const dxIcons = [
     paths: [
       "M8 2C4.69 2 2 4.69 2 8C2 11.31 4.69 14 8 14C8.83 14 9.5 13.33 9.5 12.5C9.5 12.11 9.35 11.76 9.11 11.49C8.88 11.23 8.75 10.89 8.75 10.5C8.75 9.67 9.42 9 10.25 9H11.5C12.88 9 14 7.88 14 6.5C14 3.9 11.31 2 8 2Z",
       "M5.25 6.75H5.35M7.5 4.75H7.6M10.5 6H10.6",
+    ],
+  },
+  {
+    name: "phone",
+    label: "Mobile / React Native",
+    category: "Navigation & Layout",
+    paths: [
+      "M4.5 2.75C4.5 1.92 5.17 1.25 6 1.25H10C10.83 1.25 11.5 1.92 11.5 2.75V13.25C11.5 14.08 10.83 14.75 10 14.75H6C5.17 14.75 4.5 14.08 4.5 13.25V2.75Z",
+      "M7.25 12.5H8.75",
     ],
   },
 

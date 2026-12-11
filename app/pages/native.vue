@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nativeCatalog, NATIVE_TOKENS_ITEM } from "~/data/nativeRegistry";
+import { NATIVE_NAMESPACE, nativeCatalog, NATIVE_TOKENS_ITEM } from "~/data/nativeRegistry";
 import { uiComponents } from "~/data/uiLibrary";
 import { buildBreadcrumbSchema } from "~/utils/seoSchema";
 
@@ -24,6 +24,7 @@ const { registryOrigin } = useUiHost();
 useUiToc([
   { id: "setup", text: "Set up an Expo app" },
   { id: "install", text: "Install components" },
+  { id: "namespace", text: "@dxlab-native namespace" },
   { id: "tokens", text: "dx-tokens" },
   { id: "components", text: "Components" },
   { id: "usage", text: "Usage" },
@@ -69,6 +70,13 @@ const installCmd = computed(
 const allCmd = computed(
   () => `npx shadcn@latest add \\\n${nativeCatalog.map((e) => `  ${nativeUrl(e.slug)}`).join(" \\\n")}`,
 );
+
+const namespaceConfig = computed(
+  () => `"registries": {\n  "${NATIVE_NAMESPACE}": "${registryOrigin.value}/r/native/{name}.json"\n}`,
+);
+
+const namespaceUsage = `npx shadcn@latest add ${NATIVE_NAMESPACE}/button ${NATIVE_NAMESPACE}/agent-chat
+npx shadcn@latest search ${NATIVE_NAMESPACE}`;
 
 const tokensCmd = computed(() => `npx shadcn@latest add ${nativeUrl(NATIVE_TOKENS_ITEM)}`);
 
@@ -180,6 +188,26 @@ export default function App() {
         </div>
       </section>
 
+      <section class="dx-doc-section" aria-labelledby="namespace">
+        <h2 id="namespace">@dxlab-native namespace</h2>
+        <p>
+          Add the native registry to <code>components.json</code> to install by
+          short name. It has its own namespace because <code>@dxlab</code>
+          resolves to the web registry, where <code>button</code> is the React
+          DOM version.
+        </p>
+        <div class="dx-col-stack" style="gap: 12px">
+          <DxCodeBlock language="json" filename="components.json" :code="namespaceConfig" />
+          <DxCodeBlock language="bash" filename="Terminal" :code="namespaceUsage" />
+          <p>
+            The <NuxtLink to="/cli#mcp">shadcn MCP server</NuxtLink> reads the
+            same namespace, so an agent in your Expo project can list and
+            install native items. The index is at
+            <a :href="nativeUrl('registry')" target="_blank">/r/native/registry.json</a>.
+          </p>
+        </div>
+      </section>
+
       <section class="dx-doc-section" aria-labelledby="tokens">
         <h2 id="tokens">dx-tokens</h2>
         <p>
@@ -249,9 +277,10 @@ export default function App() {
             a colour, so a change to the tokens reaches the phone too.
           </li>
           <li>
-            <strong>Not in <code>@dxlab</code> or the MCP index yet.</strong>
-            Install native items by URL; the <code>@dxlab/name</code> short
-            names resolve to the web registry.
+            <strong>A separate registry.</strong> Native items are listed in
+            <code>/r/native/registry.json</code>, not the web index, and use
+            the <code>@dxlab-native</code> namespace instead of
+            <code>@dxlab</code>.
           </li>
         </ul>
       </section>
