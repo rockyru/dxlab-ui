@@ -34,9 +34,10 @@ const keyframes = "@keyframes dx-run-stripes{to{background-position:17px 0}}";
 
 function formatMs(ms: number) {
   if (ms < 1000) return `${Math.round(ms)}ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s`;
-  const m = Math.floor(ms / 60_000);
-  return `${m}m ${Math.round((ms % 60_000) / 1000)}s`;
+  if (ms < 59_500) return `${(ms / 1000).toFixed(ms < 9_950 ? 1 : 0)}s`;
+  // Round to whole seconds first, so 119.7s reads "2m 0s", not "1m 60s".
+  const total = Math.round(ms / 1000);
+  return `${Math.floor(total / 60)}m ${total % 60}s`;
 }
 
 export function DxRunTimeline({

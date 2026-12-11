@@ -23,11 +23,12 @@ export interface DxToolCall {
 
 type Verdict = { tone: "neutral" | "warning" | "success" | "danger"; label: string };
 
-function verdictOf({ state, approval }: DxToolCall): Verdict {
+function verdictOf({ state, approval }: DxToolCall, pending: boolean): Verdict {
   switch (state) {
     case "input-streaming":
       return { tone: "neutral", label: "Preparing" };
     case "input-available":
+      return pending ? { tone: "warning", label: "Waiting for you" } : { tone: "neutral", label: "Running" };
     case "approval-requested":
       return { tone: "warning", label: "Waiting for you" };
     case "approval-responded":
@@ -51,6 +52,7 @@ export function DxToolApproval({
   description = "",
   approveLabel = "Approve",
   denyLabel = "Deny",
+  approveOnInput = false,
   onRespond,
 }: {
   toolCall: DxToolCall;
@@ -59,11 +61,17 @@ export function DxToolApproval({
   description?: string;
   approveLabel?: string;
   denyLabel?: string;
+  /**
+   * Also ask in the `input-available` state, for AI SDK v5-style tools that
+   * wait for your app to supply the result. Off by default, because tools
+   * that run on their own pass through that state too.
+   */
+  approveOnInput?: boolean;
   onRespond?: (response: { toolCallId: string; approved: boolean }) => void;
 }) {
   const titleId = React.useId();
-  const pending = toolCall.state === "approval-requested" || toolCall.state === "input-available";
-  const verdict = verdictOf(toolCall);
+  const pending = toolCall.state === "approval-requested" || (approveOnInput && toolCall.state === "input-available");
+  const verdict = verdictOf(toolCall, pending);
   const inputText = toolCall.input === undefined ? "" : JSON.stringify(toolCall.input, null, 2);
   const respond = (approved: boolean) => onRespond?.({ toolCallId: toolCall.toolCallId, approved });
 
