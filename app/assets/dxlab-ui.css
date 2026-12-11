@@ -743,6 +743,8 @@
 }
 
 .dx-meta-action:hover {
+  /* site.css turns every hovered link and button accent-red; keep the ink. */
+  color: var(--dx-ink);
   background: var(--dx-surface-subtle);
 }
 
