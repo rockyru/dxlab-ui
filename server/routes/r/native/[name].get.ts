@@ -1,10 +1,10 @@
-import { buildNativeTokensRegistryItem } from "../../../../app/data/nativeTokens";
+import { buildNativeRegistryItem } from "../../../../app/data/nativeRegistry";
 
-// React Native registry. Only the tokens so far; components follow.
 export default defineEventHandler((event) => {
   const slug = String(getRouterParam(event, "name") || "").replace(/\.json$/i, "");
+  const item = buildNativeRegistryItem(slug, getRequestURL(event).origin);
 
-  if (slug !== "dx-tokens") {
+  if (!item) {
     throw createError({
       statusCode: 404,
       statusMessage: `Native registry item '${slug}' not found`,
@@ -14,5 +14,5 @@ export default defineEventHandler((event) => {
   setHeader(event, "Content-Type", "application/json; charset=utf-8");
   setHeader(event, "Access-Control-Allow-Origin", "*");
   setHeader(event, "Cache-Control", "public, max-age=3600");
-  return buildNativeTokensRegistryItem();
+  return item;
 });
