@@ -573,8 +573,13 @@
   position: sticky;
   top: 88px;
   max-height: calc(100vh - 144px);
+  overflow-x: hidden;
   overflow-y: auto;
+  /* The rail cards bleed 8px past the text column (.dx-meta-links). A
+     scrolling box clips that bleed and scrolls sideways, so give it room. */
   padding-block: 4px 36px;
+  padding-inline: 8px;
+  margin-inline: -8px;
   display: flex;
   flex-direction: column;
   gap: 24px;
